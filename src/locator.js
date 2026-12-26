@@ -1,6 +1,6 @@
 import {stoneWay} from './stone-lane'
 import {backLane,apron,courtyardLine,northLink} from './east-road'
-import {gymPath,ice} from './gym'
+import {gymPath,ice,volleySteps} from './gym'
 import {bay,towerHalf} from './long-plan'
 import {spiral} from './art-stair'
 import {bankOutline,outdoorSteps} from './field-side'
@@ -9,7 +9,7 @@ import {track,terracing,radial,rowRadius,depth,rows,tierAt,crossing,passage,cove
 import map from '../data/map.json'
 import {links,corridor,centerline,galleryLevel,floors} from './links'
 import layers from '../data/layers.json'
-import {distEdge,inside,boundary,hallWalk,gateLink,blocks} from './world'
+import {distEdge,inside,boundary,libraryGarden,hallWalk,gateLink,blocks} from './world'
 
 // A north-up diagram with a separate camera marker, updated only as the walker moves.
 import {insideLevel} from './interiors'
@@ -49,15 +49,16 @@ export function locator(player){
   path(p,null,t.aisle?'#f4efd9':hues[t.color],t.platform?10.8:3.15)
  }
  for(let l of layers){
-  if(l.id===1215058055)continue
+  if(l.id===1215058055||l.id===899711853)continue
   if(l.id===1209543734){path(northLink,null,'#c28b48',3.8);continue}
   if(l.id===1209543728){path(courtyardLine(l.pts),null,'#8d9da7',6);continue}
   if(l.id===1215058083){path(l.pts.slice(1),null,'#537ba5',3.8);continue}
   if(l.kind==='lot'){path(l.pts,'#558fa5','#fdfdfa',.75);continue}
   const fill=l.kind==='pond'?'#1c98af':l.kind==='park'?'#aed290':l.kind==='square'?'#ebd0a2':'#b0bbb8'
-  if(l.area)path(l.pts,fill)
+  if(l.area)path(l.id===1215058091?libraryGarden(l.pts):l.pts,fill)
   else if(l.kind!=='park')path(l.pts,null,l.kind==='road'?'#8d9da7':l.kind==='bridge'?'#c28b48':'#fff',l.kind==='road'?6:3.8)
  }
+ path(volleySteps,null,'#908776',2.6)
  path([[199.82,150.4],[211.78,176.82]],null,'#8d9da7',8.85)
  path([[201.77,154.74],[209.98,172.84]],null,'#e9e1cb',2.86)
  path([[201.77,154.74],[209.98,172.84]],null,'#4e883b',1.99)

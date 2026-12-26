@@ -506,7 +506,7 @@ const groups=[
  ['博闻楼后方道路',['rear-bend','rear-road','rear-annex']],
  ['树人路与教学区',['j2-ground','street-corner','street','street-east','street-class','office','long','j2','j3','j4','lab']],
  ['博闻楼',['new-view','bowen','seminar','dorm','window']],
- ['校园公共空间',['hall','stage','library','volley']]
+ ['校园公共空间',['hall','stage','library','volley','volley-steps']]
 ]
 let num=0
 for(const [title,ids] of groups){

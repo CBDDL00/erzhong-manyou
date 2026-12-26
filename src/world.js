@@ -1,5 +1,6 @@
 import {eastLane,backLane,northLink,courtyardLine,atTower,shoulder} from './east-road'
 import {bay as stairAxis} from './long-plan'
+import {gymPath,volleySteps} from './gym'
 import {indoorKit} from './interiors'
 import {paintedWall,southFlight} from './sports-wall'
 import * as T from 'three'
@@ -17,9 +18,16 @@ export const PI=Math.PI, TAU=2*PI, co=Math.cos, si=Math.sin, V=T.Vector3
 const entrance=local(153.4,47.5,-.423)
 // End the campus fence at the kerb. The last three edges only bound the
 // walkable approach. They must never form a wall across the street.
-export const boundary=[entrance.P(-6.63,-27.8),...map.boundary.slice(1,-1),
+const surveyBoundary=[entrance.P(-6.63,-27.8),...map.boundary.slice(1,-1),
  entrance.P(10.75,22.2),entrance.P(10.75,-2.3),entrance.P(10.75,-27.24),
  entrance.P(10.75,-37.68),entrance.P(-6.63,-37.68)]
+// The wooded road between the library and volleyball hall is off campus.
+// Keep the survey edge numbers for the gates and specialised fence sections.
+const hallFence=[[201.05,206.91],[201.05,188.4],[202.25,189.18],[204.46,190.65],
+ [206.9,191.53],[211.92,190.64],[214.12,189.9],[216.4,193.7],[218.1,197.2],
+ [219.25,204.7],[218.1,218.6],[217.76,226.74],wallStart]
+export const libraryGarden=pp=>[pp[0],[214.55,190.06],[218.49,197.45],[219.65,204.7],[218.49,218.6],...pp.slice(3)]
+export const boundary=[...surveyBoundary.slice(0,8),...hallFence,...surveyBoundary.slice(10)]
 // Keep the original survey intact. The near corner of the two-storey
 // annex lines up with the right gate return, clear of the running track.
 const annexOutline=[[-51.8,-12.1],[-51.8,5.26],[-8.64,5.26],[-8.64,-4.84],
@@ -1360,17 +1368,12 @@ function staircase(p,q,width,b,h,n){
  for(let j=0;j<n;j++){
   const y=b+(h-b)*(j+1)/n, u=(j+.5)*f.w/n-f.w/2
   stepBlock(along(p,q,j/n),along(p,q,(j+1)/n),width,y)
-  if(p[1]>210&&p[0]>270&&y>.11){
-   f.B(u,-width/2-.016,f.w/n+.007,.048,.069,y-.079,0x856451)
-   f.B(u,-width/2-.038,f.w/n+.005,.09,y-.087,.08,0xd1b997)
-  }
   f.B(u-f.w/n*.5+.04,0,.095,width,y,.008,0xb1855b,false)
   if(j%3===0||j===n-1)for(let s of [-1,1])f.B(u,s*(width/2-.09),.065,.065,y,.93,0x627981)
  }
  for(let s of [-1,1]){
   let [x,z]=f.P(0,s*(width/2-.09))
   add(boxG,x,(b+h)*.5+1,z,Math.hypot(f.w,h-b),.084,.09,0x42616c,f.a,0,Math.atan2(h-b,f.w))
-  if(p[1]>210&&p[0]>270)for(let offset of [.33,.58,.81])add(boxG,x,(b+h)*.5+offset,z,Math.hypot(f.w,h-b),.042,.048,0xb3c2c6,f.a,0,Math.atan2(h-b,f.w))
  }
 }
 function landing(p,q,w,y){
@@ -1420,10 +1423,53 @@ function postSign(x,z,a,name){
  f.B(0,0,1.32,.43,2.11,.102,0x503833)
  f.B(0,0,1.17,.35,2.21,.069,0x926048)
 }
+// At the library end of Shuren Road the two lanes meet around a rounded
+// planted divider. The path to the podium goes around it, not over it.
+function westBend(f){
+ const {P,a}=f
+ const start=-.5,end=8.1,mid=4.68,r=2.13
+ const arc=(u,v,rad)=>Array.from({length:25},(_,i)=>{
+  const angle=i*PI/24
+  return [u-rad*si(angle),v-rad*co(angle)]
+ })
+ // A single level apron joins the street and the foot of the existing ramp.
+ const bend=arc(-3.2,4.825,7.65)
+ poly([...bend,[.04,12.475],[.04,-2.825]].map(p=>P(...p)),.035,.048,0x696e75)
+ const route=arc(-3.2,4.825,4.825).map(p=>P(...p))
+ segments(route,(p,q)=>roads.push([p,q,5.65]))
+ const nose=radius=>[...arc(start,mid,radius),[end,mid+radius],[end,mid-radius]]
+ const height=u=>.43+2.07*Math.max(0,(u-start)/(end-start))
+ // The curved end is level; the stone cap and earth rise continuously
+ // to the existing retaining wall. Keep the kerb out of both lanes.
+ function bed(inset,base,top,col){
+  const shape=new T.Shape(nose(r-inset).map(([u,v])=>new T.Vector2(u,-v)))
+  const g=new T.ExtrudeGeometry(shape,{depth:1,bevelEnabled:false})
+  const pos=g.attributes.position
+  for(let i=0;i<pos.count;i++){
+   const y=height(pos.getX(i))
+   pos.setZ(i,pos.getZ(i)?y+top:base(y))
+  }
+  g.computeVertexNormals()
+  g.rotateX(-PI/2);g.rotateY(-a);g.translate(f.x,level(f.x,f.z),f.z)
+  mergePaint(g,col)
+ }
+ bed(.045,()=>.02,-.105,0x846b5c)
+ bed(0,y=>y-.108,0,0xcebea5)
+ bed(.164,y=>y-.01,.016,0x52583a)
+ obstacle(nose(r).map(p=>P(...p)),.02,height(end)+.18)
+ const edging=arc(start,mid,r+.18).map(p=>P(...p))
+ segments(edging,(p,q)=>line(p,q,.083,.084,.006,0xccc6ad,false))
+ for(let row=-2;row<=2;row++)for(let j=0;j<16;j++){
+  const u=start+j*.61-1.23+(row%2)*.17,v=mid+row*.67
+  if(u>end-.22||Math.hypot(Math.min(0,u-start),v-mid)>r-.49)continue
+  const [x,z]=P(u,v)
+  add(orbG,x,height(u)+.14,z,.51,.29+.07*si(j*4+row),.49,
+    [0x496536,0x59783e,0x708848,0x466941][(j+row+4)%4],j*.63)
+ }
+}
 function treeRoad(){
  let f=local(272.3,212.28,.1363),{P,B,S}=f
- // The lower lane, stair and higher service lane share a common axis.
- path([P(-5,0),P(-3,9.65),P(-1,9.65)],5.1,0x696e75,.061,false)
+ westBend(f)
  ramp(f,-3.2,9.65,16.2,5.65,.095,2.42)
  // The upper road stays at the shop level all the way to the dormitory gap.
  ramp(f,13,9.65,58.45,5.65,2.42,2.42)
@@ -1436,16 +1482,6 @@ function treeRoad(){
    add(ballG,x,2.835,z,.69,.47,.77,pick([0x57794a,0x779544,0x538045]),.136)
   }
  }
- // Stone wedge and rails between the stairway and ramp.
- for(let i=0;i<16;i++){
-  let h=.48+(i+1)*.124
-  B(i*.5+.25,6.18,.51,1.24,0,h,0xb9ab96)
-  B(i*.5+.25,6.18,.52,1.28,h,.076,0xd8d1c5)
-  B(i*.5+.25,6.18,.54,.91,h+.08,.42,0x5f8b40)
- }
- S(4,6.18,8,1.16,0,2.57)
- for(let k of [-1,1])B(-.02,6.18+k*.55,.08,.08,.52,.91,cool)
- for(let i=0;i<3;i++)B(-.02,6.18,.081,1.14,.82+.28*i,.068,cool)
  // Curb, planted strip, parking bays and bollards beside the galleries.
  B(15,-4.5,104,2.93,.026,.038,0x767a7d,false)
  B(15,-5.99,104,.16,.052,.105,white,false)
@@ -1634,7 +1670,7 @@ function walks(){
    // The source lines continue outside the school at three points.
    let r=id===1209543728?courtyardLine(pp):pp.slice()
    if(id===512688588)r=[...pp.slice(0,4),[152.1,44.7]]
-   if(id===899711853)r=[[209.96,209.5],...pp.slice(2)]
+   if(id===899711853)r=pp.slice(2)
    if(id===1215058081)r=[...pp.slice(0,-1),[253.8,288.4]]
    let w=id===512688588?9.1:id===1209543716?5.5:id===899711853?6.4:id===1209543728?6.1:4.6
    path(r,w,0x656c75,.055,false)
@@ -1647,6 +1683,7 @@ function walks(){
     }
    })
   }else if(kind==='park'&&area){
+   if(id===1215058091)pp=libraryGarden(pp)
    gardens.push(pp)
    poly(pp,.003,.012,0x86b36a)
    edges(pp,(p,q)=>line(p,q,.21,.012,.041,0xd7d2c1,false))
@@ -1664,19 +1701,19 @@ function walks(){
    parking(pp)
   }
  }
- // Keep the mapped western stair. The eastern end has two turns.
+ // Pedestrian bridge.
  let [a,b]=byId(1215058056)
  let m=along(a,b,.49),n=along(a,b,.72)
  const foot=along(a,b,.15)
  path([a,foot],2.8)
  staircase(foot,m,2.8,.07,1.33,9);stepBlock(m,n,2.8,1.33);roads.push([m,n,3.1]);staircase(n,b,2.8,1.33,.08,9)
  path([b,byId(1215058064)[0]],2.8)
- let [u,v,w]=byId(1215058086)
- landing(u,v,2.56,.08);staircase(v,w,2.56,.08,2.42,14)
- // The east return now wraps the end of the raised shelf in dorm-slope.js.
+ // Skip the mapped stair 1215058086. West access is the bend in treeRoad;
+ // the separate eastern switchback is in dorm-slope.js.
  // Supplement unmapped court access and the perimeter paths from the school plan.
  for(let r of [[[159,108],[178,109]],[[164,74],[166,92],[158,100],[155,108],[130,106],[118,106],[118,111],[118,194],[118,199.4],[120.57,203.76],[123.2,205.14],[150.98,205.14],[151.52,202.38],[151.52,164],[151,118],[159,108]],[entrance.P(-9.3,7.02),entrance.P(-53.58,7.02),entrance.P(-53.58,-2.39)],[[244,134],[230,131]],[[354,186],[350,220],[347,251]],[[351,221],[390,225]],[[348,246],[391,248]],[[262,237],[267,255],[295,262],[304,250],[349,256]],[[215,182],[225,168],[238,169]],[[170,127],[164,126],[157,118]]])path(r,2.82,0xc1bfb2,.045)
- path([[150.98,205.14],[172.16,205.02],[197.69,204.64],[202.26,204.33],[210.25,201.28]],2.91,0x737a80,.069)
+ path(gymPath.slice(4,-1),2.42,0x737a80,.069,false)
+ path(gymPath.slice(-2),2.12,0x737a80,.069,false)
  // The low apron ends at the rising ground beside the classroom wing.
  // Drape the approaches so they meet the upper paths and the east road.
  const approach=local(296.82,194.015,.137)
@@ -2093,6 +2130,31 @@ function plaza(){
 // Paving is draped with the same slope as the road.
 const dormSpine=frame([359.42,209.79],[353.39,255.72])
 const dormTrees=[[7.52,6.51],[12.4,7.72],[17.29,7.41]].map(p=>dormSpine.P(...p))
+// Stone steps on the campus side of the wooded bend. Use the same absolute
+// tread elevations for the mesh and the walker, above the sloping terrain.
+function volleyStairs(){
+ const [foot,top]=volleySteps,{a,w}=frame(foot,top)
+ const f=rooms.room(...foot,a),count=14,run=w/count,width=2.28
+ const low=grade(...foot)+.095,high=grade(...top)+.095,rise=(high-low)/count
+ for(let j=0;j<count;j++){
+  const u=(j+.5)*run,y=low+(j+1)*rise
+  f.B(u,0,run+.003,width,y-.34,.34,0xbab6ac)
+  f.B(u-run/2+.047,0,.094,width,y+.001,.005,0x787d7b,false)
+  for(const side of [-1,1]){
+   const v=side*width/2
+   f.B(u,v,run+.006,.18,y-.36,.5,0x777e7b)
+   if(j%2===0||j===count-1)f.B(u,v,.061,.061,y+.13,.79,0x536260)
+  }
+ }
+ for(const side of [-1,1]){
+  const v=side*width/2,[x,z]=f.P(w/2,v)
+  add(boxG,x,(low+high+rise)/2+.92,z,Math.hypot(w,high-low),.074,.084,0xb7c4c3,a,0,Math.atan2(high-low,w))
+  f.S(w/2,v,w,.17,low-.25,high+1)
+ }
+ f.B(w+.99,0,1.98,width,high-.13,.13,0xbab6ac)
+ f.zone(w+1,(u,v)=>u>=0&&u<w&&Math.abs(v)<width/2?low+(1+Math.floor(u/run))*rise:undefined,()=>'排球馆旁石阶')
+ f.stop('volley-steps','排球馆旁石阶','从铺砖广场沿石阶上行，通往图书馆方向的校内道路',-.52,0,grade(...f.P(-.52,0))+.095,PI/2,{eye:true,tilt:.14})
+}
 function forecourts(){
  const edge=z=>Math.min(207.11,199.17+(z-161.38)*.448)
  const outline=[[198.23,161.38],[edge(161.38),161.38],[edge(179.14),179.14],[207.11,184.31],[198.23,184.31]]
@@ -2109,7 +2171,13 @@ function forecourts(){
    if(edge(z)>x+.47)tube(x,z,.19,.041,.012,0x586066,false,false)
   }
  }
- edges(outline,(p,q)=>line(p,q,.14,.034,.042,0xe2dfcf,false))
+ // Stop the raised trim at the flight, clear of the tread surfaces.
+ edges(outline,(p,q,i)=>{
+  if(i===2)q=[207.11,181.93]
+  if(i===3)p=[200.93,184.31]
+  line(p,q,.14,.034,.042,0xe2dfcf,false)
+ })
+ trimmed([[202.1,187.85],[204.85,189.56],[207,190.28],[211.75,189.49],[213.87,188.72]],.89,.64)
  // Follow the glass wing, then turn towards the water in short steps.
  trimmed([[194.28,160.41],[191.71,159.47],[188.33,159.36],[185.15,158.24],[182.15,156.63],[180.31,155.84]],1.39,.9,.106)
  trimmed([[185.74,154.67],[188.57,156.23],[191.67,157.09],[194.28,157.68]],.83,.68,.115)
@@ -2193,12 +2261,18 @@ function forecourts(){
   tube(x,z,1.022,.132,.013,0x648059,false,false)
  }
 }
+function fenceStrip(f,width,base,h,col){
+ dummy.position.set(f.x,base+h/2,f.z)
+ dummy.rotation.set(0,-f.a,0,'YXZ');dummy.scale.set(f.w+.086,h,width);dummy.updateMatrix()
+ mergePaint(drape(boxG.clone().applyMatrix4(dummy.matrix)),col)
+}
 function* landscape(){
  poly(boundary,-4.6,4.6,0xabc48b)
  poly(boundary,-6,1.55,0xe9d9b2)
  poly(boundary,-6.45,.5,0x458778)
- edges(boundary,(p,q,i)=>{
-  if(i===9)q=wallStart
+ edges(surveyBoundary,(p,q,i)=>{
+  if(i===7)q=hallFence[0]
+  if(i===8||i===9)return
   if(i===10)p=wallEnd
   if(i>=33)return // The approach has its own openwork fence.
   if(i===27){sideGate(p,q);return}
@@ -2207,15 +2281,10 @@ function* landscape(){
   if(i>=19&&i<27){
    // Fit the entire sill and metalwork to the ramp. Shared joints at
    // the grade breaks keep the lower part of the fence on the ground.
-   function strip(width,base,h,col){
-    dummy.position.set(f.x,base+h/2,f.z)
-    dummy.rotation.set(0,-f.a,0,'YXZ');dummy.scale.set(f.w+.086,h,width);dummy.updateMatrix()
-    mergePaint(drape(boxG.clone().applyMatrix4(dummy.matrix)),col)
-   }
-   strip(.53,-.13,.665,0xe6e7dc)
-   strip(.558,.535,.069,0xf4f1e4)
-   strip(.12,.69,.046,0x688888)
-   strip(.148,1.64,.082,0x477578)
+   fenceStrip(f,.53,-.13,.665,0xe6e7dc)
+   fenceStrip(f,.558,.535,.069,0xf4f1e4)
+   fenceStrip(f,.12,.69,.046,0x688888)
+   fenceStrip(f,.148,1.64,.082,0x477578)
    for(let j=0;j<n;j++){
     const u=j*f.w/n-f.w/2
     f.B(u,0,.35,.382,.45,1.349,white)
@@ -2228,6 +2297,17 @@ function* landscape(){
   line(p,q,.5,0,.54,0xeff3e4)
   line(p,q,.21,1.64,.12,0x508083)
   for(let j=0;j<n;j++)f.B(j*f.w/n-f.w/2,0,.34,.38,.54,1.39,white)
+ })
+ segments(hallFence,(p,q)=>{
+  const f=frame(p,q),n=Math.ceil(f.w/2.7)
+  // Follow the grade continuously around the stone wall at the plaza.
+  fenceStrip(f,.46,-.15,1.22,0x646d6c)
+  fenceStrip(f,.53,1.07,.1,0xadb5ac)
+  fenceStrip(f,.09,1.88,.08,0x344e4e)
+  for(let j=0;j<n*10;j++){
+   const post=j%10===0,w=post?.105:.028
+   f.B(j*f.w/(n*10)-f.w/2,0,w,w,1.14,post?.89:.78,0x3a5754,post)
+  }
  })
  yield;walks();yield;bridges();plaza();yield;forecourts();yield
  diningLane({frame,local,add,rooms,level,orbG,ballG,tube,sign,details,poly,obstacle})
@@ -2291,6 +2371,7 @@ function featherCrown(x,z,h,r=1){
 // Garden edges predate the lower drive and the rink. Exclude the actual
 // paving, including room for foliage to extend beyond each planting point.
 function onNewPaving(x,z){
+ if(x>198&&x<213&&z>174&&z<186)return true
  if(clearStoneWalk(x,z,.69))return true
  const gx=(x-entrance.x)*co(entrance.a)+(z-entrance.z)*si(entrance.a)
  const gz=(z-entrance.z)*co(entrance.a)-(x-entrance.x)*si(entrance.a)
@@ -2306,6 +2387,7 @@ const treeShadows=[]
 function vegetation(){
  let placed=[]
  function tree(x,z,size,palm=false){
+  if(x>198&&x<213&&z>180&&z<189)return
   if(x>286&&x<296&&z>196&&z<210)return
   if(x>146&&x<169&&z>150&&z<172)return
   // Keep the entrance and its two former tree wells clear of seeded planting.
@@ -2402,6 +2484,7 @@ function vegetation(){
   }
  }
  for(let k of [-1,1])for(let t of [9,23,35]){
+  if(k===1&&t===35)continue
   let [x,z]=local(199.82,150.4,1.146).P(t,k*(t<29?4.92:4.12))
   lamp(x,z)
  }
@@ -2450,7 +2533,7 @@ function vegetation(){
   if(clear(x,z,3.5)&&!(x>293&&x<304))tree(x,z,9.44+si(i)*1.33)
  }
  // Keep the new trees after the seeded pass so earlier walking lanes do not shift.
- for(const [x,z,size] of [[332,213.4,12.5],[341.8,214.6,11.49],[278,212.35,11.52],[269.5,211.48,12],[313.3,216.7,12.8],[269,250.6,8.96],[204.8,181.79,10.7],[203.7,166.9,10.87],[231,202,12.12],[243.5,202.1,11.63],[359.92,195,9.66],[352.1,235.2,9.55],[208.9,110.3,8.11],[197.62,113.87,10.84]]){
+ for(const [x,z,size] of [[332,213.4,12.5],[341.8,214.6,11.49],[278,212.35,11.52],[269.5,211.48,12],[313.3,216.7,12.8],[269,250.6,8.96],[203.7,166.9,10.87],[231,202,12.12],[243.5,202.1,11.63],[359.92,195,9.66],[352.1,235.2,9.55],[208.9,110.3,8.11],[197.62,113.87,10.84]]){
   if(clear(x,z,3.4))tree(x,z,size)
  }
  // Palm avenue in the north court and broadleaf canopy beyond the second wing.
@@ -2476,7 +2559,7 @@ function vegetation(){
  for(const [x,z] of dormTrees){
   if(!placed.some(([a,b])=>Math.hypot(a-x,b-z)<2.76))tree(x,z,9.52+.7*si(z))
  }
- for(const [x,z,size] of [[366.61,220.75,8.52],[372.73,221.48,9.86],[367.84,243.15,11.63],[378,244.31,10.19],[388.65,249.94,8.54],[201.46,184.1,11.9],[205.95,191.33,11.8],[211.55,199.11,10.75],[228.17,218.98,10.32],[261.12,252.55,9.39],[252.92,209.97,8.11]]){
+ for(const [x,z,size] of [[366.61,220.75,8.52],[372.73,221.48,9.86],[367.84,243.15,11.63],[378,244.31,10.19],[388.65,249.94,8.54],[228.17,218.98,10.32],[261.12,252.55,9.39],[252.92,209.97,8.11]]){
   if(!placed.some(([a,b])=>Math.hypot(a-x,b-z)<3.38)&&blocks.every(b=>!inside(x,z,b.footprint))&&roads.every(([a,b,w])=>Math.hypot(...distEdge(x,z,a,b))>w/2+.24))tree(x,z,size)
  }
  for(let [x,z,a] of [[178.8,140,1.4],[185,164,0],[279,132,.14],[315,174,.13]]){
@@ -2635,7 +2718,7 @@ function* campusStages(scene,mobile=false,low=false){
   datum=b.id==='J5'?streetRise:['J7','S1'].includes(b.id)?0:grade(...centered(b.footprint))+(b.id==='S2'?2.42:0)
   makeSchool(b);yield
  }
- datum=0;landmarks();yield;teachingLinks();yield;rooms.garage();datum=2.32;rooms.road();datum=null
+ datum=0;volleyStairs();landmarks();yield;teachingLinks();yield;rooms.garage();datum=2.32;rooms.road();datum=null
  // Independent tree seed keeps the garden layout reproducible as features change.
  yield;seed=52713;vegetation();yield
  const surface=vertexColors=>mobile?new T.MeshLambertMaterial({vertexColors}):new T.MeshStandardMaterial({vertexColors,roughness:.91})

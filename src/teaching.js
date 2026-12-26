@@ -454,7 +454,7 @@ function veranda(draw,f,d,wings){
 }
 export function streetDetails(draw){
  const f=draw.room(272.3,212.28,.1363),{B,S,M,P}=f
- f.stop('terrace','树人路 · 上宿舍高台','走上短梯，在花坛缺口右转，穿过车道进入架空层',-.11,4.21,.095,Math.PI/2,{eye:true,tilt:-.121})
+ f.stop('terrace','树人路 · 西端回弯','绕过绿化带圆头，沿明德楼一侧的坡道上高台',8.6,.35,.095,-Math.PI/2+.16,{eye:true,tilt:.035})
  for(const [l,r] of [[8.1,30.6],[30.6,73.35],[75.1,79.5]]){
   // The south face is concealed by the current stair landing. Put the
   // facing at the lower kerb, and keep the upper walking surface clear.

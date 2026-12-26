@@ -252,6 +252,11 @@ export function surroundings(parent){
  for(let j=0;j<4;j++)for(let k=-2;k<=2;k++)facade(-8.24,k*3.06,.21,2.13,1.23+j*3.1,1.29,0x556679)
  let panel=local(239,59,.113)
  for(let i=0;i<3;i++)for(let j=0;j<5;j++)panel(i*4.92-4.92,j*3.36-6.72,4.42,3.05,13.45,.16,0x3f5974)
+ // A narrow neighbourhood lane and the trees outside the inset campus fence.
+ b(213.8,210.5,4.1,31,-.57,.12,0x505a61,-.09)
+ for(const [x,z,h] of [[204,194,10],[209,195,12],[214,195,9],[204,199,12.5],
+  [209,202,11],[205,206,10],[210,209,12.4],[216,201,8.5],[208,216,11],
+  [216,211,9],[212,221,10.6],[201,211,8.3]])tree(x,z,h)
  const material=new T.MeshLambertMaterial({flatShading:true})
  for(const {g,it} of bins.values()){
   let mesh=new T.InstancedMesh(g,material,it.length)

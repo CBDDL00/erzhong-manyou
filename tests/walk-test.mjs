@@ -19,13 +19,13 @@ const result=await build({stdin:{contents:`
  import {gymPath} from './gym'
  import {locator} from './locator'
  import {backLane} from './east-road'
- import {campus,solids,inside,steps} from './world'
+ import {campus,boundary,solids,inside,steps} from './world'
  import {ground,resolve} from './player'
  import {stops,insideLevel} from './interiors'
  import {Scene} from 'three'
  const s=new Scene()
  campus(s)
- export {bay,wings,photoDoor,eastDoor,outsideSteps,nearHistoryNote,updateDoors,spiralPoint,stoneWay,gymPath,locator,backLane,s,ground,resolve,stops,insideLevel,solids,inside,steps}
+ export {boundary,bay,wings,photoDoor,eastDoor,outsideSteps,nearHistoryNote,updateDoors,spiralPoint,stoneWay,gymPath,locator,backLane,s,ground,resolve,stops,insideLevel,solids,inside,steps}
 `,resolveDir:process.cwd()+'/src'},platform:'node',bundle:true,format:'cjs',write:false,loader:{'.glb':'binary'}})
 const out={}
 new Function('module','require',result.outputFiles[0].text)(out,createRequire(import.meta.url))
@@ -325,6 +325,32 @@ console.log('all five open gym bays, both ways')
 const path=out.exports.gymPath
 let rp={x:path[0][0],z:path[0][1],y:.095}
 for(const pt of path.slice(1))rp=connect('rink to back road',rp,pt)
+// The lane in the trees belongs to the neighbourhood. The stairs, rear
+// path and library approach must all stay on the walkable side of the wall.
+for(const [x,z] of [[208,197],[211,203],[214,214],[214,221]])
+ assert(!inside(x,z,out.exports.boundary),'wooded lane inside campus')
+for(const [x,z] of [...path,[209,183],[215,184],[222,197]])
+ assert(inside(x,z,out.exports.boundary),'campus approach outside wall')
+for(const [x,z] of [[201.1,195],[207,191.7],[217.9,211]]){
+ const [xx,zz]=resolve(x,z,2.415)
+ assert(inside(xx,zz,out.exports.boundary),'escaped through perimeter at hall')
+}
+const stairFoot=stops.get('volley-steps')
+connect('back road to plaza steps',rp,[stairFoot.x,stairFoot.z])
+const plazaCorner=connect('steps to tiled plaza',stairFoot,[199.13,184.32])
+const plazaSide=connect('walk beside volleyball hall',plazaCorner,[199.13,179])
+const backToSteps=connect('tiled plaza to landing',plazaSide,[199.13,184.32])
+connect('return to steps',backToSteps,[stairFoot.x,stairFoot.z])
+const heights=new Set()
+for(let i=0;i<90;i++){
+ const d=.6+i*.1
+ heights.add(ground(stairFoot.x+Math.sin(stairFoot.turn)*d,stairFoot.z+Math.cos(stairFoot.turn)*d))
+}
+assert.equal(heights.size,14,'expected 14 distinct stone treads')
+const stairTop=walk('volley steps up',stairFoot,13.4)
+check('volley upper landing',Math.abs(stairTop.y-2.415)<.01,stairTop)
+const stairReturn=walk('volley steps down',stairTop,-13.4)
+check('volley return to plaza',Math.abs(stairReturn.y-stairFoot.y)<.03,stairReturn)
 for(const pt of path.slice(0,-1).reverse())rp=connect('back road to track',rp,pt)
 let hockey=walk('rink entrance',stops.get('hockey-door'),4.36)
 walk('rink floor',hockey,8,pi/2)
@@ -409,9 +435,38 @@ walk('leave supermarket',shop,-8.93)
 walk('whole arcade',stops.get('under-dorm'),54)
 walk('under dorm to court',stops.get('dorm-court'),15.18)
 const fromRoad=(u,v,y,rot=0)=>({x:272.3+u*Math.cos(.1363)-v*Math.sin(.1363),z:212.28+u*Math.sin(.1363)+v*Math.cos(.1363),turn:rot-.1363,y:y+2.32})
-let raised=walk('retaining wall steps',stops.get('terrace'),26.98)
+// The western route wraps the end of the island at street grade and
+// reaches the shop by the existing continuous slope on the dorm side.
+const westPoint=(u,v)=>{
+ const {x,z}=fromRoad(u,v,0)
+ return [x,z]
+}
+const bend=Array.from({length:17},(_,i)=>{
+ const angle=i*pi/16
+ return westPoint(-3.2-4.825*Math.sin(angle),4.825*(1-Math.cos(angle)))
+})
+let raised=stops.get('terrace')
+for(const pt of bend){
+ raised=connect('round west divider',raised,pt)
+ check('level west bend',Math.abs(raised.y-2.415)<.005,raised)
+}
+for(let j=0;j<80;j++){
+ const [x,z]=westPoint(j*.1,4.21)
+ assert.ok(Math.abs(ground(x,z,2.415)-2.415)<.005,'removed western treads')
+}
+const [tipX,tipZ]=westPoint(-2.5,4.68)
+const [pushedX,pushedZ]=resolve(tipX,tipZ,2.415)
+assert.ok(Math.hypot(pushedX-tipX,pushedZ-tipZ)>.39,'divider blocks shortcuts')
+for(let j=1;j<=54;j++){
+ raised=connect('continuous west ramp',raised,westPoint(-3.2+j*.3,9.65))
+ check('ramp grade',Math.abs(raised.y-(2.415+2.325*j/54))<.005,raised)
+}
+raised=connect('upper lane to crossing',raised,westPoint(26.87,9.65))
 check('raised street walk',Math.abs(raised.y-4.74)<.025,raised)
-raised=walk('retaining wall to arcade',raised,12.17,-pi/2)
+let back=raised
+for(const pt of [westPoint(13,9.65),...bend.slice().reverse(),westPoint(8.6,.35)])back=connect('west bend return',back,pt)
+check('back to Shuren Road',Math.abs(back.y-2.415)<.005,back)
+raised=connect('retaining wall to arcade',raised,westPoint(26.87,16.38))
 check('under building',Math.abs(raised.y-4.74)<.025,raised)
 const door=stops.get('market-door')
 const outside=connect('along raised colonnade',raised,[door.x-Math.sin(.137)*2.8,door.z+Math.cos(.137)*2.8])

@@ -3,7 +3,8 @@ import {hockeyNet,trackCorner} from './field-side'
 const white=0xecece6,navy=0x2a5268,blue=0x3d7d9a,steel=0x81969f,paint=0xf8f8e7,red=0xb84c41
 const pi=Math.PI
 export const ice=[133.34,200.78,25.72,6.04]
-export const gymPath=[[118,193],[118,199.4],[120.57,203.76],[123.2,205.14],[150.98,205.14],[172.16,205.02],[197.69,204.64],[202.26,204.33],[210.25,201.28]]
+export const gymPath=[[118,193],[118,199.4],[120.57,203.76],[123.2,205.14],[150.98,205.14],[172.16,205.02],[197.69,204.64],[199.73,204.58],[199.73,185.82]]
+export const volleySteps=[[200.22,185.65],[209.24,182.65]]
 export function gymWing(draw,pts){
  const f=draw.room(0,0),{B,M,S,slab,stop,lamp,zone,tag}=f
  const g=draw.room(135.05,186.52,pi),levels=[.095,6.317,11.56,16.82]
@@ -185,5 +186,5 @@ function rink(draw,f){
  tag(cx,196.707,2.86,4.37,.656,0,'小 冰 球 场',null,'#faf8ea')
  stop('hockey','体育馆旁 · 小冰球场','场边开口通向围墙小路，往排球馆方向走能绕到后方',cx-6.18,cz+.34,.095,pi/2+.062,{eye:true,tilt:.144})
  stop('hockey-door','从后路进球场','直走进围板内',cx,205.14,.095,pi,{eye:true,minor:true})
- stop('gym-path','体育馆沿墙后路','前方经过小冰球场，沿围墙直走接校内道路',122.92,205.03,.095,pi/2+.087,{eye:true})
+ stop('gym-path','体育馆沿墙后路','前方经过小冰球场，沿排球馆外墙转弯可到广场石阶',122.92,205.03,.095,pi/2+.087,{eye:true})
 }

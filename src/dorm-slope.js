@@ -58,9 +58,10 @@ export function dormSlope(draw,f){
  for(let j=60;j<80;j++)B(j,3.809,.018,1.81,top,.004,0x888c87,false)
  for(const [l,r] of [[8.12,head],[foot,gap]])rail([l,2.692,top],[r,2.692,top],[.43,.76,1.048])
  B((foot+head)/2,2.696,foot-head,.48,top-.055,.055,stone)
- // Kerb and guard along the left edge of the brick walk. Keep both
- // crossings to the western steps and the shop accessible at full width.
- for(const [a,b] of [[-2.8,13],[13,24.75],[27.97,71.35]]){
+ // Close the exposed end of the upper walk above the planted divider.
+ rail([8.12,2.692,top],[8.12,5.08,top],[.43,.76,1.048])
+ // Keep the crossing to the shop clear. At the bend the kerb follows the planting.
+ for(const [a,b] of [[8.12,13],[13,24.75],[27.97,71.35]]){
   const h=t=>street+(top-street)*Math.min(1,(t+3.2)/16.2)
   rail([a,6.89,h(a)],[b,6.89,h(b)],[.41,.739,1.011])
  }
