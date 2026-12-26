@@ -1,7 +1,7 @@
 {
   "name": "erzhong-manyou",
   "private": true,
-  "version": "3.9.0",
+  "version": "3.9.5",
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node tests/walk-test.mjs",

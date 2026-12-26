@@ -1,3 +1,5 @@
+import {bay} from './long-plan'
+import {pitHalf,pitStart,pitEnd} from './center-stair'
 import * as T from 'three'
 // Slopes are inferred from the films. Units are local model metres, not surveyed levels.
 const rise=(x,z)=>(z-155-.137*(x-200))*(2.32/19)
@@ -18,10 +20,16 @@ export function grade(x,z){
 const cuts=[rise,edge,(x,z)=>rise(x,z)-2.32,(x,z)=>edge(x,z)-2.32,(x,z)=>edge(x,z)-rise(x,z)]
 const allCuts=cuts.concat(...lower.map(f=>[f,(x,z)=>f(x,z)-2.32,(x,z)=>f(x,z)-rise(x,z)]),
  (x,z)=>lower[0](x,z)-lower[1](x,z),(x,z)=>lower[0](x,z)-lower[2](x,z))
+// Cut the ground mesh only, retaining the street datum on the walls
+// and upper slab. Split before discarding so the tunnel has clean edges.
+const v=(x,z)=>(z-194.015)*c-(x-296.82)*s
+const pit=[(x,z)=>u(x,z)-bay+pitHalf,(x,z)=>bay+pitHalf-u(x,z),
+ (x,z)=>v(x,z)-pitStart,(x,z)=>pitEnd-v(x,z)]
 export function drape(input){
  input.computeBoundingBox()
  const {min,max}=input.boundingBox
- const planes=max.x>235&&min.x<359&&max.z>156&&min.z<211?allCuts:cuts
+ const cutPit=max.x>288&&min.x<296&&max.z>192&&min.z<209
+ const planes=cutPit?allCuts.concat(pit):max.x>235&&min.x<359&&max.z>156&&min.z<211?allCuts:cuts
  const g=input.index?input.toNonIndexed():input
  const a=g.attributes.position, out=[]
  function split(pts,k){
@@ -39,6 +47,10 @@ export function drape(input){
     }
    }
    split(left,k+1);split(right,k+1);return
+  }
+  if(cutPit){
+   const x=pts.reduce((a,p)=>a+p[0],0)/pts.length,z=pts.reduce((a,p)=>a+p[2],0)/pts.length
+   if(pit.every(f=>f(x,z)>0))return
   }
   for(let i=2;i<pts.length;i++)for(let [x,y,z] of [pts[0],pts[i-1],pts[i]])out.push(x,y+grade(x,z),z)
  }

@@ -5,7 +5,20 @@ import {grade} from './terrain'
 import {BufferGeometry, Float32BufferAttribute, CylinderGeometry} from 'three'
 const a=.137,c=Math.cos(a),s=Math.sin(a)
 export const atTower=(u,v)=>[372.915+c*u-s*v,179.755+s*u+c*v]
-const podium=[[-15.13,-24.3],[-15.16,-13.04],[-15.21,23.83],[-10.82,23.83],[-10.82,20.17],[16.6,20.17],[16.6,-1.09],[10.28,-1.09],[10.28,-24.3]]
+// Only the dining hall projects toward the courtyard. The flank walls
+// return under the tower. Preserve the back lane and the upper footprint.
+export const shoulder=-11.04
+export const foodFront=-15.18,foodN=-12.64,foodS=4.24
+const podium=[[shoulder,-24.3],[shoulder,foodN],[foodFront,foodN],[foodFront,foodS],
+ [shoulder,foodS],[shoulder,20.17],[16.6,20.17],[16.6,-1.09],[10.28,-1.09],[10.28,-24.3]]
+export const northLink=[[350.2,163.48],atTower(shoulder+.12,-13.05)]
+export function courtyardLine(pts){
+ // Blend the bend at Shuren Road back into the surveyed approach.
+ const k=pts.findIndex(([x,z])=>x===350.9&&z===216.51)
+ if(k<0)return pts
+ return [...pts.slice(0,k+1),atTower(-14.96,32.19),atTower(-14.82,28.66),
+  atTower(-14.82,20.23),atTower(-15.19,17.27),atTower(-16.03,13.91),...pts.slice(k+1)]
+}
 export const apron=podium.map(p=>atTower(...p))
 const nodes=[
  [-16.8,37.2,4.65],[-16.45,33.7,4.65],[-12.1,27.44,4.57],

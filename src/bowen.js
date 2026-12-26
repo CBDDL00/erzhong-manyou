@@ -1,28 +1,29 @@
 // The supplied field notes identify the dining room, multi-purpose classroom
 // and the fifth-floor view. The section and furnishings are for the tour.
-import {apron} from './east-road'
+import {apron,shoulder,foodN,foodS,foodFront} from './east-road'
 const pi=Math.PI, enamel=0xe9edea, iron=0x435a63, jade=0x446e68, oak=0xc39d72, alloy=0x97a6a6
 export function bowen(draw,origin,pts,foot,pitch,H){
  const f=draw.room(origin.x,origin.z,origin.a)
  const {B,S,M,slab,stop,tag,P,zone}=f
  const yf=[.65,3.69,foot+.11,foot+pitch+.11,foot+2*pitch+.11]
- const north=-12.64,south=4.24,hall=4.27,lo=-9.48,hi=-1.37,half=1.16
+ const north=foodN,south=foodS,hall=4.27,lo=-9.48,hi=-1.37,half=1.16
  const top=foot+pitch*3
  function block(l,r,b,t,y,z){
   slab((l+r)/2,(b+t)/2,r-l,t-b,y,z-y,enamel)
  }
  // Retain all unvisited volumes of the podium. The visitor can walk from
  // the west canopy to the dining hall, stair and four landings above it.
- block(-15.13,10.28,-24.23,north,0,foot)
- block(-15.21,16.6,south,20.17,0,foot)
- block(-15.21,-10.82,20.17,23.83,0,foot)
+ block(shoulder,10.28,-24.3,north,0,foot)
+ block(shoulder,16.6,south,20.17,0,foot)
+ // Close the upper sides of the dining room where it projects.
+ for(const z of [north,south])slab((foodFront+shoulder)/2,z,shoulder-foodFront,.18,0,foot,enamel)
  block(9.9,16.6,-1.09,south,0,foot)
  block(9.9,10.28,north,-1.09,0,foot)
  block(-10.9,9.9,-20,north,foot,top)
  block(-10.9,9.9,south,20,foot,top)
  block(-10.9,9.9,-20,20,top,H)
  draw.poly(apron,0,.08,enamel)
- for(const [l,r,b,t] of [[-15.18,-10.9,north,south],[-15.16,10.28,-24.29,-20],[-15.21,-10.82,20,23.83],[-10.82,16.6,20,20.17],[9.9,16.6,-1,20],[9.9,10.28,-20,-1]]){
+ for(const [l,r,b,t] of [[foodFront,-10.9,north,south],[shoulder,10.28,-24.3,-20],[shoulder,-10.9,-20,north],[shoulder,-10.9,south,20],[shoulder,16.6,20,20.17],[9.9,16.6,-1,20],[9.9,10.28,-20,-1]]){
   B((l+r)/2,(b+t)/2,r-l,t-b,foot,.16,0x949ea7)
  }
  // Keep the photographed high windows along the return at the canteen.
@@ -30,14 +31,12 @@ export function bowen(draw,origin,pts,foot,pitch,H){
   const edge=draw.frame(p,q),m=Math.round(edge.w/2.1)
   for(let j=0;j<m;j++){
    const u=edge.w*((j+.5)/m-.5)
-   if(i===1){
-    const [x,z]=edge.P(u,0),v=(z-origin.z)*Math.cos(origin.a)-(x-origin.x)*Math.sin(origin.a)
-    if(v<5.16||v>13)continue
-   }
+   if(i===2)continue // Enterable facade with separate doors and windows
+   if(i===4&&edge.P(u,0)[1]>P(shoulder,13.02)[1])continue
    edge.B(u,.062,edge.w/m-.24,.16,.86,5.25,0x344956)
    edge.B(u,.15,edge.w/m-.29,.092,3.91,1.99,0x6b8593)
    edge.B(u,.17,edge.w/m-.24,.083,2.43,.085,0xcbd2d5,false)
-   if(i>=4){
+   if(i!==4){
     const w=edge.w/m
     edge.B(u-w/2,.178,.108,.137,.73,5.53,0x9eaeb8,false)
     edge.B(u,.184,w,.134,3.86,.094,0x889da8,false)
@@ -160,22 +159,29 @@ function outside(f,draw){
   B(-18.04+1.2*j,v,1.21,3.64,.035,h-.035,0xbdb9ae)
   M(-18.55+1.2*j,v,.062,3.64,h,.007,iron)
  }
- // The southern corner in the canteen view includes a tiled trough and paired condensers.
- B(-15.3,18.54,.17,10.53,2.17,4.65,0xe8e6dc)
+ const g=draw.room(...f.P(shoulder+15.21,0),f.a)
+ serviceWall(g,draw)
+ g.finish()
+ stop('bowen-door','博闻楼 · 食堂门外','沿雨棚下的小台阶走进食堂',-21.32,v,.49,pi/2,{eye:true,minor:true})
+}
+function serviceWall(f,draw){
+ const {B,S,M,tag,P}=f
+ // Move the wash trough and condensers with the south return.
+ B(-15.3,16.72,.17,6.90,2.17,4.65,0xe8e6dc)
  B(-15.42,15.26,.081,3.92,2.18,4.62,0xaa6250)
  for(let j=0;j<3;j++){
-  const z=17.79+j*1.15
-  B(-15.42,z,.096,1,2.59,3.52,iron)
+  const z=17.63+j*.98
+  B(-15.42,z,.096,.89,2.59,3.52,iron)
   for(let i=0;i<4;i++)B(-15.494,z,.083,.88,2.68+i*.85,.774,i%2?0x829792:0x607880)
  }
- for(const z of [20.99,22.36]){
+ for(const z of [17.99,19.38]){
   B(-15.62,z,.57,1.16,4.28,.89,0xdbd8ce)
   B(-15.937,z,.054,.822,4.36,.724,0x807e76)
   for(let j=0;j<10;j++)M(-15.98,z,.041,.8,4.4+j*.067,.024,0xd5d4cc)
   B(-15.49,z+.51,.085,.087,2.29,2.4,0xb5b6ae)
  }
- B(-15.5,21.78,.082,3.82,5.89,.099,0xb9c1bd)
- B(-15.5,23.58,.082,.093,2.21,3.74,0xc6c8c2)
+ B(-15.5,18.57,.082,3.04,5.89,.099,0xb9c1bd)
+ B(-15.5,20.03,.082,.093,2.21,3.74,0xc6c8c2)
  B(-16,15.44,.74,4.45,2.94,.17,alloy)
  S(-16,15.44,.81,4.45,2.25,3.36)
  for(let t of [-1,1]){
@@ -192,12 +198,11 @@ function outside(f,draw){
   M(-15.91,13.83+j*.63,.073,.56,3.84,.65,0xe1efef)
   for(let i=0;i<3;i++)M(-15.966,13.83+j*.63,.051,.43,3.95+i*.12,.055,i===2?0xb77058:0x669388)
  }
- for(let i=0;i<10;i++){
-  const [x,z]=P(-15.85,17.95+.59*i)
+ for(let i=0;i<5;i++){
+  const [x,z]=P(-15.85,17.78+.53*i)
   draw.add(draw.orbG,x,2.59,z,.38,.38+.08*Math.cos(i),.42,i%2?0x617940:0x576538)
  }
- draw.tube(...P(-19.28,22.1),.442,2.397,.019,0x55595a,true)
- stop('bowen-door','博闻楼 · 食堂门外','沿雨棚下的小台阶走进食堂',-21.32,v,.49,pi/2,{eye:true,minor:true})
+ draw.tube(...P(-19.28,22.1),.373,2.41,.012,0x55595a,true)
 }
 
 function dining(f,y){

@@ -1,7 +1,8 @@
 import {switchbacks} from './stairwells'
+import {hockeyNet,trackCorner} from './field-side'
 const white=0xecece6,navy=0x2a5268,blue=0x3d7d9a,steel=0x81969f,paint=0xf8f8e7,red=0xb84c41
 const pi=Math.PI
-export const ice=[135.02,200.78,22.35,6.04]
+export const ice=[133.34,200.78,25.72,6.04]
 export const gymPath=[[118,193],[118,199.4],[120.57,203.76],[123.2,205.14],[150.98,205.14],[172.16,205.02],[197.69,204.64],[202.26,204.33],[210.25,201.28]]
 export function gymWing(draw,pts){
  const f=draw.room(0,0),{B,M,S,slab,stop,lamp,zone,tag}=f
@@ -54,18 +55,12 @@ export function gymWing(draw,pts){
  M(133.99,186.51,2.22,.071,1.408,.032,blue)
  tag(134.02,186.458,2.31,1.46,.509,pi,'←  上 楼','#225d62','#f9fffd')
  for(const x of [129.76,140.34])lamp(x,187.45,5.92,2.58,.16)
- // A secondary track-side wall and a pair of large doors at midcourt.
- for(let [b,t] of [[115.19,150.33],[153.46,155.15],[158.31,183.38]]){
-  const x=121.53+.0067*(b-112),m=(t+b)/2
-  slab(x,m,.277,t-b,.02,6.24,white)
-  const count=Math.floor((t-b)/3.4)
-  for(let i=0;i<count;i++){
-   const z=b+(i+.5)*(t-b)/count
-   B(x-.15,z,.119,2.59,2.26,2.4,navy)
-   M(x+.16,z,.101,2.55,2.26,2.42,0x74939e)
-   for(const s of [-1,1])B(x-.226,z+s*.45,.111,.058,2.26,2.42,0x99b4bc)
-   B(x-.229,z,.109,2.59,4.05,.063,0xd9e1e2)
-  }
+ // The plate above the clock end spans an open court. Only the narrow
+ // central pier behind the rostrum and the far stair lobby are enclosed.
+ slab(121.814,154.305,.277,1.69,.02,6.24,white)
+ for(let i=1;i<=9;i++){
+  const z=112.31+(i-.5)*7.022
+  for(let k=0;k<3;k++)lamp(125.09+k*7.29,z,5.79,1.57,.161)
  }
  for(const z of [151.895,156.73])slab(121.82,z,.361,3.17,3.24,3.03,white)
  // Only the ceiling and exterior wall remain solid above the ground court.
@@ -137,23 +132,27 @@ export function gymWing(draw,pts){
  for(let x of [124.38,145.65])lamp(x,192,5.55,3.16,.16)
  tag(135.05,112.71,14.8,8.9,1.04,0,'珠 海 市 第 二 中 学',null,'#385976')
  stop('gym-stairs','体育馆 · 南侧楼梯','沿楼梯上半层，在平台向右折返，可继续上三层',136.07,184.86,.095,0,{eye:true,tilt:-.05,minor:true,gym:true})
+ stop('gym-open','体育馆 · 钟楼侧架空球场','正对一楼开口，从跑道穿过柱廊进入篮球场',111.22,129.86,.095,Math.PI/2,{eye:true,tilt:-.102})
  stop('gym','体育馆 · 南侧门厅','小冰球场这一侧是封闭端墙，从门厅走楼梯上楼',131.25,182.46,.095,.732,{eye:true,tilt:-.073})
  stop('gym-second','体育馆 · 二层','向前穿过乒乓球区，转身可走回楼梯',135.05,183.95,levels[1],pi,{eye:true})
  stop('gym-top','体育馆 · 三层','挑高的室内球场，球网之间留有通道',135.05,180.38,levels[2],pi-.205,{eye:true})
  rink(draw,f)
+ trackCorner(draw,f)
  f.finish()
 }
 const iron=0x374856
 
 function rink(draw,f){
  const {S,M,B,tag,stop}=f
- const [cx,cz,w,d]=ice,end=w/2,edge=d/2,r=1.39,points=[]
+ const [cx,cz,w,d]=ice,end=w/2,edge=d/2,r=1.69,points=[]
  function pt(u,v){points.push([cx+u,cz+v])}
  for(let i=0;i<4;i++){
   const x=(i===0||i===3?1:-1)*(end-r),z=(i<2?1:-1)*(edge-r)
-  for(let j=0;j<=9;j++){
-   const a=pi*(i+j/9)/2
-   pt(x+r*Math.cos(a),z+r*Math.sin(a))
+  if(i===1){
+   pt(-end+2.61,edge);pt(-end,edge-2.61)
+  }else{
+   pt(x+r*Math.cos(pi*i/2),z+r*Math.sin(pi*i/2))
+   pt(x+r*Math.cos(pi*(i+1)/2),z+r*Math.sin(pi*(i+1)/2))
   }
   if(i===0){pt(.97,edge);pt(-.97,edge)}
  }
@@ -164,20 +163,7 @@ function rink(draw,f){
    draw.line([x+r*Math.cos(a),z+r*Math.sin(a)],[x+r*Math.cos(b),z+r*Math.sin(b)],.055,.094,.006,color,false)
   }
  }
- draw.edges(points,(p,q)=>{
-  if(Math.abs((p[0]+q[0])/2-cx)<.1&&p[1]>cz)return
-  const e=draw.frame(p,q)
-  e.B(0,0,e.w+.025,.103,.09,.787,white)
-  e.B(0,0,e.w+.02,.112,.092,.139,0xefb73f)
-  e.B(0,0,e.w+.01,.119,.866,.068,red)
-  e.S(0,0,e.w,.105,0,.918)
-  if(Math.abs(e.x-cx)>end-1.43){
-   e.B(-e.w/2,0,.042,.045,.923,1.49,steel)
-   for(let i=0;i<11;i++)e.B(0,0,e.w,.014,1.011+.137*i,.016,steel,false)
-   const count=Math.ceil(e.w/.157)
-   for(let i=1;i<count;i++)e.B(e.w*(i/count-.5),0,.014,.014,.919,1.46,steel,false)
-  }
- })
+ hockeyNet(draw,points,cx)
  arc(cx,cz,1.196,white)
  B(cx,cz,.097,d,.092,.008,0xaf353e,false)
  for(const s of [-1,1]){

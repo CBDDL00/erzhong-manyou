@@ -5,6 +5,7 @@ export function switchbacks(f,centres,w,d,h,n,long,options={}){
  const {half=2.04,front=1.04,turn=-2.98,back=-4.98,N=12}=options,run=front-turn
  const {S,B,M,tag,slab}=f
  const deck=options.deck||(k=>k?h*k+.063:long?.725:.095)
+ const label=options.label||(k=>String(k+1))
  const spans=centres.map(c=>({c,l:c-half,r:c+half}))
  function surface(u,v,y){
   if(v<back||v>front)return
@@ -50,14 +51,14 @@ export function switchbacks(f,centres,w,d,h,n,long,options={}){
     const y=deck(k),next=deck(k+1)
     const head=next-.315
     B(c,front+.015,half*2+.32,.24,head-.345,.43,cream)
-    tag(c,front+.15,head-.17,1.92,.315,0,(k+1)+' 层  ·  楼梯','#305953','#f8f6e9')
+    tag(c,front+.15,head-.17,1.92,.315,0,label(k)+(options.label?'  ·  楼梯':' 层  ·  楼梯'),'#305953','#f8f6e9')
     f.lamp(c,front+.62,head,1.24,.194)
     if(k===n-1)break
     const rise=(next-y)/2,mid=y+rise
     B(c,(back+turn)/2,half*2,turn-back,mid-.216,.215,stone)
     M(c,(back+turn)/2,half*2,turn-back,mid-.003,.007,0xc8c8c1)
     S(c,(back+turn)/2,half*2,turn-back,mid-.21,mid-.004).deck=true
-    tag(c,back+.02,mid+1.48,1.29,.55,0,(k+1)+' ↱ '+(k+2),'#30615e','#ffffff')
+    tag(c,back+.02,mid+1.48,1.29,.55,0,label(k)+' ↱ '+label(k+1),'#30615e','#ffffff')
     f.lamp(c,turn-.92,mid+next-y-.34,1.13,.2)
     for(let side of [-1,1]){
      const u=c+side*half/2,start=side<0?y:mid

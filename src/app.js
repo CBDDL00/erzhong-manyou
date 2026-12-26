@@ -1,5 +1,5 @@
-import {hasAvatar} from './player'
-import {stops,updateRooms} from './interiors'
+import {nearHistoryNote} from './school-history'
+import {stops,updateRooms,updateDoors} from './interiors'
 import * as T from 'three'
 import {surroundings} from './surroundings'
 import {reviews} from './review'
@@ -13,6 +13,7 @@ import {campus,labels,V,PI,co,si,boundary,blocks} from './world'
 import {makeWalker,ground} from './player'
 const $=id=>document.getElementById(id)
 const canvas=$('stage')
+if(self!==top&&location.search==='?compare=gate')document.documentElement.classList.add('gate-comparison')
 function init(){
 const ren=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'})
 ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.shadowMap.autoUpdate=false;ren.shadowMap.needsUpdate=true
@@ -188,7 +189,6 @@ function flight(on,mark){
  }
  syncMode()
 }
-
 function mode(next){
  if(flying)flight(false)
  if(next===walk)return
@@ -226,8 +226,8 @@ function portrait(){
  }
 }
 $('enter').disabled=true
-player.av.load().then(()=>{if(hasAvatar)portrait();$('enter').disabled=false;openPlace()}).catch(err=>{
- console.error(err);toast('未能载入奶娃模型，请重新打开网页')
+player.av.load().then(()=>{portrait();$('enter').disabled=false;openPlace()}).catch(err=>{
+ console.error(err);toast('未能载入角色模型，请重新打开网页')
 })
 $('enter').onclick=()=>mode(true)
 // Render the actual rig into the fitting canvas with the shared WebGL renderer.
@@ -240,7 +240,10 @@ function fitting(){
  sun.position.set(-2,4,4)
  preview.add(obj,sun,new T.HemisphereLight(0xf5faff,0xffe1bf,1.55))
  obj.position.set(0,0,0);obj.rotation.set(0,spin,0);obj.visible=true
- cam.position.set(0,.86,4);cam.lookAt(0,.668,0)
+ const umbrella=player.av.kit.current==='umbrella'
+ if(umbrella){cam.zoom=.70;cam.updateProjectionMatrix()}
+ const focus=umbrella?.96:.668
+ cam.position.set(0,focus+.192,4);cam.lookAt(0,focus,0)
  const side=Math.min(460,canvas.width,canvas.height),size=side/ren.getPixelRatio()
  try{
   ren.setViewport(0,0,size,size);ren.render(preview,cam)
@@ -253,7 +256,7 @@ function fitting(){
  for(let b of closet.querySelectorAll('[data-style]'))b.setAttribute('aria-pressed',String(player.av.kit.current===b.dataset.style))
 }
 $('uniform').onclick=()=>{
- if(!hasAvatar||!walk||flying||!player.av.ready)return
+ if(!walk||flying||!player.av.ready)return
  stop();player.av.pose(.14,0,false);spin=.1;closet.showModal();fitting()
 }
 for(let b of closet.querySelectorAll('[data-style]'))b.onclick=()=>{player.av.kit.dress(b.dataset.style);fitting()}
@@ -265,6 +268,7 @@ mirror.onlostpointercapture=()=>held=null
 closet.onclose=()=>{dirty=true;stop()}
 $('return').onclick=()=>mode(false)
 $('home').onclick=()=>{player.reset();syncMode();toast('已回到北大门')}
+$('updates').onclick=()=>{stop();$('news').showModal();$('news').scrollTop=0}
 $('help').onclick=()=>{stop();$('info').showModal()}
 $('names').onclick=()=>{$('names').setAttribute('aria-pressed',String(show=!show));dirty=true}
 $('model').onclick=()=>{white(mono=!mono);$('model').setAttribute('aria-pressed',String(mono));dirty=true}
@@ -383,34 +387,40 @@ function visit(id){
  player.place(a.x,a.y,a.z,a.turn,a.eye,a.tilt)
  rememberStop('#visit-'+id)
  syncMode()
- toast(a.name+'　·　'+((a.stair||a.gym)?'半层平台向右转':!hasAvatar?'拖动查看周围':a.eye?'按 V 切换跟随视角':'按 V 切换第一人称'))
+ if(['history','history-in','clock'].includes(id)){clearTimeout(toastID);$('toast').hidden=true;return}
+ toast(a.name+'　·　'+((a.stair||a.gym)?'半层平台向右转':a.eye?'按 V 切换跟随视角':'按 V 切换第一人称'))
 }
 $('visit').onclick=()=>{stop();$('visits').showModal();$('visits').scrollTop=0}
 $('visits').onclose=()=>{stop();dirty=true}
 $('visitClose').onclick=()=>$('visits').close()
+$('planBridge').onclick=()=>visit('red-south')
 $('porch').onclick=()=>visit('porch')
 const bayStops=Array.from(stops.values()).filter(q=>q.bay)
 bayStops.splice(5,0,{id:'long-stairs',bay:'中梯',stair:'中央'})
-bayStops.unshift({id:'west',bay:'西梯',stair:'西侧'})
-bayStops.push({id:'east',bay:'东梯',stair:'东侧'})
+bayStops.unshift({id:'wc-west',bay:'厕所'},{id:'west',bay:'西梯',stair:'西侧'})
+bayStops.push({id:'east',bay:'东梯',stair:'东侧'},{id:'wc-east',bay:'厕所'})
 for(const [i,bay] of bayStops.entries()){
  const b=document.createElement('button')
  b.textContent=bay.bay
  b.className=bay.bay==='办公室'?'office':bay.stair?'steps':''
- b.title=bay.stair?bay.stair+'楼梯':(i<6?'远离博闻楼一侧':'靠博闻楼一侧')+' · '+bay.bay
+ b.title=bay.stair?bay.stair+'楼梯':(i<7?'远离博闻楼一侧':'靠博闻楼一侧')+' · '+bay.bay
  b.setAttribute('aria-label',b.title+' · 图上从左数第 '+(i+1)+' 格')
  b.onclick=()=>visit(bay.id)
  $('bays').append(b)
 }
-$('eye').onclick=()=>{if(hasAvatar){player.switchEye();syncMode()}}
+$('eye').onclick=()=>{player.switchEye();syncMode()}
 const groups=[
- ['临街教学楼的两面',['high-side','garage','garage-in','garage-slope']],
- ['明德楼与宿舍高台',['terrace','under-dorm','market','dorm-court']],
- ['运动场与体育馆',['north-arc','gym','gym-second','gym-top','hockey','gym-path']],
+ ['人民东路校门',['north-gate','gate-right','rain','gate-stone','gate-path']],
+ ['学生食堂与围墙',['smoking-club','stone-wall','dining']],
+ ['教学楼连廊与中梯',['red','red-boards','red-west','red-south','long-link','clock','long-stairs','down-garage','garage-stairs']],
+ ['临街教学楼的两面',['ramp','stone','food-lane','high-side','garage','garage-in','garage-slope']],
+ ['学生公寓与宿舍高台',['houde-lane','houde','houde-deck-stairs','dorm-brick','dorm-bend','dorm-rise','houde-in','terrace','under-dorm','market','dorm-court']],
+ ['艺术楼与旋梯',['art','history','art-gate','art-gallery','art-return']],
+ ['运动场与体育馆',['track-corner','bank-steps','mural','north-arc','gym-open','gym','gym-second','gym-top','hockey','gym-path']],
  ['博闻楼后方道路',['rear-bend','rear-road','rear-annex']],
- ['树人路与教学区',['street-corner','street','street-east','street-class','office','long','j2','j3','j4','lab']],
+ ['树人路与教学区',['j2-ground','street-corner','street','street-east','street-class','office','long','j2','j3','j4','lab']],
  ['博闻楼',['new-view','bowen','seminar','dorm','window']],
- ['校园公共空间',['rain','hall','stage','library','dining','volley']]
+ ['校园公共空间',['hall','stage','library','volley']]
 ]
 let num=0
 for(const [title,ids] of groups){
@@ -421,7 +431,7 @@ for(const [title,ids] of groups){
   row.className='destination'
   button.innerHTML='<span class="num">'+String(++num).padStart(2,'0')+'</span><span><strong>'+a.name+'</strong><small>'+a.desc+'</small></span><span class="direct">↗</span>'
   button.onclick=()=>visit(id);row.append(button)
-  const flyKey={'rear-bend':'east_1','rear-road':'east_2','north-arc':'field_1','hockey':'field_2','under-dorm':'raised_1',garage:'raised_2'}[id]
+  const flyKey={'houde-deck-stairs':'fold_1','dorm-rise':'slope_1','dorm-bend':'shelf_1','north-gate':'gate_1','gate-right':'gate_2','track-corner':'field_3','gym-open':'gym_1',art:'arts_1',red:'red_1','long-link':'axis_1','red-south':'level_1','art-gate':'iron_1','long-stairs':'stair_1',stone:'garden_1','food-lane':'gap_1','rear-bend':'east_1','rear-road':'east_2','north-arc':'field_1','hockey':'field_2','under-dorm':'raised_1',garage:'raised_2'}[id]
   if(flyKey){
    const btn=document.createElement('button')
    btn.textContent='从空中看';btn.className='fromDoor'
@@ -436,16 +446,17 @@ for(const [title,ids] of groups){
    const btn=document.createElement('button')
    btn.textContent='看位置';btn.className='fromDoor';btn.onclick=showStreet;row.append(btn)
   }
-  const suffix=stops.has(id+'-walk')?'-walk':stops.has(id+'-bridge')?'-bridge':stops.has(id+'-stairs')?'-stairs':stops.has(id+'-door')?'-door':null
+  const suffix=stops.has(id+'-ground')?'-ground':stops.has(id+'-walk')?'-walk':stops.has(id+'-bridge')?'-bridge':stops.has(id+'-stairs')?'-stairs':stops.has(id+'-door')?'-door':null
   if(suffix){
    const btn=document.createElement('button')
-   btn.textContent=suffix==='-walk'?'走进廊下':suffix==='-door'?'从门外进':suffix==='-stairs'?'从楼梯上':'从连廊进'
+   btn.textContent=id==='ramp'?'从路边走':suffix==='-ground'?'一楼架空层':suffix==='-walk'?'沿步道走':suffix==='-door'?'从门外进':suffix==='-stairs'?'从楼梯上':'从连廊进'
    btn.title=stops.get(id+suffix).desc
    btn.className='fromDoor';btn.onclick=()=>visit(id+suffix);row.append(btn)
   }
   $('choices').append(row)
  }
 }
+const historyNote=$('historyNote')
 function tick(now){
  let dt=Math.min(.095,(now-last)*.001);last=now
  if(!dirty&&document.querySelector('dialog[open]')){requestAnimationFrame(tick);return}
@@ -476,6 +487,9 @@ function tick(now){
  if(!walk&&!flying){camera.near=Math.max(.35,ctr.getDistance()*.082);camera.updateProjectionMatrix()}
  camera.updateMatrixWorld();if(!walk&&!flying)locate()
  galleryUI()
+ updateDoors(walk&&!flying?player.p:null,dt)
+ const nearNote=nearHistoryNote(flying?air.p:walk?player.p:null,!historyNote.hidden)
+ if(historyNote.hidden===nearNote)historyNote.hidden=!nearNote
  updateRooms(camera.position,mono&&!walk&&!flying)
  review.project()
  ren.render(scene,camera);dirty=false;frames++

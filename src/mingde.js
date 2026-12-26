@@ -1,4 +1,4 @@
-// The raised shelf is level with the top of the two retaining-wall stairs.
+// The shop and open arcade share the elevation of the upper lane.
 // No sleeping rooms or opaque balcony fronts occupy the ground arcade.
 const tile=0xe8ebe4,blue=0x32658b,edge=0x87a09d
 export function dormPodium(draw,x,z,a,h){

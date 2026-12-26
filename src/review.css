@@ -119,10 +119,18 @@
 .porchPlan{background:#edf4f0;border:1px solid #dceae3;border-radius:13px;padding:11px 12px 9px}
 .porchPlan>div:first-child{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#285950;gap:6px}
 .porchPlan>div:first-child span{font-size:11px;font-weight:500;color:#4d736e}
-#bays{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px;margin:8px 0 5px}
+#visits #planBridge{display:block;margin:6px auto -4px;background:#974441;color:white;padding:0 12px;border-radius:5px;height:24px;font-size:12px}
+#visits #planBridge:hover{background:#803833}
+body:has(#historyNote:not([hidden])) #hint{visibility:hidden}
+#bays{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:4px;margin:8px 0 5px}
 #visits #bays button{height:61px;min-width:0;width:100%;font-size:12px;line-height:1.25;letter-spacing:1px;writing-mode:vertical-rl;justify-content:center;align-items:center;display:flex;padding:0;background:#fff;color:#215453;border:1px solid #c8dfd5;border-radius:6px}
 #visits #bays .office{background:#cfe4f1;color:#284962;border-color:#b9d6e9}
 #visits #bays .steps{background:repeating-linear-gradient(white,#f6efd9 7px,#e9ddc3 8px);color:#705023;border-color:#ddcda6}
 #visits #porch{width:100%;height:30px;border-radius:7px;font-size:12px;background:#d2e8df;color:#106453;padding:0}
 #visits #bays button:hover,#visits #porch:hover{background:#176d5d;color:white}
 @media(max-width:430px){#bays{gap:2px}.porchPlan{padding:9px 6px}#visits #bays button{font-size:11px}#visits .porchPlan strong{font-size:11px}}
+
+#historyNote{position:fixed;z-index:6;top:67%;left:50%;transform:translate(-50%,-50%);width:min(31rem,94vw);box-sizing:border-box;padding:15px 10px;pointer-events:none;text-align:center;font:500 clamp(17px,2.4vw,23px)/1.42 STSong,SimSun,serif;letter-spacing:.13em;color:#ffeac2;text-shadow:0 1px 4px #000,0 0 9px #a04619;background:linear-gradient(90deg,transparent,#140f0ae6 19%,#140f0aed 50%,#140f0ae6 81%,transparent);border-block:1px solid;border-image:linear-gradient(90deg,transparent,#b69560,transparent) 1}
+#historyNote:not([hidden]){animation:noteIn .2s ease-out}
+@keyframes noteIn{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#historyNote:not([hidden]){animation:none}}

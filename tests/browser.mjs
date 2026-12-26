@@ -30,6 +30,7 @@ try {
     try{
       const response=await p.goto(url.href,{waitUntil:'domcontentloaded',timeout:60000})
       assert.equal(response.status(),200)
+      assert((await p.title()).includes('V3.9.5'))
       await p.waitForFunction(()=>window.campusTest?.frames>0 && campusTest.player.av.ready,null,{timeout:60000})
       const stats=await p.evaluate(()=>({
         triangles:campusTest.ren.info.render.triangles,meshes:campusTest.scene.children.length,
@@ -38,6 +39,10 @@ try {
       console.log(name,'overview',stats)
       assert(stats.ready&&!stats.overflow&&stats.triangles>1000)
       await shot('overview')
+      await press('#updates')
+      assert((await p.innerText('#news')).includes('有神秘彩蛋等待发现'))
+      await shot('news')
+      await press('#news button')
       await press('#model')
       assert.equal(await p.getAttribute('#model','aria-pressed'),'true')
       await press('#model')
@@ -61,17 +66,25 @@ try {
       if(mobile)await press('#jump');else await p.keyboard.press('Space')
       await p.waitForFunction(base=>campusTest.player.p.y>base+.03,y)
       await press('#uniform')
-      for(const s of ['long','short','original','long']){
+      for(const s of ['long','short','original','inspector','umbrella']){
         await press('[data-style="'+s+'"]')
         await p.waitForFunction(style=>campusTest.player.av.kit.current===style,s)
       }
+      await shot('inspector')
       await press('#flip')
       await shot('uniform')
       await press('#finished')
+      await shot('umbrella')
+      await press('[id="uniform"]')
+      await press('[data-style="inspector"]')
+      await press('#finished')
       await press('#visit')
-      await press('#choices .destination:first-of-type button:first-child')
-      await p.waitForFunction(()=>location.hash==='#visit-high-side')
+      const slope=p.locator('#choices .destination button').filter({hasText:'两栋宿舍之间的坡道'}).first()
+      if(mobile)await slope.tap();else await slope.click()
+      await p.waitForFunction(()=>location.hash==='#visit-dorm-rise' && campusTest.player.eye)
+      await shot('dorm-rise')
       await press('#eye')
+      await p.waitForFunction(()=>!campusTest.player.eye)
       await press('#flight')
       await p.waitForFunction(()=>campusTest.flying)
       await shot('flight')

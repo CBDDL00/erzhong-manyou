@@ -10,13 +10,14 @@
 <dialog id="visits" aria-labelledby="visitTitle">
  <div class="visitTop"><h2 id="visitTitle">室内参观</h2><button id="visitClose" aria-label="关闭参观菜单"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
  <p>点地点直接到达，或从门外走进去。按 V 切换视角，楼梯到半层后折返。</p>
- <section class="porchPlan" aria-label="临街教学楼一层示意">
-  <div><strong>临街一层 · 点房间或楼梯</strong><span>往博闻楼食堂 →</span></div>
+ <section class="porchPlan" aria-label="临街教学楼二层示意">
+  <div><strong>临街二楼 · 点选位置</strong><span>往博闻楼食堂 →</span></div>
+  <button type="button" id="planBridge">红顶连廊 ↓</button>
   <div id="bays"></div>
   <button id="porch" type="button">沿白砖柱外廊走　←</button>
  </section>
  <div id="choices"></div>
- <p class="estimate">依据人民东路校区照片与航拍建模。临街一层的房间数量、办公室和两端楼梯位置按回忆调整。车库高差、超市位置、体育馆楼层用途和小冰球场尺寸为估算。「博学楼 4 号」沿用旧版标注。发现偏差时按 M 标记。</p>
+ <p class="estimate">依据人民东路校区照片与航拍建模。临街二楼的房间数量、两间办公室、两端卫生间和楼梯的排列按回忆调整。车库高差、超市位置、体育馆楼层用途和小冰球场尺寸为估算。「博学楼 4 号」沿用旧版标注。发现偏差时按 M 标记。</p>
 </dialog>
 <div id="pinLayer"></div>
 <div id="pickNotice" hidden>点击要修改的模型表面<button id="stopPick">取消</button></div>
@@ -42,7 +43,7 @@
  <div class="row"><h2 id="bookTitle">标记清单</h2><button class="close" id="closeBook" aria-label="关闭清单">×</button></div>
  <div class="row sub"><span id="saved"></span><button id="hidePins" class="minor">隐藏编号</button></div>
  <div id="entries"></div>
- <p id="feedback" role="status">导出后，把 JSON 文件发给我即可。</p>
+ <p id="feedback" role="status">导出的 JSON 文件含个人标记，分享前请检查内容。</p>
  <div class="row foot"><button id="loadNotes" class="minor">导入清单</button><button id="export"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>导出全部</button></div>
  <input type="file" id="jsonFile" accept="application/json,.json" hidden>
 </dialog>

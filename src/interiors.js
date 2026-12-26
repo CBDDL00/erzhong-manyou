@@ -1,15 +1,20 @@
 import * as T from 'three'
 import {openGarage} from './garage'
 import {gymWing} from './gym'
+import {artsArcade} from './art-wing'
 import {dormPodium} from './mingde'
-import {gateShelter} from './shelter'
+import {gateApproach} from './shelter'
 import {placeBoard} from './classroom-board'
 import {bowen} from './bowen'
+import {redGallery} from './red-gallery'
 import {teachingWing, streetDetails} from './teaching'
 import {auditorium, curvedRooms, volleyballHall} from './venues'
 
 export const stops = new Map()
-const zones=[], batches=[]
+const zones=[], batches=[],walkUpdates=[]
+export function updateDoors(position,dt){
+ for(const animate of walkUpdates)animate(position,dt)
+}
 const ivory=0xf3f2ea, trim=0xb8c8ca, black=0x31434b
 const unit=new T.BoxGeometry(), dummy=new T.Object3D(), colour=new T.Color()
 const cloth=new T.MeshLambertMaterial()
@@ -145,15 +150,17 @@ export function indoorKit(draw){
   }
   return {x,z,a,base,P,B,S,M:inRoom,finish,slab,solid,stop,zone,lamp,tag,door,plant,glass,rail,board}
  }
- const api={...draw,room}
+ const api={...draw,room,onWalk:fn=>walkUpdates.push(fn)}
  return {
   room,
   bowen:(...args)=>bowen(api,...args),
+  redGallery:(...args)=>redGallery(api,...args),
   school:(...args)=>teachingWing(api,...args),
   road:()=>streetDetails(api),
-  rain:()=>gateShelter(api),
+  approach:()=>gateApproach(api),
   garage:()=>openGarage(api),
   gym:pts=>gymWing(api,pts),
+  arts:pts=>artsArcade(api,pts),
   mingde:(...args)=>dormPodium(api,...args),
   hall:()=>auditorium(api),
   curve:(...args)=>curvedRooms(api,...args),

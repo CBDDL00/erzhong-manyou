@@ -1,11 +1,15 @@
-import {backLane,apron} from './east-road'
+import {stoneWay} from './stone-lane'
+import {backLane,apron,courtyardLine,northLink} from './east-road'
 import {gymPath,ice} from './gym'
+import {bay,towerHalf} from './long-plan'
+import {spiral} from './art-stair'
+import {bankOutline,outdoorSteps} from './field-side'
 import {grade} from './terrain'
 import {track,terracing,radial,rowRadius,depth,rows,tierAt,crossing,passage,covered,openCourt,northBridge,corner} from './sports'
 import map from '../data/map.json'
-import {links,corridor,centerline,galleryLevel} from './links'
+import {links,corridor,centerline,galleryLevel,floors} from './links'
 import layers from '../data/layers.json'
-import {distEdge,inside,boundary,hallWalk,gateLink} from './world'
+import {distEdge,inside,boundary,hallWalk,gateLink,blocks} from './world'
 
 // A north-up diagram with a separate camera marker, updated only as the walker moves.
 import {insideLevel} from './interiors'
@@ -35,8 +39,10 @@ export function locator(player){
  path([[37,68],[39,104]],null,'#af5246',7)
  path(gymPath,null,'#838989',2.73)
  path([[151.5,205],[151.5,166]],null,'#939797',2.83)
- const [hx,hz,w,d]=ice
- path([[hx-w/2,hz-d/2],[hx+w/2,hz-d/2],[hx+w/2,hz+d/2],[hx-w/2,hz+d/2]],'#408f8f','#fff',.71)
+ const [hx,hz,w,dIce]=ice
+ path([[hx-w/2,hz-dIce/2],[hx+w/2,hz-dIce/2],[hx+w/2,hz+dIce/2],[hx-w/2,hz+dIce/2]],'#408f8f','#fff',.71)
+ path(bankOutline,'#2998bd','#fbfaf5',.55)
+ path(outdoorSteps,null,'#d1c6aa',3.5)
  const hues=['#b24735','#348568','#e1a13d','#338ac5']
  for(let t of terracing){
   const p=Array.from({length:9},(_,i)=>{let a=t.a+(t.b-t.a)*i/8;return radial(t.s,a,t.platform?46.5:rowRadius(t.s,a,depth*rows*.5))})
@@ -44,6 +50,8 @@ export function locator(player){
  }
  for(let l of layers){
   if(l.id===1215058055)continue
+  if(l.id===1209543734){path(northLink,null,'#c28b48',3.8);continue}
+  if(l.id===1209543728){path(courtyardLine(l.pts),null,'#8d9da7',6);continue}
   if(l.id===1215058083){path(l.pts.slice(1),null,'#537ba5',3.8);continue}
   if(l.kind==='lot'){path(l.pts,'#558fa5','#fdfdfa',.75);continue}
   const fill=l.kind==='pond'?'#1c98af':l.kind==='park'?'#aed290':l.kind==='square'?'#ebd0a2':'#b0bbb8'
@@ -60,10 +68,18 @@ export function locator(player){
   path([[30,z-5.5],[30,z+5.5]],null,['#be5a42','#368774','#e1a143'][k],7)
  }
  path([[31,142],[31,160]],null,'#fbf4dc',10)
- path([[142.4,22.89],[153.4,47.5]],null,'#8d9da7',9.1)
- path([[149.82,22.57],[158.11,40.81]],null,'#c4a065',3.8)
+ path([[137.76,13.38],[153.4,47.5]],null,'#8d9da7',9.1)
+ path([[157.54,51.91],[154.74,45.64]],null,'#e3c797',2.58)
+ path([[161.17,48.44],[163.28,53.15]],null,'#566b79',4.64)
+ path([[149.82,22.57],[158.11,40.81]],null,'#c9c9bc',5.2)
  path(backLane,null,'#899aa7',4)
- for(let b of map.buildings)if(b.id!=='X2')path(b.id==='S1'?apron:b.footprint,'#6c8995','#f9faf9',1.2)
+ path(stoneWay,null,'#f1e2bb',3.24)
+ for(let b of blocks)if(b.id!=='X2')path(b.id==='S1'?apron:b.footprint,'#6c8995','#f9faf9',1.2)
+ const teach=(x,z)=>(u,v)=>[x+u*Math.cos(.137)-v*Math.sin(.137),z+u*Math.sin(.137)+v*Math.cos(.137)]
+ const school=teach(296.82,194.015),spine=teach(299.29,146.46)
+ path([school(bay-towerHalf,5.84),school(bay+towerHalf,5.84),school(bay+towerHalf,14.22),school(bay-towerHalf,14.22)],'#587580','#fff',.68)
+ path([spine(0,-36.8),spine(0,41.68)],null,'#ab5552',4.1)
+ for(const [v,t] of [[-19.232,1],[-18.096,-1],[14.951,1],[18.396,-1]])path([spine(0,v),spine(t*6.3,v)],null,'#ab5552',1.55)
  // Show the open centre of Mingde and the Houde link in the same
  // local frame as the elevation model, preserving the source footprints.
  const mingde=(u,v)=>[308.175+u*Math.cos(.137)-v*Math.sin(.137),241.39+u*Math.sin(.137)+v*Math.cos(.137)]
@@ -72,6 +88,8 @@ export function locator(player){
  const dormLine=[[359.42,209.79],[356.99,228.68],[353.39,255.72]]
  path(dormLine,null,'#335d9f',3.8)
  path(dormLine,null,'#89b9da',1.2)
+ path([[355.39,219.13],[361.58,219.96]],null,'#f6f2e6',2.23)
+ path(Array.from({length:32},(_,i)=>[spiral.x+2.7*Math.cos(i*Math.PI/16),spiral.z+2.7*Math.sin(i*Math.PI/16)]),'#377ba7','#fffbe7',.71)
  for(const l of links)path(l.pts,'#f6c950','#af7b31',.67)
  path(centerline,null,'#ffedac',2.5)
  path(gateLink,null,'#8d9da7',5.1)
@@ -92,19 +110,29 @@ export function locator(player){
  button.onclick=()=>{show=!show;toggle()}
  toggle()
  const water=layers.find(l=>l.kind==='pond').pts
+ function betweenBuildings(x,z){
+  const u=(x-296.82)*Math.cos(.137)+(z-194.015)*Math.sin(.137)
+  const v=(z-194.015)*Math.cos(.137)-(x-296.82)*Math.sin(.137)
+  return u>55.2&&u<61.06&&v>-15.17&&v<10.1
+ }
  function nearest(x,z,high){
   const d=(a,b)=>Math.hypot(a-x,b-z)
-  if(z>=197.57&&z<=203.84&&x>123.65&&x<146.32)return '体育馆 · 小冰球场'
+  if(d(spiral.x,spiral.z)<3.62)return '艺术楼 · 旋转楼梯'
+  if(d(356.6,219.4)<5.46)return '厚德楼 · 宿舍入口'
+  if(d(115.7,208.25)<3.3)return '冰球场旁 · 石阶'
+  if(z>=hz-dIce/2&&z<=hz+dIce/2&&x>hx-w/2&&x<hx+w/2)return '体育馆 · 小冰球场'
   if(x>=118&&x<=207&&z>203.84&&z<207.31)return '体育馆后路'
   if(x>43&&x<110&&z<99)return '田径场 · 北弯道'
   for(const l of links)if(inside(x,z,l.pts))return l.name+'下'
+  if(!high&&betweenBuildings(x,z))return '教学楼东端 · 食堂前路口'
   if(!high&&x>345&&z<220&&backLane.some((q,i)=>i>0&&Math.hypot(...distEdge(x,z,backLane[i-1],q))<2.61))return z<155?'东侧附楼后路':z>198?'博闻楼与厚德楼之间':'博闻楼后方道路'
   if(inside(x,z,court))return '明德楼内院'
   if(high&&x>343)return '空中连廊'
   if(d(361.7,106)<10)return '立身路侧门'
   if(inside(x,z,layers.find(l=>l.kind==='lot').pts))return '礼堂后停车棚'
   if(x>169&&hallWalk.slice(1,3).some((p,i)=>Math.hypot(...distEdge(x,z,hallWalk[i],p))<2.24))return '礼堂旁小路'
-  if(Math.hypot(...distEdge(x,z,[148.57,22.66],[158.14,40.88]))<5.3)return '北门外 · 风雨长廊'
+  if(Math.hypot(...distEdge(x,z,[139.66,16.04],[144,25]))<9.7)return '北门外 · 人民东路'
+  if(Math.hypot(...distEdge(x,z,[148.57,22.66],[158.14,40.88]))<5.3)return '北门外 · 林荫步道'
   if(d(154,48)<18)return '北大门'
   let tier=tierAt(x,z)
   if(tier)return tier.name
@@ -119,7 +147,7 @@ export function locator(player){
   if(x<37&&z>102&&z<200)return '西看台'
   if(x<119&&z>61&&z<241)return '田径场'
   if(x<=160&&x>=119&&z>66&&z<108)return '篮球场'
-  for(let b of map.buildings)if(inside(x,z,b.footprint))return b.name
+  for(let b of blocks)if(inside(x,z,b.id==='S1'?apron:b.footprint))return b.name
   const names={512688588:'立德路',1215058065:'立言路',1215058066:'立言路',1215058067:'立言路',1215058072:'立功路',1215058073:'立功路',1215058074:'立功路',1215058079:'树人路'}
   for(let {id,pts} of layers)if(names[id]&&pts.slice(1).some((q,i)=>Math.hypot(...distEdge(x,z,pts[i],q))<3.4))return names[id]
   if(x>239&&z<108+(x-290)*.13)return '立身路'
@@ -132,16 +160,17 @@ export function locator(player){
   return '校园漫游'
  }
  function area(x,z,y=10){
-  for(const l of links)if(inside(x,z,l.pts)||l.pts.some((a,i)=>Math.hypot(...distEdge(x,z,a,l.pts[(i+1)%l.pts.length]))<.17))return l.name+(y<3.5?'下':'')
-  if(y>3.5&&inside(x,z,corridor))return '博爱楼外廊'
+  for(const l of links)if(inside(x,z,l.pts)||l.pts.some((a,i)=>Math.hypot(...distEdge(x,z,a,l.pts[(i+1)%l.pts.length]))<.17))return l.name+(y<floors[0]-.35?'下':'')
+  if(y>floors[0]-.35&&inside(x,z,corridor))return '博爱楼外廊'
   if(!inside(x,z,boundary))return '校园外沿'
+  if(betweenBuildings(x,z))return '教学楼东端 · 食堂前路口'
   if(x>345&&z<220&&y<6&&backLane.some((q,i)=>i>0&&Math.hypot(...distEdge(x,z,backLane[i-1],q))<2.61))return z<155?'东侧附楼后路':z>198?'博闻楼与厚德楼之间':'博闻楼后方道路'
   if(inside(x,z,court))return '明德楼内院'
   if(y>=6&&dormLine.slice(1).some((q,i)=>Math.hypot(...distEdge(x,z,dormLine[i],q))<=2.23))return '厚德楼连廊'
   if(y>=1.5&&Math.hypot(x-220,z-151)<5.29)return '博爱楼天文台'
   if(y>2.5&&Math.hypot(...distEdge(x,z,[213.17,98.14],[210.57,106.67]))<2.19)return '博爱楼'
   if(y>2.5&&Math.hypot(x-123.6,z-112.57)<4.37)return '体育馆钟楼'
-  const b=map.buildings.find(b=>inside(x,z,b.footprint)||b.footprint.some((p,i)=>Math.hypot(...distEdge(x,z,p,b.footprint[(i+1)%b.footprint.length]))<.35))
+  const b=blocks.find(b=>inside(x,z,b.footprint)||b.footprint.some((p,i)=>Math.hypot(...distEdge(x,z,p,b.footprint[(i+1)%b.footprint.length]))<.35))
   return b?.name||nearest(x,z,false)
  }
  let lastMarks,prevLevel

@@ -6,14 +6,13 @@ import {links,corridor,galleryLevel,floors} from './links'
 import {solids,steps,boundary,inside,distEdge,V,PI,si,co} from './world'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 
+import {inspectors} from './inspector'
 import {uniform} from './uniform'
 import modelBytes from './model.js'
-export const hasAvatar=!!modelBytes
 function avatar(){
  const root=new T.Group()
  let kit,mixer,actions={},active=null,model=null
  async function load(){
-  if(!hasAvatar)return
   const data=await new GLTFLoader().parseAsync(modelBytes.buffer,'')
   const next=data.scene, rig=new T.AnimationMixer(next), clips={}
   next.updateMatrixWorld(true)
@@ -36,9 +35,10 @@ function avatar(){
     if(type==='jump'){action.setLoop(T.LoopOnce,1);action.clampWhenFinished=true;action.setDuration(2*6.15/18.6)}
     clips[type]=action
   }
-  model=group;actions=clips;active=null;mixer=rig
-  kit=uniform(next)
-  root.add(model)
+  actions=clips;active=null;mixer=rig
+  root.add(group)
+  kit=await inspectors(root,group,uniform(next))
+  model=group
  }
  function pose(dt,v,air){
   if(!model)return
@@ -49,14 +49,15 @@ function avatar(){
     active=a
   }
   mixer.update(dt)
+  kit.pose(dt,v,air)
  }
- return {root,load,pose,get kit(){return kit},get ready(){return !hasAvatar||!!model},get motion(){return active?.getClip().name}}
+ return {root,load,pose,get kit(){return kit},get ready(){return !!model},get motion(){return active?.getClip().name}}
 }
 function near(x,z,p,r){return x>=p.minX-r&&x<=p.maxX+r&&z>=p.minZ-r&&z<=p.maxZ+r}
 export function ground(x,z,y=0){
  const deck=insideLevel(x,z,y)
  if(deck)return deck.height
- if(x>211&&x<252&&z>96&&z<165&&y>3.5){
+ if(x>211&&x<252&&z>96&&z<165&&y>floors[0]-.35){
   const level=galleryLevel(y)
   if(level>=0){
    const on=pts=>inside(x,z,pts)||pts.some((p,i)=>Math.hypot(...distEdge(x,z,p,pts[(i+1)%pts.length]))<.025)
@@ -107,7 +108,7 @@ function candidates(x,z){
 export function resolve(x,z,y){
  for(let i=0;i<2;i++){
  for(let s of candidates(x,z)){
- if(!near(x,z,s,radius)||s.lo>y+1.54||s.hi<y+.01||s.deck&&s.hi<=y+.27||s.riser)continue
+ if(s.open||!near(x,z,s,radius)||s.lo>y+1.54||s.hi<y+.01||s.deck&&s.hi<=y+.27||s.riser)continue
  ;[x,z]=push(x,z,s.pts,radius)
  }
  ;[x,z]=push(x,z,boundary,.7,true)
@@ -117,7 +118,7 @@ export function resolve(x,z,y){
 function freeDistance(pos,dir,limit){
  let end=pos.clone().addScaledVector(dir,limit)
  for(let s of candidates(pos.x,pos.z)){
- if(s.minX>Math.max(pos.x,end.x)+.2||s.maxX<Math.min(pos.x,end.x)-.2||s.minZ>Math.max(pos.z,end.z)+.2||s.maxZ<Math.min(pos.z,end.z)-.2||s.lo>Math.max(pos.y,end.y)+.15||s.hi<Math.min(pos.y,end.y)-.15)continue
+ if(s.open||s.minX>Math.max(pos.x,end.x)+.2||s.maxX<Math.min(pos.x,end.x)-.2||s.minZ>Math.max(pos.z,end.z)+.2||s.maxZ<Math.min(pos.z,end.z)-.2||s.lo>Math.max(pos.y,end.y)+.15||s.hi<Math.min(pos.y,end.y)-.15)continue
  for(let t=.04;t<limit;t+=.105){
  let x=pos.x+t*dir.x,y=pos.y+t*dir.y,z=pos.z+t*dir.z
  if(y>=s.lo-.16&&y<=s.hi+.11&&near(x,z,s,.01)&&inside(x,z,s.pts)){limit=Math.max(.11,t-.24);break}
@@ -132,12 +133,13 @@ export function makeWalker(scene,camera){
  let turn,tilt,distance,smoothed,vy,air,speed
  let eye=false
  function reset(){
- eye=!hasAvatar
- p.set(156.2,.095,53.9);actor.rotation.y=.423;turn=.423;tilt=eye?.035:.24;distance=5.45;smoothed=5.45;vy=0;air=false;speed=0;clear()
+ eye=false
+ // Start outside the gate with a straight run through the open vehicle lane.
+ p.set(149.1840,.095,40.2299);actor.rotation.y=turn=.52;tilt=-.038;distance=5.45;smoothed=5.45;vy=0;air=false;speed=0;clear()
  }
  function clear(){keys.clear();stick.x=stick.y=0}
  function place(x,y,z,angle,first=false,pitch){
-  eye=first||!hasAvatar
+  eye=first
   clear();p.set(x,y,z);turn=actor.rotation.y=angle;tilt=pitch??(eye?.035:.16)
   distance=smoothed=y>3.5?3.3:5.45;vy=speed=0;air=false
   update(0,0)

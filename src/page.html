@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><title>二中漫游 · 珠海二中 V3.9</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<head><meta charset="utf-8"><title>ZH2 Odyssey（二中奥德赛） · V3.9.5</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23183e46'/%3E%3Cpath stroke='%23faf8de' stroke-width='3' d='M8 10h16M5 22h22'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;overflow:hidden;height:100%;overscroll-behavior:none}body{color:#183e46;background:radial-gradient(ellipse at 47% 55%,#f8f8df 0%,#dbeee7 46%,#badfe6 95%);font:14px "Microsoft YaHei","PingFang SC",system-ui,sans-serif;user-select:none}
@@ -47,6 +47,9 @@ dialog{max-width:min(410px,93vw);border:none;padding:27px;border-radius:24px;col
 @media(max-width:730px){#where{top:17px;left:12px;max-width:47vw;font-size:12px;min-height:41px}#diagram{width:136px;max-width:40vw}.walking #toast{top:76px}}
 @media(max-height:510px){#where{top:12px;left:12px}.walking header{display:none}#diagram{width:130px}}
 /*REVIEW*/
+/* The photo comparison has its own controls around the framed view. */
+.gate-comparison body > :is(header,#hint,#review,#tools,#toast,#where,#compass,#zoom,#enter,#pad,#actions){display:none!important}
+.gate-comparison #credit{font-size:9px}
 @media(min-width:1021px) and (max-width:1119px){.walking #review{top:87px;left:auto;right:28px;transform:none}}
 #tools #uniform{display:none}.walking:not(.air) #tools #uniform{display:flex}
 #closet{padding:18px;width:min(366px,94vw);overflow:auto}
@@ -60,18 +63,41 @@ dialog{max-width:min(410px,93vw);border:none;padding:27px;border-radius:24px;col
 .choices button[aria-pressed=true]{background:#0c7460;color:white}
 @media(max-height:460px){#closet{padding:12px}.fitting{margin:6px 0}#tryon{width:48dvh}}
 @media(max-width:380px){.walking #tools button{width:31px!important}}
-</style><link rel="icon" href="data:,"></head>
+
+header h1{letter-spacing:-.5px}header small{letter-spacing:1px}
+.walking #tools #updates{display:none}
+#updates{position:relative}
+#updates:after{content:"";position:absolute;right:5px;top:5px;background:#e99b45;width:6px;height:6px;border-radius:50%}
+#news{width:min(408px,92vw);padding:0 22px 20px;max-height:78dvh;overscroll-behavior:contain}
+#news form{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;padding:16px 0 8px;background:white;margin:0}
+#news h2{margin:0;font-size:21px}
+#news form button{margin:0;width:34px;height:34px;padding:0;font-size:23px;border-radius:50%;background:#edf5f3;color:#175953}
+.edition{font-size:11px;letter-spacing:1px;color:#527778;margin-bottom:14px}
+.edition span{font-weight:bold;letter-spacing:2px;margin-right:10px}
+#news section{border-bottom:1px solid #e5eeeb;padding:15px 2px}
+#news section:first-of-type{padding:16px;background:#e4f5ec;border:0;border-radius:14px}
+#news h3{font-size:15px;margin:0}
+#news h3 span{display:inline-block;min-width:65px;color:#087662;font:700 13px monospace}
+#news p{margin:7px 0 0;font-size:13px;line-height:1.7;color:#395e60}
+#news strong{display:block;font-size:13px;color:#90511c;margin-top:10px}
+.inspector{margin-top:6px}
+@media(max-width:1020px){#tools #updates span{display:none}}
+@media(max-width:380px){header small{display:block;font-size:8px;letter-spacing:0}#tools #updates{width:30px!important}}
+@media(max-width:350px){header .emblem{display:none}}
+@media(max-height:540px){#closet #tryon{width:min(44dvh,220px)}}
+</style></head>
 <body>
 <canvas id="stage" aria-label="珠海二中三维校园，拖动可旋转"></canvas>
 <div id="labels"></div>
 <!--REVIEW-->
-<header><svg class="emblem" viewBox="0 0 44 44"><path d="M4 35h36M6 31V18l12 4v10M38 31V18l-12 4v10M18 22v-8h8v8M16 14h12M18 11a4 4 0 0 1 8 0M22 5V3M10 24v5m4-4v5m16-5v5m4-6v5M22 19v12"/></svg><div><h1>二中漫游</h1><small>ZHUHAI NO. 2 HIGH SCHOOL　/　V3.9</small></div></header>
+<header><svg class="emblem" viewBox="0 0 44 44"><path d="M4 35h36M6 31V18l12 4v10M38 31V18l-12 4v10M18 22v-8h8v8M16 14h12M18 11a4 4 0 0 1 8 0M22 5V3M10 24v5m4-4v5m16-5v5m4-6v5M22 19v12"/></svg><div><h1>ZH2 Odyssey</h1><small>二中奥德赛　/　V3.9.5</small></div></header>
 <div id="tools" class="glass">
 <button id="names" title="显示或隐藏楼名" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>楼名</span></button>
 <button id="model" title="切换彩色和白模" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg><span>白模</span></button>
 <button id="return" title="回到校园总览"><svg viewBox="0 0 24 24"><path d="M10 5 3 12l7 7m-7-7h18"/></svg><span>校园总览</span></button>
-<button id="uniform" title="奶娃换装 (U)" aria-label="奶娃换装"><svg viewBox="0 0 24 24"><path d="m8 3-6 3 2 5 3-1v11h10V10l3 1 2-5-6-3-4 4zM8 3l1 6 3-2 3 2 1-6"/></svg><span>换装</span></button>
+<button id="uniform" title="角色与换装 (U)" aria-label="角色与换装"><svg viewBox="0 0 24 24"><path d="m8 3-6 3 2 5 3-1v11h10V10l3 1 2-5-6-3-4 4zM8 3l1 6 3-2 3 2 1-6"/></svg><span>角色</span></button>
 <button id="home" title="回到校门"><svg viewBox="0 0 24 24"><path d="m3 10 9-8 9 8v11h-7v-7h-4v7H3Z"/></svg><span>回校门</span></button>
+<button id="updates" title="更新公告" aria-label="更新公告" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M3 10v5h4l12 4V5L7 10H3zm4 0v5m-2 0 2 6h3l-2-6"/></svg><span>公告</span></button>
 <i></i><button id="help" aria-label="操作说明" title="操作说明"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9a2.8 2.8 0 1 1 4.3 2.3Q12 12 12 14m0 3v.1"/></svg></button>
 </div>
 <button id="compass" title="将北方转到上方" aria-label="指北"><svg id="needle" viewBox="-24 -24 48 48"><text x="0" y="-12" fill="#1e4e50" font-size="10" font-weight="700" text-anchor="middle">N</text><path d="M0-9 6 4 0 1-6 4Z" fill="#ea7155"/><path d="M0 15 6 5 0 2-6 5Z" fill="#638181"/></svg></button>
@@ -79,15 +105,35 @@ dialog{max-width:min(410px,93vw);border:none;padding:27px;border-radius:24px;col
 <button id="where" aria-label="显示或收起校园位置图" class="glass"><span><svg viewBox="0 0 24 24"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></svg><strong id="place">北大门</strong><small>↑ 北</small></span><canvas id="diagram" width="436" height="311"></canvas></button>
 <div id="hint"></div>
 <button id="enter">
-<canvas id="portrait" width="200" height="200" aria-hidden="true"></canvas>奶娃漫游<svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+<canvas id="portrait" width="200" height="200" aria-hidden="true"></canvas>开始漫游<svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
 <div id="credit">人民东路校区　室内外漫游 · 估算模型　 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL)</div>
+<div id="historyNote" role="status" hidden>门不能从这一侧打开</div>
 <div id="toast" hidden></div><div id="pad"><div id="stick"></div></div><div id="actions"><button id="descend">下降</button><button id="ascend">上升</button><button id="run">加速</button><button id="jump">跳跃</button></div>
-<dialog id="closet" aria-label="奶娃换装">
- <div class="coat-title"><h2>奶娃换装</h2><button id="finished" aria-label="完成换装">完成</button></div>
+<dialog id="news" aria-labelledby="news-title">
+ <form method="dialog"><h2 id="news-title">更新公告</h2><button aria-label="关闭公告">×</button></form>
+ <div class="edition"><span>ZH2 ODYSSEY</span>二中奥德赛</div>
+ <section><h3><span>V3.9.5</span>二中奥德赛启程</h3><p>加入高雅人士和撑伞造型。进入漫游后，点右上角的衣服图标或按 U 切换角色。</p><strong>✦　有神秘彩蛋等待发现。</strong></section>
+ <section><h3><span>V3.9.4</span>宿舍高台与坡道</h3><p>沿树人路折返梯登上高台，走过红砖步道和两栋宿舍间的坡道。补充红顶连廊、钟楼中梯、艺术楼旋梯和北门街景。</p></section>
+ <section><h3><span>V3.9</span>运动区与高差</h3><p>调整体育馆、冰球场、教学区和车库之间的高差，开放更多室内路线。</p></section>
+ <section><h3><span>V3.6</span>航拍校对与夏季校服</h3><p>修订 13 处航拍视角，为奶娃添上二中夏季长裤和短裤校服。</p></section>
+ <section><h3><span>V3.5</span>校园实景</h3><p>结合实景调整校园建筑和道路。</p></section>
+ <section><h3><span>V3.4</span>校园航拍</h3><p>按航拍画面修订校园布局。</p></section>
+ <section><h3><span>V3.3.2</span>博爱楼外廊</h3><p>可在外廊切换楼层，沿连廊进入教学楼。</p></section>
+ <section><h3><span>V3.3.1</span>黄色连廊</h3><p>补充教学楼之间的黄色连廊。</p></section>
+ <section><h3><span>V3.3</span>自由飞行</h3><p>开放空中漫游和位置校对。</p></section>
+ <section><h3><span>V3.2</span>北门与立身路</h3><p>修订北门和立身路沿线场景。</p></section>
+ <section><h3><span>V3.1</span>操场与望月池</h3><p>更新运动场与望月池景观。</p></section>
+ <section><h3><span>V3</span>实景修订</h3><p>对照实景完善室外校园。</p></section>
+ <section><h3><span>V2</span>地图扩展</h3><p>补充校园地图图层与室外场景。</p></section>
+ <section><h3><span>首版</span>初见二中</h3><p>开放人民东路校区室外漫游。</p></section>
+</dialog>
+<dialog id="closet" aria-label="角色与换装">
+ <div class="coat-title"><h2>角色与换装</h2><button id="finished" aria-label="完成换装">完成</button></div>
  <div class="fitting"><canvas id="tryon" width="460" height="460"></canvas><button id="flip" aria-label="转身看背面">↻ 转身</button></div>
  <div class="choices"><button data-style="original">原版奶娃</button><button data-style="long">校服长裤</button><button data-style="short">校服短裤</button></div>
+ <div class="choices inspector"><button data-style="inspector">高雅人士</button><button data-style="umbrella">高雅人士 · 撑伞</button></div>
 </dialog>
-<dialog id="info"><h2>怎么玩</h2><b>校园总览</b><p>拖动旋转，滚轮缩放，右键拖动平移。点击楼名靠近观察，点击准星恢复全景。手机可双指缩放和平移。</p><b>奶娃漫游</b><p>W A S D 或方向键移动，按住 Shift 奔跑，空格跳跃。拖动转向，滚轮调节跟随距离。点右上角的换装或按 U，在二中夏季校服和原版奶娃之间切换。R 回到校门，Esc 返回总览。触屏用左侧摇杆移动，右手拖动转向。点击地名可展开或收起位置图，橙色箭头指向镜头前方。</p><b>室内参观</b><p>按 I 选地点，按 V 切换第一人称。点顶部示意图可进入临街一层的八间教室、两间办公室及西、中、东三座楼梯。点「看位置」辨认树人路和宿舍，点「从门外进」可自己走进去。R 回北门。</p><b>博爱楼外廊</b><p>按 G 或在博爱楼附近点「上外廊」，用加减按钮换层。下方四层接黄色连廊，沿黄色连廊走到博学楼，可从走廊走进教室。再按 G 回楼下。</p><b>自由飞行</b><p>F 切换飞行。拖动转向，WASD 平移，E 上升，Q 下降，Shift 加速。滚轮沿视线前后移动。R 恢复空中视角，Esc 返回。触屏用摇杆和升降按钮。</p><b>位置标记</b><p>按 M 或点「标记」，再点模型表面，填写意见并保存。按 Esc 取消选点。点编号可编辑，在「清单」中回看、导入或导出全部标记。</p><small>珠海二中人民东路主校区 · 民间作品 · 非实测模型<br>从北门直走过斑马线，沿左侧灌木走到路口左转。顺着礼堂旁的栏杆绕过停车棚，沿立身路直走到侧门。门型、棚顶和看台尺寸为估算。<br>奶娃角色与动作来自「珠海一中 · 奶娃漫游」Blender 分享包 · <a href="https://github.com/revalue-o/zh1z-campus" target="_blank" rel="noopener noreferrer">一中漫游项目</a><br>© OpenStreetMap contributors，ODbL 1.0</small><form method="dialog"><button>知道了</button></form></dialog>
+<dialog id="info"><h2>怎么玩</h2><b>校园总览</b><p>拖动旋转，滚轮缩放，右键拖动平移。点击楼名靠近观察，点击准星恢复全景。手机可双指缩放和平移。</p><b>开始漫游</b><p>W A S D 或方向键移动，按住 Shift 奔跑，空格跳跃。拖动转向，滚轮调节跟随距离。点右上角的换装或按 U，选择奶娃、二中夏季校服、高雅人士或撑伞造型。R 回到校门，Esc 返回总览。触屏用左侧摇杆移动，右手拖动转向。点击地名可展开或收起位置图，橙色箭头指向镜头前方。</p><b>室内参观</b><p>按 I 选地点，按 V 切换第一人称。点顶部示意图可进入临街一层的八间教室、两间办公室及西、中、东三座楼梯。点「看位置」辨认树人路和宿舍，点「从门外进」可自己走进去。R 回北门。</p><b>博爱楼外廊</b><p>按 G 或在博爱楼附近点「上外廊」，用加减按钮换层。下方四层接黄色连廊，沿黄色连廊走到博学楼，可从走廊走进教室。再按 G 回楼下。</p><b>自由飞行</b><p>F 切换飞行。拖动转向，WASD 平移，E 上升，Q 下降，Shift 加速。滚轮沿视线前后移动。R 恢复空中视角，Esc 返回。触屏用摇杆和升降按钮。</p><b>位置标记</b><p>按 M 或点「标记」，再点模型表面，填写意见并保存。按 Esc 取消选点。点编号可编辑，在「清单」中回看、导入或导出全部标记。</p><small>珠海二中人民东路主校区 · 民间作品 · 非实测模型<br>从北门直走过斑马线，沿左侧灌木走到路口左转。顺着礼堂旁的栏杆绕过停车棚，沿立身路直走到侧门。门型、棚顶和看台尺寸为估算。<br>奶娃角色与动作来自「珠海一中 · 奶娃漫游」Blender 分享包 · <a href="https://github.com/revalue-o/zh1z-campus" target="_blank" rel="noopener noreferrer">一中漫游项目</a><br>© OpenStreetMap contributors，ODbL 1.0</small><form method="dialog"><button>知道了</button></form></dialog>
 <div id="boot">正在搭建校园…</div>
 <!--APP-->
 </body></html>

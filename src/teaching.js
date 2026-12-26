@@ -1,6 +1,34 @@
+import {dormSlope} from './dorm-slope'
+import {floors,streetRise,wingOffset,verandaHeight} from './links'
+import {gardenAccess,openingInHedge} from './street-garden'
+import {bay,throat,towerHalf,sideStair,toiletLine,wings,outsideSteps,photoDoor,eastOffice,endWashrooms} from './long-plan'
+import {centralStair} from './center-stair'
 import {switchbacks} from './stairwells'
 const pi=Math.PI, tile=0xedece5, porcelain=0xf7f6f2, blue=0x416c9c, ink=0x304852, alloy=0xa9b8ba, green=0x336451
 const wingIDs={J2:'博学楼 1 号',J3:'博学楼 2 号',J4:'博学楼 3 号',J5:'博学楼 4 号',J6:'实验楼'}
+
+// One continuous slab under each stilted wing, with a tiled finish at
+// the exact height of the first riser. The street wing has its own garage.
+function undercroft(f,id,w,d,h,name,flight){
+ const {B,M,stop}=f
+ const D=Math.max(d+.42,id==='J6'?9.31:7.4),W=w+.21
+ B(0,0,W*2,D*2,-.062,.15,0xc5c6bd,false)
+ M(0,0,W*2-.05,D*2-.05,.086,.009,0xd4d2c7)
+ for(const s of [-1,1]){
+  B(0,s*(D-.197),2*W,.36,.089,.008,0x879699,false)
+  B(0,s*(D-.48),2*W,.052,.089,.008,0x859293,false)
+  B(s*(W-.15),0,.252,2*D-.76,.089,.008,0x939e9c,false)
+  for(let u=-11.6;u<16;u+=6){
+   M(u,s*3.04,1.66,.23,h-.309,.054,0x848989)
+   M(u,s*3.04,1.54,.162,h-.318,.028,0xf7f0d8,0,true)
+  }
+ }
+ for(let u=-17.6;u<=17;u+=6){
+  M(u,0,.038,2*D-.97,.095,.002,0x9da6a3)
+  for(const s of [-1,1])B(u,s*(id==='J6'?7.75:5.75),.729,.729,.09,.29,0x95a0a0)
+ }
+ stop(flight+'-ground',name+' · 架空层','沿一楼柱廊可走到两端的室内楼梯',-14.73,3.61,.095,pi/2+.182,{eye:true,tilt:.148,minor:id!=='J2'})
+}
 
 // The long wall on the street, the bypass at the stair and the walkable
 // part of each floor are all derived from the same longitudinal section.
@@ -9,11 +37,14 @@ export function teachingWing(draw,origin,id,w,d,h,n,a){
  const {B,S,P,M,slab,solid,tag,stop,lamp,door}=f
  const long=id==='J5',lab=id==='J6',bridge=id==='J2'||id==='J3'
  const wall=d-2.87, mid=(wall-d)/2, name=wingIDs[id]
- const centres=long?[-51.62,1.5,51.62]:[-20.45,20.45]
- const wings=[[-48.9,-39.2,-29.5,-19.8,-10,-4],[7,13.1,22.2,31.1,40,48.9]]
+ const centres=long?[-sideStair,sideStair]:[-20.45,20.45]
  const groups=long?wings.flatMap(row=>row.slice(1).map((r,i)=>[row[i],r])):[[-17.85,-5.95],[-5.95,5.95],[5.95,17.85]]
- const stairs=switchbacks(f,centres,w,d,h,n,long),stairY=stairs.deck
+ const offset=wingOffset(long)
+ const deck=k=>long?(floors[k]??floors[n-1]+h)-streetRise:k?h*k+offset+.063:.095
+ const label=k=>long?(k===n-1?'顶层':(k+2)+'F'):(k+1)+'F'
+ const stairs=switchbacks(f,centres,w,d,h,n,long,{deck,label}),stairY=stairs.deck
  const flight=long?'long':lab?'lab':id.toLowerCase()
+ if(!long)undercroft(f,id,w,d,h+offset,name,flight)
  function schoolLevel(u,v,y){
   if(u< -(bridge?w+1.04:w+.03)||u>w+.03||Math.abs(v)>d+.06)return
   const step=stairs.surface(u,v,y)
@@ -22,15 +53,19 @@ export function teachingWing(draw,origin,id,w,d,h,n,a){
    if(bridge&&u<-24.65&&v< -d)return
    return stairY(k)
   }
+  if(!long)return stairY(0)
  }
  f.zone(w+3,schoolLevel,(u,v,y)=>{
   const j=centres.findIndex(c=>Math.abs(c-u)<2.27&&v<1.53&&v> -5.06)
   if(j>=0)return name+' · '+(j===0?'西侧':j===centres.length-1?'东侧':'中间')+'楼梯'
-  return name+' · '+(Math.round(y/h)+1)+' 层'
+  if(long&&Math.abs(u)>=toiletLine&&v<wall)return '临街教学楼 · '+(u<0?'西侧':'东侧')+'卫生间'
+  if(!long&&y<.33)return name+' · 架空层'
+  const k=Math.round((y-.063-offset)/h)
+  return name+' · '+(long&&k===n-1?'顶层':(k+(long?2:1))+' 层')
  })
  stairs.render()
  for(let k=1;k<n;k++){
-  const y=stairY(k)
+  const y=stairY(k),toRed=long&&k<n-1
   stairs.plates(k)
   if(k===n-1)B(0,0,2*w,2*d,y+h-.32,.105,0xe7e8e4)
   if(k===n-1)S(0,0,2*w,2*d,y+h-.32,y+h+.52)
@@ -45,28 +80,45 @@ export function teachingWing(draw,origin,id,w,d,h,n,a){
     slab(-25.35,v,1.19,3.18,y+2.75,h-2.98,blue)
     B(-25.48,v,1.28,3.12,y-.196,.196,0xbfc8cc)
     tag(-26.01,v,y+3.12,2.61,.49,pi/2,name,null,'#f7f1d3')
+   }else if((bridge&&t>0)||((lab||id==='J4')&&t<0)){
+    const entry=d-1.44
+    slab(x,-1.335,.26,entry-1.23+d,y-.02,h,porcelain)
+    slab(x,d-.105,.26,.21,y-.02,h,porcelain)
+    slab(x,entry,.26,2.46,y+2.79,h-2.8,porcelain)
+    tag(x-t*.14,entry,y+3.06,1.96,.37,t*pi/2,'中央连廊  ↑','#31615e','#ffffff')
    }else slab(x,0,.26,2*d,y-.02,h,porcelain)
   }
-  // Continuous low sill, fine metal rails and real window openings.
-  slab(0,-d+.08,2*w,.21,y-.03,1.03,porcelain)
+  // Open the red gallery at the north return and the new stair at the
+  // street return. The sill, panes and their colliders use the same spans.
+  for(const [l,r] of toRed?[[-w,bay-throat],[bay+throat,w]]:[[-w,w]]){
+   const x=(l+r)/2,len=r-l
+   slab(x,-d+.08,len,.21,y-.03,1.03,porcelain)
+   S(x,-d,len,.15,y+.91,y+3)
+   f.glass(x,-d-.012,len-.13,y+1,1.94)
+   B(x,-d-.1,len,.47,y-.22,.35,0xe5e9ea)
+   B(x,-d-.06,len,.09,y+2.56,.075,ink)
+   B(x,-d-.12,len,.44,y+.93,.096,porcelain)
+  }
   slab(0,-d+.08,2*w,.21,y+2.94,.94,porcelain)
-  S(0,-d,2*w,.15,y+.91,y+3)
-  f.glass(0,-d-.012,2*w-.2,y+1,1.94)
-  B(0,-d-.1,2*w,.47,y-.22,.35,0xe5e9ea)
-  B(0,-d-.06,2*w,.09,y+2.56,.075,ink)
-  B(0,-d-.12,2*w,.44,y+.93,.096,porcelain)
-  slab(0,d-.04,2*w,.245,y-.05,.98,porcelain)
-  B(0,d,2*w,.095,y+1.09,.08,alloy)
+  if(toRed){
+   B(bay,-d,2*throat,.55,y-.22,.214,0xc0c9c7)
+   tag(bay,-d+.203,y+3.18,2.04,.35,0,'中央连廊  ↑','#31615e','#ffffff')
+  }
+  for(const [l,r] of long?[[-w,bay-2.04],[bay+2.04,w]]:[[-w,w]]){
+   slab((l+r)/2,d-.04,r-l,.245,y-.05,.98,porcelain)
+   B((l+r)/2,d,r-l,.095,y+1.09,.08,alloy)
+  }
   B(0,d,2*w,.73,y+h-.55,.42,tile)
   const m=long?29:13,pitch=2*w/m
   for(let j=0;j<=m;j++){
    const u=-w+j*pitch
-   B(u,-d,.52,.4,y,3.79,tile)
-   B(u,d-.14,.305,.61,y,3.78,tile)
+   const inDoor=x=>toRed&&Math.abs(x-bay)<throat+.42
+   if(!inDoor(u))B(u,-d,.52,.4,y,3.79,tile)
+   if(!long||Math.abs(u-bay)>2.26)B(u,d-.14,.305,.61,y,3.78,tile)
    if(j===m)break
-   for(let q=1;q<=3;q++)B(u+q*pitch/4,-d-.037,.06,.105,y+1,1.95,ink,false)
-   B(u+pitch/2,d,.051,.06,y+.87,.27,alloy,false)
-   if(j%2===1&&j<m-1)for(const s of [-1,1]){
+   for(let q=1;q<=3;q++)if(!inDoor(u+q*pitch/4))B(u+q*pitch/4,-d-.037,.06,.105,y+1,1.95,ink,false)
+   if(!long||Math.abs(u+pitch/2-bay)>2.12)B(u+pitch/2,d,.051,.06,y+.87,.27,alloy,false)
+   if(j%2===1&&j<m-1&&!inDoor(u))for(const s of [-1,1]){
     B(u,-d-.38,.83,.66,y+1.68+s*.49,.67,0xdadcdc)
     B(u,-d-.73,.65,.059,y+1.78+s*.49,.44,0x879aa1,false)
    }
@@ -76,9 +128,11 @@ export function teachingWing(draw,origin,id,w,d,h,n,a){
    }
    if(j%2===0)lamp(u+1,wall+1.38,y+3.56)
   }
+  if(long)endWashrooms(f,y,wall,d,h-.25,false)
   for(const [i,[l,r]] of groups.entries()){
    const width=r-l,u=(r+l)/2
    if(long&&width<7){
+    slab(u<bay?r:l,mid,.15,d+wall,y,h-.25)
     for(const t of [-1,1])slab(u+t*(width/4+.77),wall,width/2-1.54,.19,y,h-.19,tile)
     slab(u,wall,3.08,.19,y+2.55,h-2.74,tile)
     door(u,wall,y,3.08,2.55)
@@ -110,19 +164,19 @@ export function teachingWing(draw,origin,id,w,d,h,n,a){
   }
  }
  if(bridge){
-  slab(-25.35,0,1.19,d*2,0,h-.166,blue)
-  slab(-25.35,0,1.19,d*2,h*n-.26,.72,blue)
-  for(const t of [-1,1])slab(-22.5,t*(d-.02),5.76,.3,0,h*n+.43,blue)
+  slab(-25.35,0,1.19,d*2,0,h+offset-.166,blue)
+  slab(-25.35,0,1.19,d*2,h*n+offset-.26,.72,blue)
+  for(const t of [-1,1])slab(-22.5,t*(d-.02),5.76,.3,0,h*n+offset+.43,blue)
  }
- if(long)veranda(draw,f,d,wings)
+ if(long){centralStair(draw,origin,h,n,d);veranda(draw,f,d,wings)}
  const [l,r]=groups[long?7:0]
- stop(flight,long?'临街教学楼 · 课室':lab?'实验楼 · 实验室':name+' · 课室',lab?'实验台、水龙头和器材':'从课室穿过门口到外廊，楼梯可上下楼',r-1.48,mid+(lab?0:1.31),h+.063,-pi/2,{floor:2,eye:true})
+ stop(flight,long?'临街教学楼 · 课室':lab?'实验楼 · 实验室':name+' · 课室',lab?'实验台、水龙头和器材':'从课室穿过门口到外廊，楼梯可上下楼',r-1.48,mid+(lab?0:1.31),stairY(1),-pi/2,{floor:long?3:2,eye:true})
  for(const [index,c] of centres.entries()){
   const side=index===0?'西侧':index===centres.length-1?'东侧':'中间'
-  const key=long?(index===0?'west':index===2?'east':'long-stairs'):flight+(index===0?'-stairs':'-east')
+  const key=long?(index===0?'west':'east'):flight+(index===0?'-stairs':'-east')
   stop(key,(long?'临街教学楼':name)+' · '+side+'楼梯','上半层后在平台右转，沿另一段上楼',c-1.02,3.24,stairY(0),pi,{minor:true,eye:true,tilt:.073,stair:side})
  }
- if(bridge)stop(flight+'-bridge',name+' · 连廊','从黄色连廊走进教学楼',-27.72,id==='J2'?4.44:-3.9,h+.063,id==='J2'?1.98:1.48,{minor:true})
+ if(bridge)stop(flight+'-bridge',name+' · 连廊','从黄色连廊走进教学楼',-27.72,id==='J2'?4.44:-3.9,stairY(1),id==='J2'?1.98:1.48,{minor:true})
  f.finish()
 }
 
@@ -236,7 +290,7 @@ function staffRoom(f,c,mid,y){
    M(u,v-.79,.45,.065,y+.41,.55,0x497078)
    M(u,v-.58,.084,.084,y,.44,0x657777)
    for(let i=0;i<4;i++)M(u+t*.51,v,.28,.39,y+.81+i*.038,.037,i%2?0xe2e0ce:0x93aebb)
-   lamp(u,v,3.53)
+   lamp(u,v,y+(y<1?2.805:3.53))
   }
  }
 }
@@ -244,8 +298,8 @@ function staffRoom(f,c,mid,y){
 // railing, column and retaining wall. Bay numbers and platform rise are estimates.
 function veranda(draw,f,d,wings){
  const {B,S,P,M,tag,stop,zone,slab}=f
- const y=.725,v=d+1.86
- const doors=[-45.6,-6.1,18.8,44.1],rise=(y-.095)/4
+ const y=verandaHeight,v=d+1.86
+ const doors=outsideSteps,rise=(y-.095)/4
  const west=-54.92,east=54.92,wall=1.85,mid=(wall-d)/2
  // Eight classrooms, with an office on either side of the central stair.
  // The room count and adjacency are known. The bay widths are estimates.
@@ -256,21 +310,40 @@ function veranda(draw,f,d,wings){
   if(z>=-d&&z<=v+.035)return y
 
   if(z>v&&z<=v+1.68&&doors.some(x=>Math.abs(x-u)<1.53))return y-Math.floor((z-v)/.42)*rise
- },(u,z)=>z>wall?'树人路 · 临街外廊':u>48.9?'临街教学楼 · 东侧楼梯间':u< -48.9?'临街教学楼 · 西侧楼梯间':u>=-4&&u<=7?'临街教学楼 · 中间楼梯':u>=-10&&u<=13.1?'临街教学楼 · 办公室':'临街教学楼 · 一层课室')
+ },(u,z)=>{
+  if(z>wall)return '树人路 · 二楼外廊'
+  const end=u<0?'西侧':'东侧'
+  if(Math.abs(u)>=toiletLine)return '临街教学楼 · '+end+'卫生间'
+  if(Math.abs(u)>=45.02)return '临街教学楼 · '+end+'楼梯间'
+  if(Math.abs(u-bay)<throat)return '博学楼 · 连廊入口'
+  return Math.abs(u-bay)<throat+6.1?'临街教学楼 · 办公室':'临街教学楼 · 二楼课室'
+ })
  const length=east-west,center=(east+west)/2
  B(center,(v-d)/2,length,v+d,0,y,0xd9d6cd)
  M(center,(v-d)/2,length,v+d,y-.014,.019,0xe3dcd0)
  S(center,(v-d)/2,length,v+d,0,y-.02).deck=true
- // The north doorsill used to lead straight out over a drop.
- slab(1.5,-d+.083,11,.22,0,1.66,porcelain)
- B(1.5,-d,11.06,.39,1.66,.114,0xbac1c1)
- S(1.5,-d,11,.168,1.66,3.7)
- B(1.5,-d,11,.22,3.13,.58,porcelain)
- for(let j=-5;j<=5;j++)B(1.5+j,-d,.065,.119,1.76,1.43,ink)
+ // Street classrooms are above the garage, exactly at the first red deck.
+ // Leave the same real opening here as on the three storeys above.
+ // Wide, uninterrupted continuation from the central gallery to the clock.
+ B(bay,-d,2*throat,.54,y-.203,.194,0xdad6cd)
+ B(bay,-d,2*throat,.22,3.47,.22,porcelain)
+ // The lower soffit has a real hole for each side stair, not for the toilets.
+ const soffit=(u,v,w,l)=>{
+  B(u,v,w,l,3.69,verandaHeight-.063+.046,porcelain)
+  S(u,v,w,l,3.69,3.69+verandaHeight-.063)
+ }
+ soffit(0,0,2*(sideStair-2.04),2*d)
+ for(const t of [-1,1]){
+  const end=sideStair+2.04
+  soffit(t*(east+end)/2,0,east-end,2*d)
+  soffit(t*sideStair,(d+1.04)/2,4.08,d-1.04)
+  soffit(t*sideStair,(-d-4.98)/2,4.08,d-4.98)
+ }
+ endWashrooms(f,y,wall,d,3.69-y,true)
  // Closed return at the blue end, open view through the eastern window.
  for(const t of [-1,1]){
   const x=t*54.85
-  slab(t*51.86,-d+.07,6.26,.195,0,3.72,porcelain)
+  slab(t*49.93,-d+.07,9.86,.195,0,3.72,porcelain)
   if(t<0)slab(x,mid,.19,wall+d,0,3.74,blue)
   else{
    slab(x,mid,.18,wall+d,0,y+.73,porcelain)
@@ -278,7 +351,7 @@ function veranda(draw,f,d,wings){
    S(x,mid,.15,wall+d,y+.71,y+2.44)
    for(let i of [-3,-2.4,.4,1.54,3])B(x,mid+i,.16,.065,y+.72,1.74,ink)
   }
-  slab(t*51.66,wall,5.49,.24,y+2.37,.7,porcelain)
+  slab(t*sideStair,wall,4.47,.24,y+2.37,.7,porcelain)
  }
  for(const line of wings){
   for(const [j,left] of line.entries()){
@@ -303,7 +376,7 @@ function veranda(draw,f,d,wings){
     for(let m=0;m<4;m++)M(c+t*(w/2-.41),wall+.149,.32,.022,y+1.29+m*.106,.021,porcelain)
    }
    const label=office?'办公室':'教　室'
-   stop('bay-'+(++index),office?'临街一层 · 办公室':'临街一层 · 教室','临街外廊',
+   stop('bay-'+(++index),office?'临街二楼 · 办公室':'临街二楼 · 教室','临街外廊',
     office?c:right-1.74,office?.68:mid+1.31,y,office?pi:-pi/2,{minor:true,eye:true,bay:office?'办公室':'教室'})
    tag(office?c:right-1.74,wall+.112,y+2.67,1.34,.36,0,label,office?'#305c77':'#21645c','#ffffff')
    if(office){
@@ -319,15 +392,16 @@ function veranda(draw,f,d,wings){
    }
   }
  }
- stop('street-class','外廊背后 · 一层课室','整条走廊有八间教室，两间办公室靠中间楼梯',20.46,mid+1.31,y,-pi/2,{eye:true})
- stop('street-class-door','白砖柱旁 · 一层门口','向前走进外廊背后的教室',20.46,5.37,y,pi,{eye:true,minor:true})
- stop('office','中间楼梯旁 · 办公室','左右各一间，办公桌和资料柜按示意布置',10.05,.68,y,pi,{eye:true})
- stop('office-door','办公室门外','从外廊走进办公室',10.05,4.54,y,pi,{eye:true,minor:true})
- stop('new-view','教学楼尽头看食堂','东侧楼梯间窗边，朝博闻楼食堂的洗手槽看',54.31,-3.22,y,2.41,{eye:true,tilt:.145})
+ stop('street-class','外廊背后 · 二楼课室','整条走廊有八间教室，两间办公室靠中间楼梯',photoDoor,mid+1.31,y,-pi/2,{eye:true})
+ stop('street-class-door','白砖柱旁 · 二楼门口','向前走进外廊背后的教室',photoDoor,5.37,y,pi,{eye:true,minor:true})
+ stop('office','中间楼梯旁 · 办公室','左右各一间，办公桌和资料柜按示意布置',eastOffice,.68,y,pi,{eye:true})
+ stop('office-door','办公室门外','从外廊走进办公室',eastOffice,4.54,y,pi,{eye:true,minor:true})
+ stop('new-view','教学楼尽头看食堂','东端窗边，朝博闻楼食堂的洗手槽看',54.31,-3.22,y,2.41,{eye:true,tilt:.145})
  for(let x of [west,east])slab(x,4.79,.17,5.93,y,1.03,porcelain)
  B(center,4.83,length+.32,6.13,3.67,.16,porcelain)
  for(let i=-9;i<=6;i++){
-  const u=10.5+i*6.6
+  const u=10.5+i*6.6+(i===2?.86:0)
+  if(Math.abs(u-bay)<towerHalf+.29)continue
   B(u,6.81,.82,.78,y,3.1,porcelain);S(u,6.81,.82,.78,y,3.12+y)
   // A 10 cm ceramic module, as seen on the near pillars in the street view.
   for(let j=2;j<30;j++)M(u,6.81,.826,.786,y+.1*j,.005,0xb6aba2)
@@ -339,8 +413,10 @@ function veranda(draw,f,d,wings){
   B(u,4.94,.23,6.24,3.38,.31,porcelain)
   f.lamp(u-1.3,4.1,3.6)
  }
+ const rampOpening=gardenAccess(draw,f,v,y,doors.at(-1))
  for(let i=0;i<=doors.length;i++){
-  const l=i===0?west:doors[i-1]+1.56,r=i===doors.length?east:doors[i]-1.56
+  const lo=i===0?west:doors[i-1]+1.56,hi=i===doors.length?east:i===doors.length-1?rampOpening:doors[i]-1.56
+  for(const [l,r] of i===2?[[lo,bay-towerHalf],[bay+towerHalf,hi]]:[[lo,hi]]){
   const m=(l+r)/2
   slab(m,v-.18,r-l,.49,y,.44,porcelain)
   B(m,v-.18,r-l-.053,.33,y+.44,.044,0x695431)
@@ -354,12 +430,14 @@ function veranda(draw,f,d,wings){
    if(Math.sin(u*12)>.43)draw.add(draw.orbG,x,y+.69,z,.06,.046,.06,0xd5778f)
   }
   for(let u=l+.12;u<r;u+=1.37)B(u,v-.19,.066,.064,y+.44,.65,alloy)
+  }
  }
  for(const u of doors)for(let j=0;j<4;j++){
   const h=y-j*rise
   B(u,v+j*.42+.21,3.1,.423,0,h,0xc6c5ba)
   B(u,v+j*.42+.37,3.07,.052,h,.008,0x717978)
   for(const t of [-1,1]){
+   if(t<0&&u===doors.at(-1))continue
    B(u+t*1.53,v+j*.42+.2,.057,.056,h,1,alloy)
    M(u+t*1.53,v+j*.42+.2,.483,.07,h+.94,.08,alloy,pi/2,false,-.36)
    M(u+t*1.53,v+j*.42+.2,.483,.043,h+.72,.056,alloy,pi/2,false,-.36)
@@ -367,21 +445,24 @@ function veranda(draw,f,d,wings){
   }
  }
  stop('high-side','高处 · 宿舍对面的教室','从树人路上四级台阶，穿过白砖外廊就能进教室',44.46,15.45,.095,pi,{eye:true,tilt:-.112})
- stop('street','树人路看宿舍','从白砖柱旁望向宿舍，转身可进入一层教室',20.46,6.71,y,-.724,{eye:true,tilt:-.021})
+ stop('street','树人路看宿舍','从白砖柱旁望向宿舍，转身可进入二楼教室',photoDoor,6.71,y,-.724,{eye:true,tilt:-.021})
  stop('street-east','沿树人路看连廊','沿临街外廊向蓝白色连廊望去',34.88,6.42,y,.754,{eye:true,tilt:-.047,minor:true})
+ stop('food-lane','教学楼东端 · 食堂前路口','左侧是教学楼楼梯间，右侧是博闻楼，沿路可从树人路到食堂',58.46,7.06,.095,pi+.033,{eye:true,tilt:-.047})
  stop('street-corner','教学楼东端路口','从白砖花槽旁往前走，可拐进博闻楼与宿舍之间',50.74,10.68,.095,2.03,{eye:true,tilt:-.086})
- stop('porch','沿整条外廊走','从博闻楼一头出发，右手是课室和办公室',52.1,4.21,y,-pi/2,{eye:true})
+ stop('long-link','博学楼 · 从连廊看中梯','正前方是钟下楼梯，左边上楼，右边下车库',bay,-4.59,y,0,{eye:true,tilt:.041})
+ stop('porch','沿整条外廊走','从东端卫生间出发，依次经过楼梯、四间教室、办公室',53.79,4.21,y,-pi/2,{eye:true})
 }
 export function streetDetails(draw){
  const f=draw.room(272.3,212.28,.1363),{B,S,M,P}=f
  f.stop('terrace','树人路 · 上宿舍高台','走上短梯，在花坛缺口右转，穿过车道进入架空层',-.11,4.21,.095,Math.PI/2,{eye:true,tilt:-.121})
- for(const [l,r] of [[8.1,30.6],[30.6,58.9]]){
+ for(const [l,r] of [[8.1,30.6],[30.6,73.35],[75.1,79.5]]){
   // The south face is concealed by the current stair landing. Put the
   // facing at the lower kerb, and keep the upper walking surface clear.
   B((l+r)/2,2.713,r-l,.32,0,2.42,0x785d50)
   S((l+r)/2,2.713,r-l,.31,0,2.419)
   B((l+r)/2,2.74,r-l,.44,2.34,.113,0xceb298)
   B((l+r)/2,2.536,r-l,.11,2.14,.13,0x68483f)
+  if(l>73)continue // The stone stair occupies the full kerb here.
   B((l+r)/2,2.19,r-l,.62,.028,.226,0xab9d8a)
   B((l+r)/2,2.19,r-l,.54,.255,.094,0x4e613b)
   for(let i=l+.28;i<r-.14;i+=.57){
@@ -411,7 +492,7 @@ export function streetDetails(draw){
    }
   }
  }
- for(const [l,r] of [[8.1,24.82],[27.86,55.75]]){
+ for(const [l,r] of [[8.1,24.82],[27.86,71.45]]){
   B((l+r)/2,5.07,r-l,.35,2.496,.155,0xd4c1a5)
   B((l+r)/2,4.71,r-l,.59,2.425,.23,0x405532)
   for(let i=l+.3;i<r;i+=.58){
@@ -419,20 +500,21 @@ export function streetDetails(draw){
    draw.add(draw.ballG,x,2.63,z,.38,.21+.066*Math.cos(i*2),.26,i%2<1?0x66803c:0x81954a)
   }
  }
+ dormSlope(draw,f)
  // Lower landscaping and uneven tree silhouettes, keeping both camera rays open.
  for(let i=30;i<69;i+=.57){
-  if(Math.abs(i-40.64)<2.08||Math.abs(i-65.95)<1.97)continue
+  if(openingInHedge(i)||Math.abs(i-40.64)<2.08||Math.abs(i-65.95)<1.97)continue
   const [x,z]=P(i,-9.64)
   draw.add(draw.orbG,x,.255,z,.47,.236,.43,Math.cos(i)<0?0x44603d:0x5b6734)
   if(Math.sin(7*i)>.26)draw.add(draw.orbG,x,.464,z,.118,.12,.108,0xc56982)
  }
- for(let u of [25.89,51.1,74.5]){
+ for(let u of [30.92,51.1,74.5]){
   const [x,z]=P(u,-8.18)
   draw.tube(x,z,.39,.06,6.45,0x665340)
   S(u,-8.18,.76,.76,.06,6.38)
   for(let i=0;i<7;i++){
-   const b=i*2.39
-   draw.add(draw.ballG,x+Math.cos(b)*1.85,8.25+.64*(i%3),z+Math.sin(b)*1.85,2.67,2.78,2.73,[0x315441,0x3b6942,0x3a644d][i%3])
+   const b=i*2.39,span=u===74.5?.67:u===30.92?.79:1
+   draw.add(draw.ballG,x+Math.cos(b)*1.85*span,8.25+.64*(i%3),z+Math.sin(b)*1.85*span,2.67*span,2.78*span,2.73*span,[0x315441,0x3b6942,0x3a644d][i%3])
    draw.add(draw.orbG,x+Math.cos(b)*.36,.52,z+Math.sin(b)*.37,.22,.66,.27,0x665340,b,.43)
   }
  }

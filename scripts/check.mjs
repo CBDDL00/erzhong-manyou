@@ -6,6 +6,14 @@ const model=readFileSync('assets/naiwa.glb')
 assert.equal(createHash('sha256').update(model).digest('hex'),'442ddd410991c3583660a22cda83c503ba860eaefb0723287c0e62a60995958a')
 const gltf=JSON.parse(model.toString('utf8',20,20+model.readUInt32LE(12)))
 assert.deepEqual(gltf.animations.map(a=>a.name),['Idle','Walk','Run','Jump'])
+const variants={
+  'assets/ElegantInspector.glb':'c46c21a70fe2ed760a4dada084ad07674d2c602cad8c9ba3821fddb266ee6efe',
+  'assets/ElegantInspector-Umbrella.glb':'6489a1eaa5812d5ede0e2b14cff23d5e223d097ff4d45572165e13b3b0db6fc8'
+}
+for(const [path,hash] of Object.entries(variants)){
+  assert(lstatSync(path).isFile())
+  assert.equal(createHash('sha256').update(readFileSync(path)).digest('hex'),hash)
+}
 const files=execFileSync('git',['ls-files','-z','--cached','--others','--exclude-standard'],{encoding:'utf8'}).split('\0').filter(Boolean)
 const allowed=/^(?:\.gitignore|\.gitattributes|\.github\/workflows\/pages\.yml|(?:README|NOTICE|assets\/README)\.md|package(?:-lock)?\.json|licenses\/[\w.-]+\.txt|(?:scripts|tests)\/[\w-]+\.mjs|src\/(?:[\w-]+\.js|page\.html|review\.(?:html|css))|data\/(?:campus\.geojson|(?:map|layers|aerial-views)\.json))$/
 const risks=[
@@ -19,7 +27,7 @@ const risks=[
 assert.deepEqual(readdirSync('dist'),['index.html'])
 for(const file of [...files,'dist/index.html']){
   const html=file==='dist/index.html'
-  if(file==='assets/naiwa.glb'){
+  if(file==='assets/naiwa.glb'||Object.hasOwn(variants,file)){
     assert(lstatSync(file).isFile())
     continue
   }
@@ -34,15 +42,17 @@ for(const file of [...files,'dist/index.html']){
   assert(lstatSync(file).isFile(),'Invalid file: '+file)
   let body=readFileSync(file,'utf8')
   if(html){
-    const encoded=model.toString('base64')
-    assert(body.includes(encoded),'Missing or altered avatar')
-    body=body.replace(encoded,'')
+    for(const path of ['assets/naiwa.glb',...Object.keys(variants)]){
+      const encoded=readFileSync(path).toString('base64')
+      assert(body.includes(encoded),'Missing or altered avatar')
+      body=body.replace(encoded,'')
+    }
   }
   assert(!body.includes('\0') && !body.includes('\uFFFD'),'Binary or bad Unicode: '+file)
   assert(!risks.some(re=>re.test(body)),'Review credentials, local paths or embedded data in '+file)
   if(file.endsWith('json')) JSON.parse(body)
   if(html){
-    assert(body.includes('OpenStreetMap contributors')&&body.includes('奶娃漫游'))
+    assert(body.includes('OpenStreetMap contributors')&&body.includes('开始漫游')&&body.includes('ZH2 Odyssey（二中奥德赛）'))
     assert(!body.includes('data:model/'))
     assert(Buffer.byteLength(body)<1800000,'Unexpected large public bundle')
   }

@@ -11,6 +11,11 @@ globalThis.document={createElement:()=>({getContext:()=>ctx}),getElementById:id=
 }}
 globalThis.matchMedia=()=>({matches:true})
 const result=await build({stdin:{contents:`
+ import {bay,wings,photoDoor,eastDoor,outsideSteps} from './long-plan'
+ import {stoneWay} from './stone-lane'
+ import {nearHistoryNote} from './school-history'
+ import {updateDoors} from './interiors'
+ import {spiralPoint} from './art-stair'
  import {gymPath} from './gym'
  import {locator} from './locator'
  import {backLane} from './east-road'
@@ -20,11 +25,11 @@ const result=await build({stdin:{contents:`
  import {Scene} from 'three'
  const s=new Scene()
  campus(s)
- export {gymPath,locator,backLane,s,ground,resolve,stops,insideLevel,solids,inside,steps}
+ export {bay,wings,photoDoor,eastDoor,outsideSteps,nearHistoryNote,updateDoors,spiralPoint,stoneWay,gymPath,locator,backLane,s,ground,resolve,stops,insideLevel,solids,inside,steps}
 `,resolveDir:process.cwd()+'/src'},platform:'node',bundle:true,format:'cjs',write:false,loader:{'.glb':'binary'}})
 const out={}
 new Function('module','require',result.outputFiles[0].text)(out,createRequire(import.meta.url))
-const {s,stops,insideLevel,solids,ground,resolve,inside}=out.exports
+const {bay,wings,photoDoor,eastDoor,outsideSteps,s,stops,insideLevel,solids,ground,resolve,inside}=out.exports
 let total=0
 s.traverse(mesh=>{if(mesh.isInstancedMesh)total+=mesh.count})
 console.log('instances',total,'solids',solids.length)
@@ -35,9 +40,10 @@ for(const p of stops.values()){
  loc.update()
  const name=ui.get('place').textContent
  assert(name,'missing map label for '+p.id)
+ if(p.id==='food-lane')assert.match(name,/教学楼东端/)
  if(p.id==='rear-road')assert.match(name,/博闻楼后方/)
  if(p.id==='rear-annex')assert.match(name,/附楼后路/)
- if(p.id==='new-view')assert.match(name,/东侧楼梯间/)
+ if(p.id==='new-view')assert.match(name,/东侧卫生间/)
 }
 console.log('map locations',stops.size)
 function pos(o){return [o.x,o.y,o.z].map(a=>a.toFixed(2)).join(' ')}
@@ -57,6 +63,7 @@ function walk(id,p,len,rot=0,log=false){
  let {x,y,z}=p
  const angle=p.turn+rot,steps=Math.ceil(Math.abs(len)/.075),dx=Math.sin(angle)*len/steps,dz=Math.cos(angle)*len/steps
  for(let i=0;i<steps;i++){
+  out.exports.updateDoors({x,y,z},.013)
   const [xx,zz]=resolve(x+dx,z+dz,y)
   let floor=ground(xx,zz,y)
   if(floor>y+.27||y-floor>.265||Math.hypot(xx-x,zz-z)<.001)break
@@ -71,12 +78,12 @@ for(const [id,len] of Object.entries({'hall-door':35.8,'volley-door':7.4,'librar
  const p=stops.get(id),dest=walk(id,p,len,0,true)
  walk(id+' return',dest,-len)
 }
-const pi=Math.PI,turn=stops.get('long-stairs').turn-pi
+const pi=Math.PI,turn=stops.get('west').turn-pi
 const street=stops.get('street')
 const allStairs=[...stops.values()].filter(s=>s.stair)
 assert.equal(allStairs.length,11)
 for(const st of allStairs){
- const id=st.id,base=['west','east','long-stairs'].includes(id)?2.32:0
+ const id=st.id,base=['west','east','long-stairs'].includes(id)?3.045:-.855
  let p=st
  const route=[]
  function go(len,rot=0){
@@ -84,7 +91,7 @@ for(const st of allStairs){
   route.unshift([-len,rot])
  }
  for(let floor=1;floor<5;floor++){
-  const next=base+3.9*floor+.063,prev=p.y
+  const next=base+3.9*floor,prev=p.y
   go(7.23)
   check(id+' half '+floor,Math.abs(p.y-(next+prev)/2)<.025,p)
   go(2.04,-pi/2)
@@ -95,7 +102,7 @@ for(const st of allStairs){
  for(const [len,rot] of route)p=walk(id+' return',p,len,rot)
  check(id+' descent',Math.abs(p.y-st.y)<.06,p)
 }
-console.log('indoor staircases up and down, 1F to 5F',allStairs.length)
+console.log('indoor staircases up and down, ground through top storey',allStairs.length)
 for(const id of ['j2','j3','j4','long','lab']){
  const q=stops.get(id)
  const lane=walk(id+' classroom to corridor',q,id==='lab'?8.63:id==='long'?4.41:5.07,Math.PI/2)
@@ -111,8 +118,8 @@ for(const [x,z] of [[351.7,210],[353.1,159]]){
  const oldStairs=out.exports.steps.filter(b=>Math.hypot(x-b.x,z-b.z)<3.1&&b.y>.24&&b.y<4)
  assert.equal(oldStairs.length,0,'phantom steps')
 }
-for(const u of [-45.6,-6.1,18.8,44.1]){
- const a=u-20.46,b=4.52-6.71
+for(const u of outsideSteps){
+ const a=u-photoDoor,b=4.52-6.71
  const p={x:street.x+a*Math.cos(turn)+b*Math.sin(turn),z:street.z-a*Math.sin(turn)+b*Math.cos(turn),y:street.y,turn}
  const end=walk('outside stairs '+u,p,6.1,0,true)
  check('street height',Math.abs(end.y-p.y+.63)<.08,end)
@@ -120,17 +127,24 @@ for(const u of [-45.6,-6.1,18.8,44.1]){
  check('veranda height',Math.abs(back.y-p.y)<.08,back)
 }
 const onPorch=(u,v=4.28)=>{
- const a=u-20.46,b=v-6.71
+ const a=u-photoDoor,b=v-6.71
  return {x:street.x+a*Math.cos(turn)+b*Math.sin(turn),z:street.z-a*Math.sin(turn)+b*Math.cos(turn),y:street.y,turn}
 }
 walk('whole colonnade',onPorch(-47),99.3,Math.PI/2)
 for(let k=1;k<=4;k++){
- const level=2.32+3.9*k+.063
+ const level=3.045+3.9*k
  const p=walk('upper floor '+(k+1),{...onPorch(-52.64,4.42),y:level},105.22,Math.PI/2)
  check('upper gallery height '+k,Math.abs(p.y-level)<.03,p)
 }
-walk('east stair window',onPorch(54.32),-7.5)
-walk('gate shelter',stops.get('rain-walk'),22.43)
+for(const name of ['wc-east','wc-west']){
+ const entry=stops.get(name)
+ for(let k=0;k<5;k++){
+  const basin=walk(name+' to basin',{...entry,y:entry.y+3.9*k},6.15)
+  walk(name+' to corridor',basin,-6.15)
+ }
+}
+console.log('both end washrooms, 5 levels, return to side stairs')
+walk('tree walk',stops.get('rain-walk'),22.43)
 walk('east junction',stops.get('street-corner'),5.48)
 let distance=0
 const lane=out.exports.backLane
@@ -140,6 +154,132 @@ function connect(label,p,[x,z]){
  check(label+' endpoint',Math.hypot(q.x-x,q.z-z)<.2,q)
  return q
 }
+// Walk each portal from the red spine deep into its wing and back. No
+// teleports between the four courtyard wings, long wing or garage.
+const redPoint=(u,v)=>[299.29+u*Math.cos(.137)-v*Math.sin(.137),146.46+v*Math.cos(.137)+u*Math.sin(.137)]
+for(let floor=1;floor<=4;floor++){
+ const base=3.045+3.9*(floor-1)
+ let p={...stops.get('red'),y:base}
+ const visit=(u,v)=>{
+  p=connect('central gallery '+floor+' ('+u+','+v+')',p,redPoint(u,v))
+  check('central gallery height '+floor,Math.abs(p.y-base)<.005,p)
+ }
+ for(const [v,t] of [[-19.232,1],[-18.096,-1],[14.951,1],[18.396,-1]]){
+  visit(0,v);visit(17*t,v);visit(0,v)
+ }
+ visit(0,23);visit(0,52);visit(1.02,52)
+ if(floor===1){
+  const landing=walk('enter clock stairs from flat 2F link',{...p,turn},1.08)
+  let parking=walk('move to descending flight',landing,-2.04,pi/2)
+  for(const [len,rot] of [[7.23,0],[2.04,pi/2],[-16.67,0]])parking=walk('red to garage',parking,len,rot)
+  check('arrive in garage from red',Math.abs(parking.y-.095)<.04,parking)
+ }
+ visit(0,52);visit(0,23);visit(0,-30)
+ for(const offset of [-2.18,-1.05,0,1.05,2.18]){
+  const [x,z]=redPoint(offset,34)
+  const toLink=connect('full gallery width '+offset,{x,z,y:base},redPoint(offset,51.78))
+  connect('leaving gallery '+offset,toLink,[x,z])
+ }
+ const [sx,sz]=redPoint(0,47.4467501375+5.64)
+ const door=stops.get('long-stairs')
+ assert.ok(Math.abs(Math.hypot(door.x-sx,door.z-sz)-1.02)<.01,'clock stair aligned with centre of gallery')
+}
+// Sample between the junctions as well, including the former inclined span.
+for(let floor=0;floor<4;floor++)for(let j=0;j<=152;j++){
+ const [x,z]=redPoint(0,-29+j*.5),y=3.045+3.9*floor
+ assert.ok(Math.abs(ground(x,z,y)-y)<.002,'flat gallery '+floor+' sample '+j)
+}
+const [topX,topZ]=redPoint(0,41.52)
+const [bx,bz]=resolve(topX,topZ,18.645)
+assert.ok(Math.hypot(bx-topX,bz-topZ)>.26,'top storey has no opening onto the red roof')
+console.log('all five buildings linked on 2F to 5F, no change of level, both ways')
+let basement=stops.get('down-garage')
+const down=[[7.23,0],[2.04,pi/2],[-16.67,0]]
+for(const [d,a] of down)basement=walk('2F to parking',basement,d,a)
+const b1=stops.get('garage-stairs')
+check('arrive in B1',Math.hypot(basement.x-b1.x,basement.z-b1.z,basement.y-.095)<.06,basement)
+walk('B1 to open road',basement,-8.32)
+for(const [d,a] of down.reverse())basement=walk('parking to 2F',basement,-d,a)
+check('return to 2F',Math.abs(basement.y-3.045)<.026,basement)
+const dormHall=walk('through left entrance',stops.get('houde-door'),11.53)
+check('inside gate',Math.abs(dormHall.y-2.415)<.03,dormHall)
+walk('back onto tree road',dormHall,-11.53)
+walk('canteen towards residence',stops.get('houde-lane'),16.56)
+{
+const side=stops.get('houde-deck-stairs')
+const roadPt=(u,v)=>[272.3+u*Math.cos(.1363)-v*Math.sin(.1363),212.28+u*Math.sin(.1363)+v*Math.cos(.1363)]
+// Pass the projected steps at street level and walk below the dorm roof.
+const oldBase=roadPt(73.6,-1.46)
+let court={x:oldBase[0],z:oldBase[1],y:2.415}
+for(const pt of [[79.55,-1.46],[79.55,.62],[81.47,.62]])court=connect('under dorm canopy',court,roadPt(...pt))
+check('no direct second-floor stairs',Math.abs(court.y-2.415)<.03,court)
+const stepsToRoad=[[72.42,0],[78.21,0],[78.21,1.71],[74.2,1.71],[74.2,9.62],[49.38,9.62]]
+let turn=side
+for(const [u,v] of stepsToRoad.slice(1)){
+ turn=connect('two turns to high lane',turn,roadPt(u,v))
+ if(u===78.21)check('both turns are at half height',Math.abs(turn.y-3.5775)<.014,turn)
+}
+for(let j=0;j<=30;j++)check('no middle risers',Math.abs(ground(...roadPt(78.21,j*.06),3.5775)-3.5775)<.003,turn)
+check('east lane stays on podium',Math.abs(turn.y-4.74)<.024,turn)
+const shopDoor=stops.get('market-door')
+turn=connect('eastern stair to market door',turn,[shopDoor.x,shopDoor.z])
+turn=connect('return from market door',turn,roadPt(49.38,9.62))
+for(const [u,v] of stepsToRoad.slice(0,-1).reverse())turn=connect('return to lower street',turn,roadPt(u,v))
+turn=connect('to classroom side',turn,roadPt(72.42,-2.36))
+check('eastern stairs reach street only',Math.abs(turn.y-2.415)<.023,turn)
+let gap=stops.get('dorm-rise')
+gap=connect('ramp to gap',gap,roadPt(81.6,11.24))
+check('level with gap',Math.abs(gap.y-4.74)<.014,gap)
+gap=connect('from gap to upper lane',gap,roadPt(62,11.24))
+gap=connect('from high lane to gap',gap,roadPt(81.6,11.24))
+gap=connect('end grille',gap,roadPt(81.6,23.09))
+check('uphill to end grille',gap.y>5.53,gap)
+for(let i=0;i<30;i++)[gap.x,gap.z]=resolve(gap.x-.01359,gap.z+.099,gap.y)
+check('gate stays closed',gap.z<roadPt(81.6,23.61)[1],gap)
+gap=connect('return down gap',gap,roadPt(81.6,2.04))
+check('ramp returns to road',Math.abs(gap.y-2.415)<.03,gap)
+}
+console.log('residence lane, two-turn stair and gated dorm slope, both ways')
+const museum=stops.get('history'),nearNote=out.exports.nearHistoryNote
+assert.ok(!nearNote(museum))
+const noteSpot=walk('approach inscription',museum,2.8)
+assert.ok(nearNote(noteSpot)&&nearNote(stops.get('history-in')))
+assert.ok(!nearNote({...noteSpot,y:3.7})&&!nearNote(null))
+assert.ok(!nearNote(walk('leave inscription',noteSpot,-2.8),true))
+const intoMuseum=(u,v)=>[museum.x+Math.sin(museum.turn)*v+Math.cos(museum.turn)*u,museum.z+Math.cos(museum.turn)*v-Math.sin(museum.turn)*u]
+for(let i of [-.92,0,.92]){
+ let [x,z]=intoMuseum(i,3.71)
+ for(let j=0;j<30;j++)[x,z]=resolve(x+.08*Math.sin(museum.turn),z+.08*Math.cos(museum.turn),museum.y)
+ assert.ok(Math.hypot(x-museum.x,z-museum.z)<4.23,'museum door closed')
+}
+console.log('museum door closed, message inside approach zone only')
+// Follow the paved apron from the gym under the high return of the spiral.
+let art=stops.get('art')
+for(const pt of [[150,158],[152.8,164.21],[155.91,167.34],[159.38,167.31],[159.95,165.16],[stops.get('art-stairs').x,stops.get('art-stairs').z]])art=connect('gym to art stair',art,pt)
+const arcPts=[...Array.from({length:23},(_,i)=>out.exports.spiralPoint(i)),[157.53,167.06],[157.53,169.46],[165.84,169.46],[166.59,168.18],[163,164.3],[159.65,160.94],[157.03,155.16],[155.34,149.82],[153.94,144],[153.81,127]]
+for(const pt of arcPts)art=connect('art spiral ascent',art,pt)
+check('arrive art gallery',Math.abs(art.y-3.7)<.02,art)
+for(const pt of arcPts.slice(0,-1).reverse())art=connect('art spiral descent',art,pt)
+art=connect('foot of spiral',art,[stops.get('art-stairs').x,stops.get('art-stairs').z])
+check('art back at foot',Math.abs(art.y-.095)<.02,art)
+const gateLeaf=s.getObjectByName('艺术楼二楼铁门东扇')
+for(let j=0;j<30;j++)out.exports.updateDoors(stops.get('art-return'),.02)
+assert.ok(Math.abs(gateLeaf.rotation.y)>3,'opens from the gallery side')
+for(let j=0;j<30;j++)out.exports.updateDoors(stops.get('art-stairs'),.02)
+assert.ok(Math.abs(gateLeaf.rotation.y)<.05,'closes behind the visitor')
+console.log('B1 central stairs, semi-enclosed residence and spiral to second-floor arc, both ways')
+walk('start outside through north gate',{x:149.1840,z:40.2299,y:.095,turn:.52},33.4)
+const northPoint=(u,v)=>[153.4+u*Math.cos(.423)+v*Math.sin(.423),47.5-u*Math.sin(.423)+v*Math.cos(.423)]
+for(const u of [-2.39,0,2.25,3.61]){
+ const [x,z]=northPoint(u,-36.6)
+ const q=connect('north approach to avenue',{x,y:.095,z},northPoint(u,19.26))
+ connect('avenue to north approach',q,[x,z])
+}
+let treeWalk=stops.get('rain-walk')
+const shadedPath=[[6.91,-3.49],[3.61,-2.38],[3.61,10.57],[3.61,19.16]]
+for(const p of shadedPath)treeWalk=connect('tree walk to gate',treeWalk,northPoint(...p))
+for(const p of [...shadedPath.slice(0,-1).reverse(),[6.91,-27.42]])treeWalk=connect('gate to tree walk',treeWalk,northPoint(...p))
+console.log('north gate, four tracks and tree walk to pedestrian entrance both ways')
 connect('street corner to rear road',stops.get('street-corner'),lane[0])
 connect('rear road north exit',{x:lane.at(-1)[0],z:lane.at(-1)[1],y:.095},[357.2,108.8])
 for(const offset of [-.93,0,.93]){
@@ -175,6 +315,13 @@ for(let next of [6.317,11.56]){
 }
 for(const args of stepsGym)gp=walk('return to gym ground',gp,...args)
 check('gym full descent',Math.abs(gp.y-.095)<.06,gp)
+// The five clock-side gaps must be walkable from the track as well as
+// visible. The last one is just before the stair up to the rostrum.
+for(const z of [116.95,122.84,129.86,136.88,141.84]){
+ const q=connect('clock-side colonnade '+z,{x:113.2,z,y:.095},[130.1,z])
+ connect('court to running track '+z,q,[113.2,z])
+}
+console.log('all five open gym bays, both ways')
 const path=out.exports.gymPath
 let rp={x:path[0][0],z:path[0][1],y:.095}
 for(const pt of path.slice(1))rp=connect('rink to back road',rp,pt)
@@ -189,14 +336,67 @@ const underground=walk('parking from low road',stops.get('garage'),11.1)
 check('under classroom',underground.y<.143,underground)
 walk('return from garage',underground,-11.1)
 walk('parked car aisle',stops.get('garage'),39,pi/2)
+// Walk the complete length of the open teaching bays. The labels and
+// support heights belong to the slab even near the stair landings.
+for(const id of ['j2','j3','j4','lab']){
+ const p=stops.get(id+'-ground')
+ const t=p.turn-.182
+ const q=walk(id+' colonnade',{...p,turn:t},29.5)
+ walk(id+' return',q,-29.5)
+ for(let u=0;u<31;u+=2.48){
+  const x=p.x+Math.sin(t)*u,z=p.z+Math.cos(t)*u
+  const a=insideLevel(x,z,.095)
+  check(id+' floor',a?.name.includes('架空层')&&Math.abs(a.height-.095)<.001,{x,z,y:a?.height??0})
+ }
+}
+const wallPoint=r=>[76.4+r*Math.cos(121.074*pi/180),199.4+r*Math.sin(121.074*pi/180)]
+const [sx,sz]=wallPoint(39.33)
+const topOfWall=connect('stair next to mural',{x:sx,y:.095,z:sz},wallPoint(48.19))
+check('south stair landing',topOfWall.y>4.3,topOfWall)
+connect('down from mural',topOfWall,[sx,sz])
+const startBank=stops.get('bank-steps')
+let bank=connect('stair to bank',startBank,[122.94,208.25])
+check('raised terrace behind the bars',bank.y>2.9,bank)
+const curve=Array.from({length:10},(_,i)=>{
+ const t=(14+1.84*i)*pi/180
+ return [76.4+47.86*Math.cos(t),199.4+47.86*Math.sin(t)]
+})
+for(const to of [...curve,...curve.slice(0,-1).reverse(),[122.94,208.25]])bank=connect('blue terrace',bank,to)
+bank=connect('back down to track',bank,[startBank.x,startBank.z])
+check('lower apron',Math.abs(bank.y-.095)<.005,bank)
+let flat=connect('round the stone kerb',bank,[115.96,204.56])
+flat=connect('stair to rink',flat,[117.9,204.11])
+for(const p of [[120.57,203.76],[123.2,205.14],[stops.get('hockey-door').x,205.14]])flat=connect('passing the net',flat,p)
+const ann=northPoint(-6.74,-23.92)
+let right=connect('past annex facade',{x:ann[0],z:ann[1],y:.095},northPoint(-6.74,2.14))
+for(const p of [[-2.26,2.14],[-2.26,7.13],[-51.51,7.13]])right=connect('around gate return',right,northPoint(...p))
+console.log('four teaching ground floors, bank stairs, blue stand, rink path and gate return')
 // Walk around the eastern end of the building, up to the front doors.
 const j5Point=(u,v)=>[296.82+u*Math.cos(.137)-v*Math.sin(.137),194.015+u*Math.sin(.137)+v*Math.cos(.137)]
+const rampRoute=[[31.18,14.97],[31.18,8.78],[41.52,8.78],[41.52,4.5],[eastDoor,4.5],[eastDoor,-1.24]].map(p=>j5Point(...p))
+let rampUser=stops.get('ramp-door')
+for(const q of rampRoute.slice(1))rampUser=connect('sidewalk to classroom',rampUser,q)
+check('top of slope',Math.abs(rampUser.y-3.045)<.02,rampUser)
+for(const q of rampRoute.slice(0,-1).reverse())rampUser=connect('classroom to sidewalk',rampUser,q)
+check('bottom of slope',Math.abs(rampUser.y-2.415)<.02,rampUser)
+const streetPoint=(u,v)=>{const [x,z]=j5Point(u,v);return {x,z,y:2.415}}
+for(const v of [8.4,9.16])connect('ramp edge',streetPoint(31.18,v),j5Point(41.52,v))
+connect('access to stone table',streetPoint(37.14,14.95),j5Point(37.14,13.12))
+connect('table sidewalk',streetPoint(22,14.95),j5Point(54,14.95))
+for(const u of [56.3,58.45,60.49])connect('room between buildings',streetPoint(u,6.5),j5Point(u,-6.25))
+let lunch=stops.get('food-lane')
+for(const p of [[58.46,-6.38],[57.2,-10.61],[55.9,-15.8],[52.11,-21.5],[52.11,-23.05]])lunch=connect('street to canteen',lunch,j5Point(...p))
+check('canteen entrance plaza',Math.abs(lunch.y-stops.get('bowen-door').y)<.12,lunch)
+const stoneWay=out.exports.stoneWay
+let behindDining={x:stoneWay[0][0],z:stoneWay[0][1],y:2.415}
+for(const q of [...stoneWay.slice(1),...stoneWay.slice(0,-1).reverse()])behindDining=connect('dining walk both ways',behindDining,q)
+console.log('stone walk in both directions, accessible slope and classroom, table path and widened canteen junction')
 const highFront=walk('high street to upper corridor',stops.get('high-side'),10.63)
 check('street steps up to class',Math.abs(highFront.y-3.045)<.025,highFront)
 const feeder=walk('eastern slope from car park',stops.get('garage-slope'),17.39)
 check('upper landing on side',feeder.y>1.8,feeder)
 let climb=stops.get('garage')
-const upRoute=[j5Point(43,-10.61),j5Point(56,-10.61),j5Point(55.88,11.74),j5Point(44.46,11.74),j5Point(44.46,4.82),j5Point(47.16,4.82),j5Point(47.16,-1.41)]
+const upRoute=[j5Point(43,-10.61),j5Point(56,-10.61),j5Point(55.88,11.74),j5Point(44.46,11.74),j5Point(44.46,4.82),j5Point(eastDoor,4.82),j5Point(eastDoor,-1.41)]
 for(const pt of upRoute)climb=connect('garage to upper corridor '+pt.map(x=>x.toFixed(1)),climb,pt)
 check('garage to high side',Math.abs(climb.y-3.045)<.025,climb)
 const origin=stops.get('garage')
@@ -217,12 +417,16 @@ const door=stops.get('market-door')
 const outside=connect('along raised colonnade',raised,[door.x-Math.sin(.137)*2.8,door.z+Math.cos(.137)*2.8])
 const bought=connect('from wall into store',outside,[shop.x,shop.z])
 check('store accessible from street',Math.abs(bought.y-4.74)<.025,bought)
-const rightLanding=walk('right side retention',fromRoad(67.75,2.37,.095,-pi/2),8.71)
-check('upper eastern landing',Math.abs(rightLanding.y-4.74)<.025,rightLanding)
-walk('back down right side',rightLanding,-8.71)
+for(const v of [7.63,9.5,11.24]){
+ let lane=fromRoad(-3.35,v,.095,pi/2)
+ lane=walk('approach past supermarket',lane,v<8?76.4:81.92)
+ check('no eastern dip',Math.abs(lane.y-4.74)<.024,lane)
+ lane=walk('return on raised lane',lane,v<8?-76.4:-81.92)
+ check('back to lower grade',Math.abs(lane.y-2.415)<.024,lane)
+}
 console.log('gym 1-3F, hockey and rear route, supermarket, raised deck, underground garage')
 let openings=0
-for(const bays of [[-48.9,-39.2,-29.5,-19.8,-10,-4],[7,13.1,22.2,31.1,40,48.9]]){
+for(const bays of wings){
  for(let i=1;i<bays.length;i++){
   const l=bays[i-1],r=bays[i]
   for(const u of r-l<7?[(l+r)/2]:[l+1.74,r-1.74]){
@@ -245,7 +449,7 @@ const backHall=walk('bowen to stair aisle',entry,-12.07,-Math.PI/2)
 const startBowen=walk('bowen to bottom step',backHall,2.33)
 let bw=stops.get('bowen-stairs')
 check('stair joins dining room',Math.hypot(startBowen.x-bw.x,startBowen.z-bw.z)<.09,bw)
-const lobby=walk('porch to central stairs',onPorch(.48),-1.04)
+const lobby=walk('porch to central stairs',onPorch(bay+1.02),1.36)
 check('porch joins teaching stairs',Math.hypot(lobby.x-stops.get('long-stairs').x,lobby.z-stops.get('long-stairs').z)<.09,lobby)
 
 for(let floor=1;floor<=4;floor++){

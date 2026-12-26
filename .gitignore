@@ -39,6 +39,8 @@
 !/docs/overview.png
 *.glb
 !/assets/naiwa.glb
+!/assets/ElegantInspector.glb
+!/assets/ElegantInspector-Umbrella.glb
 *.env*
 *.pem
 *.key

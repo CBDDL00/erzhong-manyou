@@ -1,6 +1,6 @@
 # 来源与使用范围
 
-二中漫游为非官方校园可视化项目。学校名称仅用于说明地点。模型包含估算，未获得校方官方认证。
+ZH2 Odyssey（二中奥德赛）为非官方校园可视化项目。学校名称仅用于说明地点。模型包含估算，未获得校方官方认证。
 
 ## 地图数据
 
@@ -13,6 +13,8 @@
 - [Three.js](https://github.com/mrdoob/three.js)，[MIT](licenses/THREE-LICENSE.txt)。[esbuild](https://github.com/evanw/esbuild)，[MIT](licenses/ESBUILD-LICENSE.txt)，用于打包。[Playwright Core](https://github.com/microsoft/playwright)，[Apache-2.0](https://github.com/microsoft/playwright/blob/main/LICENSE)，仅用于开发测试。
 
 ## 项目内容
+
+高雅人士的普通和撑伞模型由项目维护者提供，随本项目发布。
 
 校园建筑、景观、标识和校服参考公开资料与实景观察，由程序生成。未随仓库发布参考照片、航拍视频、个人标记或学生资料。全景图取自公开构建的模拟场景。
 

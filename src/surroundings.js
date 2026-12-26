@@ -51,6 +51,29 @@ export function surroundings(parent){
   const exposed=z<373&&Math.cos(x*.108+z*.035)>.963&&y>18
   add(rock,x,y+.41,z,r*(exposed?1.39:1.18),r*(.86+rand()*.45),r*.99,exposed?choose([0x728278,0x596f60]):choose([0x3b6b54,0x427759,0x3c6651,0x32604d,0x4a794f,0x35694a]),rand()*6)
  }
+ // The open steel structure on the ridge, seen between the two dorms
+ // from the dining lane. Its silhouette and scale are estimated from the photo.
+ {
+  const x=338.55,z=354,y=hill(x,z),steel=0x75818a
+  function girder(p,q,w,col=steel){
+   const [i,j,k]=p,[u,v,h]=q
+   const a=Math.atan2(v-j,u-i),pitch=Math.atan2(h-k,Math.hypot(v-j,u-i))
+   add(geo,x+(i+u)/2,y+(k+h)/2,z+(j+v)/2,Math.hypot(u-i,v-j,h-k)+.05,w,w,col,a,pitch)
+  }
+  const ring=(h,r)=>[[-r,-r,h],[r,-r,h],[r,r,h],[-r,r,h]]
+  for(const [h1,w1,h2,w2] of [[-5,7.8,7,5.6],[7,5.6,15,4.42],[15,4.42,22,3.39],[22,3.39,28,2.47],[28,2.47,34,1.12],[34,1.12,39,.81]]){
+   const bottom=ring(h1,w1),top=ring(h2,w2)
+   for(let i=0;i<4;i++){
+    const j=(i+1)%4
+    girder(bottom[i],top[i],.27)
+    girder(top[i],top[j],.209)
+    girder(bottom[i],top[j],.166)
+    girder(bottom[j],top[i],.166)
+   }
+  }
+  for(const [h,r] of [[7,6.7],[28,3.26],[39,1.86]])b(x,z,2*r,2*r,y+h,.44,0x646e75,.02)
+  for(let i=0;i<4;i++)b(x,z,.72-i*.138,.72-i*.138,y+39.1+i*3.53,3.55,steel)
+ }
  // Desaturated city blocks are estimates only. Keep the road and planting
  // between the roofs and the campus, especially along the track perimeter.
  function block(x,z,w,d,n,a){
@@ -109,8 +132,59 @@ export function surroundings(parent){
   block(-23+25.75*j,-27+.086*j,21.62,16,4+Math.floor(rand()*6),-.03)
   block(-35+26.75*j,-67,20,17,9+Math.floor(rand()*8),-.03)
  }
- for(let i=0;i<6;i++)block(31+i*15,266-i*.81,13,13,3+Math.floor(rand()*3),-.062)
- for(let i=0;i<5;i++)for(let j=0;j<3;j++)block(125+17*i,228+j*18,14,13,2+Math.floor(rand()*3),j*.067)
+ // The low residential skyline seen beyond the south curve. Its broken
+ // parapets, balconies and stair landings sit outside the playable site.
+ function homes(x,z,a,n,col,stair){
+  const B=local(x,z,a),height=n*3.04
+  B(0,0,16.84,11.24,-.63,height+.63,col)
+  B(0,0,17.13,11.53,height,.17,0xd9d9d0)
+  B(0,0,16.45,10.84,height+.17,.12,0x898c83)
+  B(-4.96,2.06,4.26,4.11,height+.23,1.35,col)
+  B(-4.96,2.06,4.51,4.35,height+1.54,.161,0xecece2)
+  B(5.7,-2.01,2,1,height+.25,1.02,0x949fa0)
+  for(let j=-2;j<=2;j++){
+   const u=j*3.26
+   if(j%2)B(u+1.53,-5.87,.34,1.07,.04,height+.49,0xd9dcd6)
+   for(let k=0;k<n;k++){
+    const base=k*3.04
+    B(u,-5.666,2.22,.17,base+.73,1.68,0x525f66)
+    for(let s of [-1,1])B(u+s*.375,-5.79,.061,.088,base+.72,1.71,0xb0b7b0)
+    B(u,-5.79,2.31,.12,base+1.98,.072,0xd6d7ca)
+    B(u,-5.78,2.41,.34,base+.63,.124,0xe6e6d8)
+    if(j===0||j===2){
+     B(u,-6.01,2.96,1.13,base,.145,0xe4e5dc)
+     B(u,-6.49,2.97,.129,base+.069,.77,k%3===1?0xc0c6bd:0xd0d0c2)
+     B(u,-6.52,2.98,.117,base+.95,.071,0x586a63)
+     if((n+k+j)%3)B(u,-6.02,2.87,1.12,base+2.63,.095,0x62857d)
+    }else if((k+j)%3){
+     B(u+.89,-5.97,.86,.59,base+.28,.56,0xc7cbc8)
+     B(u+.96,-6.28,.49,.034,base+.367,.39,0x858b87)
+    }
+   }
+  }
+  if(!stair)return
+  B(-7,-6.32,.323,2.63,0,height+.44,0xe8e9dd)
+  B(-2.61,-6.32,.311,2.63,0,height+.44,0xe8e9dd)
+  for(let k=0;k<n;k++){
+   const y=k*3.04
+   B(-4.86,-5.93,3.96,.142,y+.05,2.98,0x747872)
+   B(-4.8,-6.92,4.61,2.15,y,.235,0xf2f1e9)
+   B(-6.33,-7.94,1.45,.21,y+1.52,.76,0xe4e6dc)
+   B(-3.27,-7.94,1.45,.21,y,.76,0xe4e6dc)
+   const u=-4.81,v=-7.94
+   add(geo,x+u*Math.cos(a)-v*Math.sin(a),y+1.126,z+u*Math.sin(a)+v*Math.cos(a),2.91,.71,.215,0xebebe4,a,-.646)
+  }
+ }
+ block(32,263,14,12,4,-.08)
+ homes(52.2,255.8,.119,5,0xdedfd7,true)
+ homes(70.4,258.1,.119,5,0xc7d1cb,false)
+ homes(88.8,257.36,-.156,5,0xd5d9d2,false)
+ homes(108.32,253.8,-.21,4,0xc4b3a0,false)
+ homes(128.84,232.58,-.88,4,0xd8dbd0,false)
+ for(let i=0;i<5;i++)for(let j=0;j<3;j++){
+  if(!i&&j<2)continue
+  block(125+17*i,228+j*18,14,13,2+Math.floor(rand()*3),j*.067)
+ }
  // The rear of Houde meets the forest. Vary the scale of the old roofs
  // far beyond the gaps between wings, not the footprint of the dormitories.
  block(281,295,13,10,3,.04);block(297,300,12,11,2,.108)

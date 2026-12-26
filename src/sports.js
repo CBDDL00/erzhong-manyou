@@ -47,13 +47,14 @@ for(const {s,sectors,name} of ends)for(const [lo,hi,count] of sectors){
   }
   const color=s===1?[0,1,2,1,3,3,0,0,2,2][i]:i%3
   terracing.push({s,a,b,name,color,aisle:false})
-  if(i+1<count)terracing.push({s,a:b,b:b+gap,name,aisle:true})
+  if(i+1<count)terracing.push({s,a:b,b:b+gap,name,aisle:true,wallStair:s===1&&i===5})
  }
 }
 export function radial(s,deg,r){
  let t=deg*Math.PI/180
  return [track.x+r*Math.cos(t),track.z+s*(track.half+r*Math.sin(t))]
 }
+export const wallFlight={foot:40.16,run:7.32,count:24,rise:.179}
 export function tierAt(x,z){
  if(x<22||x>125)return null
  const dz=Math.abs(z-track.z)-track.half
@@ -63,6 +64,11 @@ export function tierAt(x,z){
  const angle=Math.atan2(dz,dx)*180/Math.PI
  const sector=terracing.find(t=>s===t.s&&angle>=t.a&&angle<=t.b)
  if(!sector)return null
+ if(sector.wallStair){
+  const {foot,run,count,rise}=wallFlight
+  if(r<foot||r>edgeRadius(1,angle))return null
+  return {name:'南弯道 · 看台楼梯',height:.095+rise*Math.min(count,1+Math.floor((r-foot)*count/run))}
+ }
  if(sector.platform){
   if(r<40.08||r>standBack(s,angle))return null
   return {name:sector.name,height:r<40.55?.21:r<41?.34:.46}

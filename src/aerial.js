@@ -1,5 +1,7 @@
 // Exterior refinements from the two supplied aerial recordings. Metres use
 // the existing site frame, not an orthophoto. b.footprint stays untouched.
+import {shoulder} from './east-road'
+import {residenceEntrance} from './dorm-entry'
 const pi=Math.PI, ivory=0xf3f4f2, blue=0x406ea9, win=0x344956, slate=0x535864, edge=0xcbd2d5
 export function aerialParts(draw){
  const {box,tube,post,add,boxG,ballG,orbG,poly,roof,line,frame,edges,local,obstacle,sign,along}=draw
@@ -28,10 +30,10 @@ export function aerialParts(draw){
   // Keep both returns against the podium wall, clear of the drive rising
   // beside the classroom block and its turn toward Shuren Road.
   for(let v of [9.86,14.61]){
-   B(-16.012,v,.5,.5,0,8.15,ivory);S(-16.012,v,.51,.51,0,8.15)
-   for(let y of [3.92,7.78])B(-15.41,v,1.71,.49,y,.41,ivory)
+   B(shoulder-.52,v,.5,.5,0,8.15,ivory);S(shoulder-.52,v,.51,.51,0,8.15)
+   for(let y of [3.92,7.78])B(shoulder-.11,v,1.49,.49,y,.41,ivory)
   }
-  for(let y of [3.92,7.78])B(-16.012,12.24,.48,5.19,y,.42,ivory)
+  for(let y of [3.92,7.78])B(shoulder-.52,12.24,.48,5.19,y,.42,ivory)
 
   for(let s of [-1,1]){
    let x=front+(s===1?w:0)
@@ -204,6 +206,14 @@ export function aerialParts(draw){
    for(let k=1;k<n;k++)for(let s of [-1,1])
     add(boxG,...xyz(P(-6.65,-11.13),k*dh+dh/2+.49),.228,4.42,.22,ivory,a,0,s*.726)
    stairEnd({P,B},37.01,-5.41,4.92,8.41,H+.15,2.36,a)
+   // X bracing on the east stair bay as seen from the canteen lane.
+   B(37,-11.08,4.54,1.49,dh,H+.41-dh,ivory)
+   for(let k=1;k<n;k++){
+    B(37,-11.873,3.67,.157,k*dh,dh,0x374958)
+    B(37,-12.029,3.71,.228,k*dh,.488,blue)
+    for(const s of [-1,1])add(boxG,...xyz(P(37,-12.082),dh*k+dh*.5+.235),4.283,.252,.149,ivory,a,0,s*.692)
+   }
+   B(37,-12.03,3.71,.25,H-.291,.435,blue)
    for(let u of [-39.37,-3.76,38.61])for(let s of [-1,1]){
     const v=-5.5+s*3.19
     B(u,v,.3,.25,H+.12,1.92,ivory)
@@ -252,7 +262,7 @@ export function aerialParts(draw){
      }
     }
    }
-   // Carry the gallery down to the paved lane, with open bays below.
+   // Keep the structural piers. Infill the road side below the blue links.
    const n=Math.ceil(f.w/4.2)
    for(let s of [-1,1]){
     f.B(0,s*1.52,w,.31,6.65,.32,ivory)
@@ -272,6 +282,7 @@ export function aerialParts(draw){
    spine.B(u,0,4.35,3.76,6.91,16.69,ivory)
    if(t===.41){
     const [x,z]=spine.P(u-1.43,1.927)
+    draw.inscription(x,z,spine.a,21.82,17.83,.801,'厚德楼','#a18454')
     draw.inscription(x,z,spine.a,15.19,10.78,.895,'学生公寓','#806341')
     draw.inscription(x,z,spine.a,10.66,8.78,.59,'︵男生︶','#806341')
    }
@@ -283,11 +294,14 @@ export function aerialParts(draw){
    spine.B(u,0,4.58,3.94,23.6,.22,ivory)
    spine.B(u,0,4.21,3.61,23.82,.07,slate)
   }
-  // Preserve the recognisable red panel in the supplied photo, without
-  // guessing a slogan where foreground figures obscure the characters.
-  spine.B(-13.4,1.91,8.5,.13,4.65,1.16,0x963635)
-  for(let y of [4.73,5.68])spine.B(-13.4,1.99,8.29,.057,y,.041,0xcaa264)
-  for(let u of [-17.63,-9.17])spine.B(u,1.9,.18,.19,.04,6.91,0x567189)
+  residenceEntrance(draw,spine)
+  // Slim railings along the blue side facing the painted end wall.
+  for(let k=0;k<5;k++){
+   const y=7.22+k*3.16
+   for(let j=1;j<=4;j++)spine.B(0,1.692,spine.w,.036,y+.78+j*.143,.039,0xc5cbca)
+   for(let j=0;j<29;j++)spine.B((j/28-.5)*spine.w,1.698,.045,.043,y+.775,.607,0xb2bdbc)
+   for(let j=1;j<=4;j++)spine.B(-spine.w/2,2.06,1.94,.067,y+.69+j*.143,.054,0x9eabaa)
+  }
   for(let k=0;k<5;k++)for(let t of [-1,1]){
    const [x,z]=spine.P(5.83,1.64)
    add(boxG,x,8.79+3.16*k,z,4.74,.233,.179,ivory,spine.a,0,t*.694)
@@ -449,11 +463,11 @@ export function aerialParts(draw){
 
  // A different section for each teaching wing. Pull the long walls back
  // from the footprint so the south corridors cast real shadows.
- function classrooms(origin,id,pts,H,n,a){
+ function classrooms(origin,id,pts,H,n,a,h){
   const {P,B}=origin
   const long=id==='J5',lab=id==='J6',east=lab||id==='J4'
   const hw=long?55.12:lab?25.36:25,hd=long?5.95:lab?8.91:id==='J3'?7.14:6.56
-  const h=H/n,lip=1.7,base=h
+  const lip=1.7,base=h
   const outline=[P(-hw,-hd),P(-hw,hd),P(hw,hd),P(hw,-hd)]
   draw.rooms.school(origin,id,hw,hd,h,n,a)
   // Regular grey tile grid, dark parapets and the ventilated roof of the lab.
@@ -495,19 +509,6 @@ export function aerialParts(draw){
     B(u,0,.42,11.48,H+.24,.133,0x535962)
     B(u-.37,0,.066,11.39,H+.27,.093,edge,false)
    }
-   // Open stairhead frame and the two short returns on the long roof.
-   B(8.91,.06,6.76,2.35,H+.18,2.83,ivory)
-   B(8.91,2.26,6.9,6.98,H+3.02,.22,slate)
-   B(8.91,-1.22,4.26,.17,H+.32,2.31,win)
-   for(let s of [-1,1]){
-    B(8.91+s*3.17,3.52,.38,4.58,H+2.44,.59,ivory)
-    B(8.91+s*3.17,5.41,.41,.56,H+.23,2.8,ivory)
-    B(8.91+s*3.21,2.26,.15,6.88,H+3.23,.39,ivory)
-    B(8.91,2.26+s*3.37,6.69,.17,H+3.23,.39,ivory)
-    B(8.91+s*2.76,2.66,.23,4.56,H+3.23,.11,edge)
-   }
-   B(8.91,5.54,6.78,.52,H+2.44,.59,ivory)
-   for(let j=0;j<9;j++)B(8.91,1.47+.397*j,3.41,.414,H+.24,.21+j*.18,0x9099a2)
    for(let v of [-4.71,.05,4.71])B(0,v,2*hw-.24,.062,H+.27,.071,edge,false)
    for(let i=-10;i<11;i++)B(i*4.76,0,.058,11.09,H+.27,.038,0x929896,false)
   }else{
@@ -581,7 +582,7 @@ export function aerialParts(draw){
   B(-3.74,-37.82,1.62,2.62,0,H-1.41,0xc34449)
   S(-3.91,-37.82,1.94,2.67,0,H-.77)
   for(let k=0;k<5;k++){
-   const y=5.84+3.6*k
+   const y=H+.063-3.9*(4-k)
    B(-3.54,-37.55,1.72,6.63,y-.33,.29,ivory)
    B(-4.42,-37.55,.2,6.54,y-.33,.96,0xf7cd4d)
    for(let v of [-40.69,-34.42])B(-3.49,v,2.11,.22,y-.33,.96,0xffcf50)
@@ -596,25 +597,6 @@ export function aerialParts(draw){
   for(let i=-39;i<=40;i++)B(0,i,5.59,.037,H+.195,.017,0xd3978a,false)
   for(let j=-2;j<=2;j++)B(j,0,.034,82.4,H+.196,.018,0xd8a69c,false)
   for(let v of [-38,38])B(0,v,5.55,6.31,H+.24,.19,slate)
-  // Thin full-height returns and a recessed shadow line down each span.
-  for(let s of [-1,1]){
-   for(let k=0;k<4;k++){
-    const y=5.92+k*3.6
-    B(s*2.81,0,.49,82.4,y+3.21,.4,0xc4d0d5)
-    // Recess the soffit and glazing so the long openings read as open bays.
-    for(let [v,len] of [[-10.67,21.39],[24.19,21.23]]){
-     B(s*2.52,v,.97,len,y+.18,.71,ivory)
-     B(s*2.52,v,1.09,len,y+.91,.07,0xa6b3b5)
-     B(s*2.48,v,1.04,len,y+3.12,.12,0x869399)
-     B(s*.87,v,.24,len,y+.22,2.94,0x405261)
-     for(let j=-3;j<=3;j++){
-      B(s*1.035,v+3.02*j,.12,2.72,y+.84,1.89,0x536978)
-      B(s*1.17,v+3.02*j,.076,.086,y+.82,1.92,0x829297,false)
-     }
-    }
-   }
-   for(let i of [-32,-21.31,-14.12,-6.94,.02,13.62,20.72,27.85,34.75])B(s*2.71,i,.61,.39,5.92,H-5.89,ivory)
-  }
  }
  return {tower,residences,dormLinks,curved,classrooms,crossHall,annex}
 }

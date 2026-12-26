@@ -28,6 +28,11 @@ export const inner=outer.map(([x,z],i)=>{
 })
 export const corridor=[...outer,...inner.slice().reverse()]
 export const core=[...arc.slice(0,13),...inner]
-export const floors=Array.from({length:5},(_,i)=>3.9*(i+1)+.063)
+// The garage and the four open ground floors share one grade. The street
+// classrooms stand over the garage, level with the wings' second floor.
+// The fifth entry is the long wing's own top storey, above the gallery roof.
+export const streetRise=2.32,verandaHeight=.725,storey=3.9
+export const floors=Array.from({length:5},(_,i)=>streetRise+verandaHeight+i*storey)
+export const wingOffset=long=>(long?verandaHeight:floors[0]-storey)-.063
 export const galleryLevel=y=>floors.findIndex(h=>y>=h-.35&&y<h+1.8)
 export const centerline=outer.map(([x,z],i)=>[(x+inner[i][0])/2,(z+inner[i][1])/2])
