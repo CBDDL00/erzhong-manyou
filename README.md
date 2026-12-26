@@ -85,7 +85,6 @@ npm run test:browser -- https://cbddl00.github.io/erzhong-manyou/
 ## 贡献者
 
 - [@CBDDL00](https://github.com/CBDDL00) · 项目发起、实地资料、场景校对与维护
-- [@ryx925](https://github.com/ryx925) · 项目协作者
 
 欢迎提交可复现的问题。建议说明使用的设备、浏览器、模型位置和预期效果。只提交有发布权的内容，不要提交含可识别人物的照片、私人记录或凭据。
 
