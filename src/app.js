@@ -35,7 +35,9 @@ const player=makeWalker(scene,camera)
 // Start fetching the default rig while the terrain and buildings are being made.
 const loading=player.av.load().then(()=>null,error=>error)
 const first=scene.children.length
-let white=mobile?await mobileCampus(scene,low):campus(scene)
+let hd=false
+const setSurface=mobile?await mobileCampus(scene,low):campus(scene)
+const white=enabled=>setSurface(enabled,hd)
 const targets=scene.children.slice(first)
 const map=locator(player),air=freeCamera(camera,player)
 let flying=false
@@ -120,7 +122,11 @@ function locate(){
  $('needle').style.transform='rotate('+ctr.getAzimuthalAngle()+'rad)'
 }
 function resize(){
- let w=innerWidth,h=innerHeight;ren.setPixelRatio(Math.min(devicePixelRatio,maxRatio,Math.sqrt(pixels/(w*h))));ren.setSize(w,h,false)
+ const w=innerWidth,h=innerHeight
+ const ratio=hd?(low?1.65:2.25):Math.min(devicePixelRatio,maxRatio)
+ const limit=hd?(low?950000:1900000):pixels
+ ren.setPixelRatio(Math.min(ratio,Math.sqrt(limit/(w*h))))
+ ren.setSize(w,h,false)
  camera.aspect=w/h;if(walk&&!flying)camera.fov=walkFov();camera.updateProjectionMatrix()
  homeD=(camera.aspect<.88?Math.max(660,474/camera.aspect):Math.max(434,734/camera.aspect))*1.055;ctr.maxDistance=homeD*1.45;camera.far=homeD*2+900;camera.updateProjectionMatrix();dirty=true
 }
@@ -140,6 +146,42 @@ function reset(){
 function toast(s){
  clearTimeout(toastID);$('toast').textContent=s;$('toast').hidden=false
  toastID=setTimeout(()=>$('toast').hidden=true,3600)
+}
+const quality=$('quality')
+quality.hidden=!mobile
+let switching=false
+function setQuality(next){
+ hd=next
+ const size=Math.min(hd&&!low?2048:1024,ren.capabilities.maxTextureSize)
+ sun.shadow.map?.dispose()
+ sun.shadow.map=null
+ sun.shadow.mapSize.setScalar(size)
+ ren.shadowMap.enabled=hd||!low
+ ren.shadowMap.needsUpdate=true
+ white(mono&&!walk&&!flying)
+ resize()
+}
+quality.onclick=()=>{
+ if(switching)return
+ switching=true
+ quality.disabled=true
+ quality.setAttribute('aria-busy','true')
+ toast(hd?'正在恢复自动画质…':'正在加载高清材质和阴影…')
+ clearTimeout(toastID)
+ // Let the loading message paint before compiling the new shaders.
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  setQuality(!hd)
+  qualityPending=true
+ }))
+}
+let qualityPending=false
+function finishQuality(){
+ qualityPending=false
+ switching=false
+ quality.disabled=false
+ quality.removeAttribute('aria-busy')
+ quality.setAttribute('aria-pressed',String(hd))
+ toast(hd?'已开启高清画质 · 再点一次恢复自动':'已恢复自动画质')
 }
 function hints(){
  if(flying){
@@ -535,10 +577,11 @@ function tick(now){
  updateDoors(walk&&!flying?player.p:null,dt)
  const nearNote=nearHistoryNote(flying?air.p:walk?player.p:null,!historyNote.hidden)
  if(historyNote.hidden===nearNote)historyNote.hidden=!nearNote
- if(mobile&&(!mono||walk||flying))updateSigns(camera.position)
+ if(mobile&&(!mono||walk||flying))updateSigns(camera.position,hd)
  updateRooms(camera.position,mono&&!walk&&!flying)
  review.project()
  ren.render(scene,camera);dirty=false;frames++
+ if(qualityPending)finishQuality()
  if(frames===1)$('boot').hidden=true
  }
  requestAnimationFrame(tick)

@@ -45,6 +45,25 @@ try {
       assert.deepEqual(models,['naiwa.glb'])
       if(!mobile)assert.equal(await p.evaluate(()=>campusTest.scene.children.find(o=>o.isDirectionalLight).shadow.mapSize.width),4096)
       await shot('overview')
+      assert.equal(await p.isVisible('#quality'),mobile)
+      if(mobile){
+        const quality=()=>p.evaluate(()=>{
+          const {ren,scene,camera}=campusTest
+          const sun=scene.children.find(o=>o.isDirectionalLight)
+          return {ratio:ren.getPixelRatio(),shadow:ren.shadowMap.enabled?sun.shadow.map.width:0,eye:camera.position.toArray()}
+        })
+        const auto=await quality()
+        await press('#quality')
+        await p.waitForSelector('#quality[aria-pressed="true"]:enabled')
+        const hd=await quality()
+        assert(hd.ratio>auto.ratio&&hd.shadow>auto.shadow)
+        assert.deepEqual(hd.eye,auto.eye)
+        await shot('hd')
+        await press('#quality')
+        await p.waitForSelector('#quality[aria-pressed="false"]:enabled')
+        assert.deepEqual(await quality(),auto)
+        assert.deepEqual(models,['naiwa.glb'])
+      }
       await press('#updates')
       assert((await p.innerText('#news')).includes('有神秘彩蛋等待发现'))
       await shot('news')

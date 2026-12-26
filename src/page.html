@@ -143,6 +143,16 @@ header h1{letter-spacing:-.5px}header small{letter-spacing:1px}
  .walking #where[aria-expanded=true] #diagram{max-height:18dvh}
  #zoom button{height:29px}
 }
+#quality{position:fixed;z-index:4;right:max(12px,env(safe-area-inset-right));bottom:81px;width:44px;height:44px;border-radius:15px;color:#086c5c;font-weight:700;font-size:14px;touch-action:manipulation}
+#quality[aria-pressed=true]{background:#087965;color:white}
+#quality[aria-busy=true]{font-size:0;gap:0}
+#quality[aria-busy=true]::before{content:"";width:17px;height:17px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:quality-spin .8s linear infinite}
+@keyframes quality-spin{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){#quality[aria-busy=true]::before{animation:none}}
+.walking #quality,.gate-comparison #quality{display:none}
+@media(orientation:landscape) and (max-height:600px){
+ #quality{left:var(--left);right:auto;bottom:calc(var(--bottom) + 56px)}
+}
 </style></head>
 <body>
 <canvas id="stage" aria-label="珠海二中三维校园，拖动可旋转"></canvas>
@@ -158,6 +168,7 @@ header h1{letter-spacing:-.5px}header small{letter-spacing:1px}
 <button id="updates" title="更新公告" aria-label="更新公告" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M3 10v5h4l12 4V5L7 10H3zm4 0v5m-2 0 2 6h3l-2-6"/></svg><span>公告</span></button>
 <i></i><button id="help" aria-label="操作说明" title="操作说明"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9a2.8 2.8 0 1 1 4.3 2.3Q12 12 12 14m0 3v.1"/></svg></button>
 </div>
+<button id="quality" class="glass" type="button" aria-pressed="false" aria-label="高清画质" hidden>高清</button>
 <button id="compass" title="将北方转到上方" aria-label="指北"><svg id="needle" viewBox="-24 -24 48 48"><text x="0" y="-12" fill="#1e4e50" font-size="10" font-weight="700" text-anchor="middle">N</text><path d="M0-9 6 4 0 1-6 4Z" fill="#ea7155"/><path d="M0 15 6 5 0 2-6 5Z" fill="#638181"/></svg></button>
 <div id="zoom" class="glass"><button id="plus" title="放大" aria-label="放大"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button><button id="minus" title="缩小" aria-label="缩小"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button><i></i><button id="reset" title="恢复全景" aria-label="恢复全景"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.7"/><circle cx="12" cy="12" r="2.2"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg></button></div>
 <button id="where" aria-label="显示或收起校园位置图" class="glass"><span><svg viewBox="0 0 24 24"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></svg><strong id="place">北大门</strong><small>↑ 北</small></span><canvas id="diagram" width="436" height="311"></canvas></button>
@@ -166,7 +177,7 @@ header h1{letter-spacing:-.5px}header small{letter-spacing:1px}
 <canvas id="portrait" width="200" height="200" aria-hidden="true"></canvas>开始漫游<svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
 <div id="credit">人民东路校区　室内外漫游 · 估算模型　 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL)</div>
 <div id="historyNote" role="status" hidden>门不能从这一侧打开</div>
-<div id="toast" hidden></div><div id="pad"><div id="stick"></div></div><div id="actions"><button id="descend">下降</button><button id="ascend">上升</button><button id="run">加速</button><button id="jump">跳跃</button></div>
+<div id="toast" role="status" hidden></div><div id="pad"><div id="stick"></div></div><div id="actions"><button id="descend">下降</button><button id="ascend">上升</button><button id="run">加速</button><button id="jump">跳跃</button></div>
 <dialog id="news" aria-labelledby="news-title">
  <form method="dialog"><h2 id="news-title">更新公告</h2><button aria-label="关闭公告">×</button></form>
  <div class="edition"><span>ZH2 ODYSSEY</span>二中奥德赛</div>
@@ -192,7 +203,7 @@ header h1{letter-spacing:-.5px}header small{letter-spacing:1px}
  <div class="choices"><button data-style="original">原版奶娃</button><button data-style="long">校服长裤</button><button data-style="short">校服短裤</button></div>
  <div class="choices inspector"><button data-style="inspector">高雅人士</button><button data-style="umbrella">高雅人士 · 撑伞</button></div>
 </dialog>
-<dialog id="info"><h2>怎么玩</h2><b>手机横屏</b><p>点「横屏」尝试全屏并锁定横向，点「退出」恢复。若浏览器不支持，请开启系统自动旋转并横放手机。</p><b>校园总览</b><p>拖动旋转，滚轮缩放，右键拖动平移。点击楼名靠近观察，点击准星恢复全景。手机可双指缩放和平移。</p><b>开始漫游</b><p>W A S D 或方向键移动，按住 Shift 奔跑，空格跳跃。拖动转向，滚轮调节跟随距离。点右上角的换装或按 U，选择奶娃、二中夏季校服、高雅人士或撑伞造型。R 回到校门，Esc 返回总览。触屏用左侧摇杆移动，右手拖动转向。点击地名可展开或收起位置图，橙色箭头指向镜头前方。</p><b>室内参观</b><p>按 I 选地点，按 V 切换第一人称。点顶部示意图可进入临街一层的八间教室、两间办公室及西、中、东三座楼梯。点「看位置」辨认树人路和宿舍，点「从门外进」可自己走进去。R 回北门。</p><b>博爱楼外廊</b><p>按 G 或在博爱楼附近点「上外廊」，用加减按钮换层。下方四层接黄色连廊，沿黄色连廊走到博学楼，可从走廊走进教室。再按 G 回楼下。</p><b>自由飞行</b><p>F 切换飞行。拖动转向，WASD 平移，E 上升，Q 下降，Shift 加速。滚轮沿视线前后移动。R 恢复空中视角，Esc 返回。触屏用摇杆和升降按钮。</p><b>位置标记</b><p>按 M 或点「标记」，再点模型表面，填写意见并保存。按 Esc 取消选点。点编号可编辑，在「清单」中回看、导入或导出全部标记。</p><small>珠海二中人民东路主校区 · 民间作品 · 非实测模型<br>从北门直走过斑马线，沿左侧灌木走到路口左转。顺着礼堂旁的栏杆绕过停车棚，沿立身路直走到侧门。门型、棚顶和看台尺寸为估算。<br>奶娃角色与动作来自「珠海一中 · 奶娃漫游」Blender 分享包 · <a href="https://github.com/revalue-o/zh1z-campus" target="_blank" rel="noopener noreferrer">一中漫游项目</a><br>© OpenStreetMap contributors，ODbL 1.0</small><form method="dialog"><button>知道了</button></form></dialog>
+<dialog id="info"><h2>怎么玩</h2><b>手机横屏</b><p>点「横屏」尝试全屏并锁定横向，点「退出」恢复。若浏览器不支持，请开启系统自动旋转并横放手机。</p><b>手机画质</b><p>在校园总览点「高清」提升清晰度和阴影细节，再点一次恢复自动画质。高清模式会增加耗电，刷新后恢复自动画质。</p><b>校园总览</b><p>拖动旋转，滚轮缩放，右键拖动平移。点击楼名靠近观察，点击准星恢复全景。手机可双指缩放和平移。</p><b>开始漫游</b><p>W A S D 或方向键移动，按住 Shift 奔跑，空格跳跃。拖动转向，滚轮调节跟随距离。点右上角的换装或按 U，选择奶娃、二中夏季校服、高雅人士或撑伞造型。R 回到校门，Esc 返回总览。触屏用左侧摇杆移动，右手拖动转向。点击地名可展开或收起位置图，橙色箭头指向镜头前方。</p><b>室内参观</b><p>按 I 选地点，按 V 切换第一人称。点顶部示意图可进入临街一层的八间教室、两间办公室及西、中、东三座楼梯。点「看位置」辨认树人路和宿舍，点「从门外进」可自己走进去。R 回北门。</p><b>博爱楼外廊</b><p>按 G 或在博爱楼附近点「上外廊」，用加减按钮换层。下方四层接黄色连廊，沿黄色连廊走到博学楼，可从走廊走进教室。再按 G 回楼下。</p><b>自由飞行</b><p>F 切换飞行。拖动转向，WASD 平移，E 上升，Q 下降，Shift 加速。滚轮沿视线前后移动。R 恢复空中视角，Esc 返回。触屏用摇杆和升降按钮。</p><b>位置标记</b><p>按 M 或点「标记」，再点模型表面，填写意见并保存。按 Esc 取消选点。点编号可编辑，在「清单」中回看、导入或导出全部标记。</p><small>珠海二中人民东路主校区 · 民间作品 · 非实测模型<br>从北门直走过斑马线，沿左侧灌木走到路口左转。顺着礼堂旁的栏杆绕过停车棚，沿立身路直走到侧门。门型、棚顶和看台尺寸为估算。<br>奶娃角色与动作来自「珠海一中 · 奶娃漫游」Blender 分享包 · <a href="https://github.com/revalue-o/zh1z-campus" target="_blank" rel="noopener noreferrer">一中漫游项目</a><br>© OpenStreetMap contributors，ODbL 1.0</small><form method="dialog"><button>知道了</button></form></dialog>
 <div id="boot">正在搭建校园…</div>
 <!--APP-->
 </body></html>

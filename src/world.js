@@ -148,9 +148,9 @@ function facade(pts,H,n,base=0,style='window',accent=blue){
 }
 let deferSigns=false
 const signs=[]
-export function updateSigns(pos){
+export function updateSigns(pos,hd=false){
  for(const item of signs){
-  const visible=pos.distanceToSquared(item.p)<item.range
+  const visible=pos.distanceToSquared(item.p)<item.range*(hd?4:1)
   if(visible&&!item.mesh)item.mesh=item.make()
   if(item.mesh)item.mesh.visible=visible
  }
@@ -2662,9 +2662,18 @@ function* campusStages(scene,mobile=false,low=false){
  }
  whiteSet.push([mesh,mesh.instanceColor,mono]);items.length=0;yield
  }
- return enabled=>{
- combined.material=enabled?whiteMat:pmat
- for(let [mesh,colors,mono] of whiteSet){mesh.instanceColor=enabled?mono:colors;mesh.material=enabled?(mono?paving:whiteMat):standard}
+ // Allocate the higher quality material pair only on the first explicit request.
+ let hdSurface
+ return (enabled,hd=false)=>{
+ if(hd&&!hdSurface){
+  hdSurface=[false,true].map(vertexColors=>{
+   const material=new T.MeshStandardMaterial({vertexColors,roughness:.91})
+   finish(material,shadeMap,false)
+   return material
+  })
+ }
+ combined.material=enabled?whiteMat:hd?hdSurface[1]:pmat
+ for(let [mesh,colors,mono] of whiteSet){mesh.instanceColor=enabled?mono:colors;mesh.material=enabled?(mono?paving:whiteMat):hd?hdSurface[0]:standard}
  details.visible=!enabled
  }
 }
