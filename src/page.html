@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>二中漫游 · 珠海二中 V3.9</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23183e46'/%3E%3Cpath stroke='%23faf8de' stroke-width='3' d='M8 10h16M5 22h22'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;overflow:hidden;height:100%;overscroll-behavior:none}body{color:#183e46;background:radial-gradient(ellipse at 47% 55%,#f8f8df 0%,#dbeee7 46%,#badfe6 95%);font:14px "Microsoft YaHei","PingFang SC",system-ui,sans-serif;user-select:none}
+button{color:inherit;cursor:pointer;background:none;border:0;font:inherit;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;transition:background .16s,color .16s,transform .2s;white-space:nowrap}button:active{transform:scale(.955)}button:hover{background:#e2f2ee}button:focus-visible{outline:3px solid #ecab47}svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#stage{display:block;width:100vw;height:100dvh;touch-action:none;cursor:grab}#stage:active{cursor:grabbing}
+header,#tools,#zoom,#hint,#enter,#credit,#labels,#compass,#pad,#actions,#toast{position:fixed;z-index:3}
+header{left:30px;top:26px;display:flex;gap:13px;align-items:center;pointer-events:none}
+.emblem{width:51px;height:51px;color:white;background:#097866;padding:6px;border-radius:16px;box-shadow:0 6px 14px #125c561b}h1{font-size:23px;letter-spacing:1px;margin:0;line-height:1.35;font-weight:800}header small{display:block;margin-top:4px;letter-spacing:1.8px;color:#356569;font-weight:700;font-size:10px}
+.glass{border:1px solid #ffffffc7;box-shadow:0 5px 22px #12363417,0 1px 2px #12363414;background:#fffffff0;backdrop-filter:blur(11px)}
+#tools{right:28px;top:28px;display:flex;align-items:center;border-radius:17px;padding:5px;gap:3px}
+#tools button{height:39px;padding:0 13px;font-weight:600}#tools [aria-pressed=true]{background:#def4e9;color:#087662}#tools #help{width:40px;padding:0}#tools i{height:19px;width:1px;background:#d1e2df;margin:0 3px}
+#zoom{right:28px;bottom:58px;padding:4px;border-radius:16px;display:grid}
+#zoom button{width:41px;height:41px}#zoom i{height:1px;margin:2px 7px;background:#dce6e1}
+#compass{right:26px;bottom:208px;display:grid;place-items:center;box-shadow:0 3px 9px #16323414;border:1px solid #fff8;background:#ffffffce;width:54px;height:54px;border-radius:50%;padding:0}
+#compass svg{width:44px;height:44px;stroke:none}
+#enter{bottom:44px;left:50%;transform:translateX(-50%);height:64px;padding:0 22px 0 92px;border-radius:35px;box-shadow:0 9px 23px #005c4d45,inset 0 1px 1px #ffffff65,0 0 0 4px #ffffffa6;background:#087965;color:white;font-size:18px;letter-spacing:1px;font-weight:700;gap:18px}
+#enter:active{transform:translateX(-50%) scale(.97)}#enter:hover{background:#036956}#portrait{position:absolute;bottom:1px;left:5px;width:81px;height:81px;border-radius:0 0 0 34px;filter:drop-shadow(1px -1px 1px #073a3233)}
+#enter>svg:last-child{width:22px;height:22px}
+#hint{left:30px;bottom:47px;display:flex;align-items:center;gap:16px;font-size:13px;color:#335a5f;font-weight:500;pointer-events:none}#hint span{display:flex;align-items:center;gap:6px}#hint svg{width:18px;height:18px}
+#credit{left:30px;bottom:17px;font-size:11px;color:#41666c}a{color:inherit}
+#labels{inset:0;pointer-events:none;z-index:2;overflow:hidden}#labels button{position:absolute;top:0;left:0;pointer-events:auto;background:#fffffff5;box-shadow:0 3px 8px #07202a33;border-radius:8px;padding:6px 11px;color:#24464b;font-size:13px;font-weight:650;line-height:18px;transition:none}#labels button:after{content:"";position:absolute;width:2px;top:100%;height:13px;background:#fff;left:50%}#labels button:before{content:"";position:absolute;background:#04816a;outline:2px solid white;width:6px;height:6px;left:calc(50% - 2px);top:calc(100% + 12px);border-radius:50%;z-index:2}
+#labels button:hover,#labels button.main{background:#096e60;color:#fff}
+dialog{max-width:min(410px,93vw);border:none;padding:27px;border-radius:24px;color:#1b4347;box-shadow:0 28px 80px #18373436}dialog::backdrop{background:#102f3859;backdrop-filter:blur(4px)}dialog h2{font-size:20px;margin:0 0 13px}dialog b{display:block;margin-top:17px;color:#077661}dialog p{line-height:1.85;margin:5px 0}dialog small{display:block;line-height:1.7;color:#627a7e;margin:16px 0}dialog button{background:#087965;color:#fff;width:100%;font-weight:600;padding:12px}dialog button:hover{background:#116652}
+#toast{top:102px;left:50%;transform:translateX(-50%);background:#163739da;border-radius:28px;padding:11px 20px;color:white;text-align:center;pointer-events:none;font-size:14px;max-width:90vw;width:max-content}
+#pad,#actions,#return,#home,.walking #zoom,.walking #enter,.walking #labels,.walking #names,.walking #model,.walking #compass{display:none}
+.walking #return,.walking #home{display:flex}
+.closeup header,.closeup #hint,.closeup #credit,.walking header,.walking #hint,.walking #credit{padding:9px 15px;border-radius:14px;background:#fffffff0;box-shadow:0 3px 15px #172c341a}
+.walking #hint{bottom:32px;left:50%;transform:translateX(-50%);white-space:nowrap}
+.walking #credit{display:none}
+#boot{position:fixed;inset:0;background:#def0ed;color:#1b5f57;display:grid;place-items:center;font-size:17px;z-index:12;text-align:center;padding:25px}#boot[hidden],[hidden]{display:none!important}
+@media(max-width:1000px){#hint{display:none}#credit{font-size:10px;left:14px;bottom:9px}#zoom{right:17px}#compass{right:14px}}
+@media(max-width:730px){header{top:18px;left:16px;gap:9px}.emblem{width:39px;height:39px;padding:4px;border-radius:12px}h1{font-size:18px}header small{font-size:8px;letter-spacing:.8px;margin-top:1px}#tools{top:16px;right:13px;padding:3px}#tools button{height:36px;width:35px!important;padding:0}#tools span,#tools i{display:none}#enter{bottom:56px;font-size:16px;height:54px;gap:12px;padding-left:78px}#portrait{width:68px;height:68px}#labels button{font-size:11px;padding:4px 6px}#zoom{right:12px;bottom:142px}#zoom button{height:34px;width:34px}#compass{right:10px;bottom:277px;width:46px;height:46px}.walking header{display:none}#toast{top:80px;font-size:12px}}
+@media(pointer:coarse),(max-width:730px){.walking #pad{display:block;left:24px;bottom:40px;width:118px;height:118px;border:2px solid #ffffffb0;border-radius:50%;background:#102e3635;touch-action:none}
+#stick{position:absolute;width:50px;height:50px;border-radius:50%;background:#ffffffcd;left:32px;top:32px}.walking #actions{display:flex;align-items:flex-end;right:22px;bottom:45px;gap:15px}#actions button{width:63px;height:63px;border-radius:50%;background:#ffffffda;touch-action:none;font-weight:700}#actions #jump{height:77px;width:77px;background:#007760e6;color:white}}
+@media(max-height:510px){#enter{bottom:20px}#zoom{bottom:15px}#compass{bottom:166px}#credit,#hint{display:none}header,#tools{top:11px}}
+@media(max-width:380px){header{left:11px;gap:6px}header small{display:none}h1{font-size:15px;letter-spacing:0}.emblem{width:30px;height:30px}#tools{right:8px;top:12px}#credit{font-size:9px;left:8px}.walking #pad{left:11px}.walking #actions{right:11px;gap:7px}}
+#where{display:none;position:fixed;bottom:26px;left:26px;z-index:4;flex-direction:column;padding:8px 12px;color:#1d4749;font-weight:700;gap:3px;background:#fffffff2;box-shadow:0 4px 18px #1e444526;border-radius:16px}
+.walking #where{display:flex}
+#where span{display:flex;width:100%;align-items:center;gap:7px;white-space:nowrap}
+#where svg{color:#0d856a;width:19px;height:19px}
+#where small{margin-left:auto;font-size:11px;color:#547473}
+#where[aria-expanded=false] small{display:none}
+#diagram{width:191px;height:auto}
+@media(max-width:1000px),(max-height:610px){#where{top:89px;bottom:auto;left:18px}#diagram{width:150px}.walking #hint{display:none}}
+@media(max-width:730px){#where{top:17px;left:12px;max-width:47vw;font-size:12px;min-height:41px}#diagram{width:136px;max-width:40vw}.walking #toast{top:76px}}
+@media(max-height:510px){#where{top:12px;left:12px}.walking header{display:none}#diagram{width:130px}}
+/*REVIEW*/
+@media(min-width:1021px) and (max-width:1119px){.walking #review{top:87px;left:auto;right:28px;transform:none}}
+#tools #uniform{display:none}.walking:not(.air) #tools #uniform{display:flex}
+#closet{padding:18px;width:min(366px,94vw);overflow:auto}
+.coat-title,.choices{display:flex;align-items:center;justify-content:space-between;gap:5px}
+#closet button{width:auto}#closet #finished{color:white;padding:8px 16px}#closet button:focus-visible{outline-offset:0}#closet .coat-title h2{font-size:18px;margin:0}.coat-title button{color:#087862;font-weight:700;padding:6px}
+.fitting{position:relative;margin:14px 0;background:radial-gradient(ellipse at 50% 80%,#f1f9ef,#c4e3de);border-radius:16px}
+.fitting:before{content:"";position:absolute;bottom:7%;left:32%;width:36%;height:5%;background:#255b5544;filter:blur(5px);border-radius:100%}
+#tryon{display:block;position:relative;margin:auto;max-width:100%;width:min(100%,54dvh);height:auto;touch-action:none;cursor:grab}
+#flip{position:absolute;bottom:9px;right:9px;color:#205854;background:#ffffffcb;padding:6px 9px;font-size:12px}
+.choices button{background:#eef4f3;flex:1;justify-content:center;font-size:13px;color:#264744;padding:12px 0;white-space:nowrap}
+.choices button[aria-pressed=true]{background:#0c7460;color:white}
+@media(max-height:460px){#closet{padding:12px}.fitting{margin:6px 0}#tryon{width:48dvh}}
+@media(max-width:380px){.walking #tools button{width:31px!important}}
+</style><link rel="icon" href="data:,"></head>
+<body>
+<canvas id="stage" aria-label="珠海二中三维校园，拖动可旋转"></canvas>
+<div id="labels"></div>
+<!--REVIEW-->
+<header><svg class="emblem" viewBox="0 0 44 44"><path d="M4 35h36M6 31V18l12 4v10M38 31V18l-12 4v10M18 22v-8h8v8M16 14h12M18 11a4 4 0 0 1 8 0M22 5V3M10 24v5m4-4v5m16-5v5m4-6v5M22 19v12"/></svg><div><h1>二中漫游</h1><small>ZHUHAI NO. 2 HIGH SCHOOL　/　V3.9</small></div></header>
+<div id="tools" class="glass">
+<button id="names" title="显示或隐藏楼名" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>楼名</span></button>
+<button id="model" title="切换彩色和白模" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg><span>白模</span></button>
+<button id="return" title="回到校园总览"><svg viewBox="0 0 24 24"><path d="M10 5 3 12l7 7m-7-7h18"/></svg><span>校园总览</span></button>
+<button id="uniform" title="奶娃换装 (U)" aria-label="奶娃换装"><svg viewBox="0 0 24 24"><path d="m8 3-6 3 2 5 3-1v11h10V10l3 1 2-5-6-3-4 4zM8 3l1 6 3-2 3 2 1-6"/></svg><span>换装</span></button>
+<button id="home" title="回到校门"><svg viewBox="0 0 24 24"><path d="m3 10 9-8 9 8v11h-7v-7h-4v7H3Z"/></svg><span>回校门</span></button>
+<i></i><button id="help" aria-label="操作说明" title="操作说明"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9a2.8 2.8 0 1 1 4.3 2.3Q12 12 12 14m0 3v.1"/></svg></button>
+</div>
+<button id="compass" title="将北方转到上方" aria-label="指北"><svg id="needle" viewBox="-24 -24 48 48"><text x="0" y="-12" fill="#1e4e50" font-size="10" font-weight="700" text-anchor="middle">N</text><path d="M0-9 6 4 0 1-6 4Z" fill="#ea7155"/><path d="M0 15 6 5 0 2-6 5Z" fill="#638181"/></svg></button>
+<div id="zoom" class="glass"><button id="plus" title="放大" aria-label="放大"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button><button id="minus" title="缩小" aria-label="缩小"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button><i></i><button id="reset" title="恢复全景" aria-label="恢复全景"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.7"/><circle cx="12" cy="12" r="2.2"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg></button></div>
+<button id="where" aria-label="显示或收起校园位置图" class="glass"><span><svg viewBox="0 0 24 24"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></svg><strong id="place">北大门</strong><small>↑ 北</small></span><canvas id="diagram" width="436" height="311"></canvas></button>
+<div id="hint"></div>
+<button id="enter">
+<canvas id="portrait" width="200" height="200" aria-hidden="true"></canvas>奶娃漫游<svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+<div id="credit">人民东路校区　室内外漫游 · 估算模型　 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL)</div>
+<div id="toast" hidden></div><div id="pad"><div id="stick"></div></div><div id="actions"><button id="descend">下降</button><button id="ascend">上升</button><button id="run">加速</button><button id="jump">跳跃</button></div>
+<dialog id="closet" aria-label="奶娃换装">
+ <div class="coat-title"><h2>奶娃换装</h2><button id="finished" aria-label="完成换装">完成</button></div>
+ <div class="fitting"><canvas id="tryon" width="460" height="460"></canvas><button id="flip" aria-label="转身看背面">↻ 转身</button></div>
+ <div class="choices"><button data-style="original">原版奶娃</button><button data-style="long">校服长裤</button><button data-style="short">校服短裤</button></div>
+</dialog>
+<dialog id="info"><h2>怎么玩</h2><b>校园总览</b><p>拖动旋转，滚轮缩放，右键拖动平移。点击楼名靠近观察，点击准星恢复全景。手机可双指缩放和平移。</p><b>奶娃漫游</b><p>W A S D 或方向键移动，按住 Shift 奔跑，空格跳跃。拖动转向，滚轮调节跟随距离。点右上角的换装或按 U，在二中夏季校服和原版奶娃之间切换。R 回到校门，Esc 返回总览。触屏用左侧摇杆移动，右手拖动转向。点击地名可展开或收起位置图，橙色箭头指向镜头前方。</p><b>室内参观</b><p>按 I 选地点，按 V 切换第一人称。点顶部示意图可进入临街一层的八间教室、两间办公室及西、中、东三座楼梯。点「看位置」辨认树人路和宿舍，点「从门外进」可自己走进去。R 回北门。</p><b>博爱楼外廊</b><p>按 G 或在博爱楼附近点「上外廊」，用加减按钮换层。下方四层接黄色连廊，沿黄色连廊走到博学楼，可从走廊走进教室。再按 G 回楼下。</p><b>自由飞行</b><p>F 切换飞行。拖动转向，WASD 平移，E 上升，Q 下降，Shift 加速。滚轮沿视线前后移动。R 恢复空中视角，Esc 返回。触屏用摇杆和升降按钮。</p><b>位置标记</b><p>按 M 或点「标记」，再点模型表面，填写意见并保存。按 Esc 取消选点。点编号可编辑，在「清单」中回看、导入或导出全部标记。</p><small>珠海二中人民东路主校区 · 民间作品 · 非实测模型<br>从北门直走过斑马线，沿左侧灌木走到路口左转。顺着礼堂旁的栏杆绕过停车棚，沿立身路直走到侧门。门型、棚顶和看台尺寸为估算。<br>奶娃角色与动作来自「珠海一中 · 奶娃漫游」Blender 分享包 · <a href="https://github.com/revalue-o/zh1z-campus" target="_blank" rel="noopener noreferrer">一中漫游项目</a><br>© OpenStreetMap contributors，ODbL 1.0</small><form method="dialog"><button>知道了</button></form></dialog>
+<div id="boot">正在搭建校园…</div>
+<!--APP-->
+</body></html>

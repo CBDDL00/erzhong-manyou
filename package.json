@@ -1,0 +1,19 @@
+{
+  "name": "erzhong-manyou",
+  "private": true,
+  "version": "3.9.0",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node tests/walk-test.mjs",
+    "start": "node scripts/serve.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "check": "node scripts/check.mjs"
+  },
+  "dependencies": {
+    "esbuild": "^0.25.12",
+    "three": "^0.174.0"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}

@@ -1,0 +1,7 @@
+# 角色资源
+
+[奶娃模型](naiwa.glb) 和 Idle、Walk、Run、Jump 四组动作来自 [珠海一中 · 奶娃漫游](https://github.com/revalue-o/zh1z-campus) 的 Blender V2.1 分享包。二中校服由 [换装模块](../src/uniform.js) 在运行时生成。
+
+维护者已确认本项目的发布授权。单独转载或在其他项目中使用这些素材前，请向相应权利人确认许可范围。详见 [来源与使用范围](../NOTICE.md)。
+
+网页构建时会嵌入完整的 GLB。更新模型时，请先核对来源、授权、文件元数据和动作名称，再更新 [发布检查脚本](../scripts/check.mjs) 中的 SHA-256 校验值。

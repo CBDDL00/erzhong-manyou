@@ -1,0 +1,84 @@
+# 二中漫游
+
+**[打开校园](https://cbddl00.github.io/erzhong-manyou/)** · [沿树人路看教学楼](https://cbddl00.github.io/erzhong-manyou/#visit-high-side) · [俯瞰田径场](https://cbddl00.github.io/erzhong-manyou/#aerial-field_1)
+
+从北门出发，沿礼堂旁的小路走到立身路，或者从博爱楼的弧形外廊走过黄色连廊，进教室看看。这是一个以珠海市第二中学人民东路校区为原型的非官方 3D 网页项目，基于校园漫游 V3.9 整理。建筑、地形与室内布局含估算，不能用于实际导航。
+
+![二中漫游校园全景，左侧为教学和生活区，右侧为田径场](docs/overview.png)
+
+## 怎么逛
+
+使用支持 WebGL 2 的现代浏览器打开网页，无需注册、下载客户端或安装插件。点击 **奶娃漫游** 从北门步行，或打开 **室内参观** 选择楼层和目的地。第一次访问需要加载场景，手机建议开启硬件加速并关闭占用较高的其他网页。
+
+| 功能 | 电脑 | 触屏 |
+| --- | --- | --- |
+| 总览 | 拖动旋转，滚轮缩放，右键平移 | 单指旋转，双指缩放、平移 |
+| 观察建筑 | 点击楼名定位，右上角切换楼名或白模 | 点楼名或工具栏图标 |
+| 步行 | WASD 或方向键移动，拖动转向 | 左侧摇杆移动，右侧拖动转向 |
+| 奔跑、跳跃 | 按住 Shift 加速，空格跳跃 | 按住加速，点跳跃 |
+| 视角和换装 | V 切换第一人称与第三人称，U 打开换装 | 点视角按钮或换装按钮 |
+| 参观 | I 打开室内参观，G 进入或退出博爱楼外廊 | 点室内参观，靠近外廊后点上外廊和楼层按钮 |
+| 飞行 | F 切换，WASD 平移，E 上升，Q 下降，滚轮前后移动 | 点自由飞行，用摇杆和升降按钮 |
+| 校对 | M 开始标记，点击模型表面填写意见 | 点标记后再点目标位置 |
+| 复位 | R 重置当前模式，Esc 取消选点或退出 | 点回校门、退出飞行或校园总览 |
+
+漫游时可以选择二中夏季校服长裤、短裤或原版奶娃造型。角色会随动作切换站立、步行、跑步和跳跃动画。
+
+### 反馈一处建模偏差
+
+1. 在总览、步行或飞行时选择「标记」，点建筑或地面，写下实际情况和建议。
+2. 在「清单」里回看或编辑，导出 JSON 备份。换浏览器、换设备或从本地版转到网页版时可重新导入。
+3. 标记只存于浏览器，不会自动发给维护者。分享前请检查备注，不要加入姓名、房间号、联系方式或其他隐私信息。浏览器禁用存储时请立即导出。
+
+## 本地开发
+
+使用 Node.js 24 和 npm。在项目根目录运行以下命令。
+
+```sh
+npm ci
+npm test
+npm run build
+npm run check
+npm start
+```
+
+打开 [本地预览](http://127.0.0.1:4173/erzhong-manyou/)。每次改动后重新构建并重启本地服务。发布文件只有 `dist/index.html`，可独立离线打开。
+
+| 路径 | 内容 |
+| --- | --- |
+| `src/app.js`、`src/page.html` | 交互入口、相机、界面与触屏布局 |
+| `src/world.js`、`src/terrain.js`、各建筑模块 | Three.js 程序化几何、场景、材质、碰撞与地形 |
+| `src/player.js`、`src/uniform.js`、`src/flight.js` | 行走、GLTFLoader、换装与飞行 |
+| `src/review.*`、`src/locator.js` | 三维标记、浏览器本地存储和位置图 |
+| `assets/naiwa.glb` | 奶娃模型、贴图和动作，构建时内嵌到网页 |
+| `data/` | OpenStreetMap 衍生数据与航拍视角参数 |
+| `scripts/`、`tests/` | esbuild 单页构建、预览服务、发布检查、移动路线及浏览器回归测试 |
+| `.github/workflows/pages.yml` | GitHub Actions 构建并部署 GitHub Pages |
+
+三维渲染使用 Three.js、WebGL 2 和 Canvas 2D。运行时不从 CDN 获取引擎、模型或贴图。浏览器回归测试使用 Playwright Core，默认在 Windows 上使用已安装的 Edge，在其他平台使用 Chrome，可用环境变量 `BROWSER_CHANNEL` 指定浏览器通道。
+
+```sh
+npm run test:browser
+npm run test:browser -- https://cbddl00.github.io/erzhong-manyou/
+```
+
+第一条在临时本地地址测试，第二条测试已上线的网站。测试使用独立浏览器上下文和模拟触屏视口，截图在被忽略的 `reports/`。发布前仍建议用手机真机检查帧率和多指手势。
+
+## 如何更新上线
+
+1. 创建分支修改源码，运行上面的测试和公开构建。使用 `git status` 和 `git diff --cached` 核对提交内容。
+2. 推送分支并发起 Pull Request。合并到 `main` 后，GitHub Actions 自动执行依赖安装、漫游测试、构建和文件检查。仅主分支可部署。
+3. 在 [Actions](https://github.com/CBDDL00/erzhong-manyou/actions/workflows/pages.yml) 查看结果。部署成功后刷新在线体验链接。若需回滚，提交撤销错误变更的 commit，再由同一工作流部署。
+
+首次设置或迁移仓库时，将 Settings → Pages → Source 设为 GitHub Actions。生成的网页由 GitHub 托管，本地电脑可以关机。
+
+## 贡献者
+
+- [@CBDDL00](https://github.com/CBDDL00) · 项目发起、实地资料、场景校对与维护
+- [@ryx925](https://github.com/ryx925) · 项目协作者
+
+欢迎提交可复现的问题。建议说明使用的设备、浏览器、模型位置和预期效果。只提交有发布权的内容，不要提交含可识别人物的照片、私人记录或凭据。
+
+## 来源与许可
+
+感谢 [珠海一中 · 奶娃漫游](https://github.com/revalue-o/zh1z-campus) 提供的[奶娃模型与四组动作](assets/README.md)。地图数据 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，采用 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)。各类文件适用的条款见 [NOTICE.md](NOTICE.md)。

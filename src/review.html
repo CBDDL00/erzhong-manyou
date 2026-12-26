@@ -1,0 +1,48 @@
+<nav id="review" class="glass" aria-label="校园校对">
+ <button id="visit" title="选择参观地点 (I)" aria-label="室内参观"><svg viewBox="0 0 24 24"><path d="M3 21h18M6 21V4h12v17M6 4l8-2v19H6zM11 12v1"/></svg><span>室内参观</span></button>
+ <button id="eye" title="切换第一人称 (V)" aria-label="第一人称" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>第一人称</span></button>
+ <i></i>
+ <button id="flight" title="切换自由飞行 (F)" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m21 3-6.5 18-4-7.5L3 9.5 21 3Zm0 0L10.5 13.5"/></svg><span>自由飞行</span></button>
+ <i></i>
+ <button id="mark" title="在模型上标记位置 (M)" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><path d="M9 10h6m-3-3v6"/></svg><span>标记</span></button>
+ <button id="notes" title="标记清单和导出"><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></svg>清单<em id="count">0</em></button>
+</nav>
+<dialog id="visits" aria-labelledby="visitTitle">
+ <div class="visitTop"><h2 id="visitTitle">室内参观</h2><button id="visitClose" aria-label="关闭参观菜单"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+ <p>点地点直接到达，或从门外走进去。按 V 切换视角，楼梯到半层后折返。</p>
+ <section class="porchPlan" aria-label="临街教学楼一层示意">
+  <div><strong>临街一层 · 点房间或楼梯</strong><span>往博闻楼食堂 →</span></div>
+  <div id="bays"></div>
+  <button id="porch" type="button">沿白砖柱外廊走　←</button>
+ </section>
+ <div id="choices"></div>
+ <p class="estimate">依据人民东路校区照片与航拍建模。临街一层的房间数量、办公室和两端楼梯位置按回忆调整。车库高差、超市位置、体育馆楼层用途和小冰球场尺寸为估算。「博学楼 4 号」沿用旧版标注。发现偏差时按 M 标记。</p>
+</dialog>
+<div id="pinLayer"></div>
+<div id="pickNotice" hidden>点击要修改的模型表面<button id="stopPick">取消</button></div>
+<div id="height" hidden></div>
+<div id="gallery" class="glass" hidden>
+ <div id="floorChooser" hidden>
+  <button id="downDeck" aria-label="下一层">−</button><strong id="deck"></strong><button id="upDeck" aria-label="上一层">＋</button>
+ </div>
+ <button id="galleryBtn" title="博爱楼外廊与地面切换 (G)">上外廊</button>
+</div>
+<dialog id="editor" class="reviewBox" aria-labelledby="editTitle">
+ <form id="noteForm">
+  <div class="row"><h2 id="editTitle">添加标记</h2><button class="close" id="dismiss" type="button" aria-label="关闭编辑">×</button></div>
+  <canvas id="preview" width="780" height="256" hidden></canvas>
+  <div class="location"><strong id="near"></strong><span id="xyz"></span></div>
+  <label for="opinion">修改意见</label>
+  <textarea id="opinion" rows="4" maxlength="2000" placeholder="例如：这里应该是灌木丛，沿路一直种到礼堂拐角。" required></textarea>
+  <div class="row"><button id="relocate" type="button" class="minor">重新选点</button><span id="length"></span></div>
+  <div class="row foot"><button type="button" id="delete" class="danger">删除</button><div></div><button type="button" id="cancelNote" class="minor">取消</button><button id="save" type="submit">保存标记</button></div>
+ </form>
+</dialog>
+<dialog id="notebook" class="reviewBox" aria-labelledby="bookTitle">
+ <div class="row"><h2 id="bookTitle">标记清单</h2><button class="close" id="closeBook" aria-label="关闭清单">×</button></div>
+ <div class="row sub"><span id="saved"></span><button id="hidePins" class="minor">隐藏编号</button></div>
+ <div id="entries"></div>
+ <p id="feedback" role="status">导出后，把 JSON 文件发给我即可。</p>
+ <div class="row foot"><button id="loadNotes" class="minor">导入清单</button><button id="export"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>导出全部</button></div>
+ <input type="file" id="jsonFile" accept="application/json,.json" hidden>
+</dialog>

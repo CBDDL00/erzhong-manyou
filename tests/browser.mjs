@@ -1,0 +1,105 @@
+import {chromium} from 'playwright-core'
+import {strict as assert} from 'node:assert'
+import {mkdirSync} from 'node:fs'
+import {serve} from '../scripts/serve.mjs'
+
+const target=process.argv.slice(2).find(a=>/^https?:/.test(a))
+const site=target ? {url:target} : await serve()
+const url = new URL(site.url)
+url.search='?test'
+mkdirSync('reports',{recursive:true})
+let browser
+try {
+  browser = await chromium.launch({
+    channel:process.env.BROWSER_CHANNEL || (process.platform==='win32'?'msedge':'chrome'),
+    args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']
+  })
+  for(const mobile of [false,true]){
+    const name=(target?'live-':'local-')+(mobile?'mobile':'desktop')
+    const ctx=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1280,height:800},
+      hasTouch:mobile,isMobile:mobile,deviceScaleFactor:1})
+    const p=await ctx.newPage()
+    const errors=[]
+    p.setDefaultTimeout(30000)
+    p.on('pageerror',e=>errors.push(e.message))
+    p.on('console',e=>{if(e.type()==='error') errors.push(e.text().slice(0,180))})
+    p.on('requestfailed',r=>errors.push(r.url().slice(0,120)))
+    p.on('response',r=>{if(r.status()>=400) errors.push('HTTP '+r.status())})
+    const press=async sel=>mobile?p.tap(sel):p.click(sel)
+    const shot=id=>p.screenshot({path:'reports/'+name+'-'+id+'.png',timeout:30000})
+    try{
+      const response=await p.goto(url.href,{waitUntil:'domcontentloaded',timeout:60000})
+      assert.equal(response.status(),200)
+      await p.waitForFunction(()=>window.campusTest?.frames>0 && campusTest.player.av.ready,null,{timeout:60000})
+      const stats=await p.evaluate(()=>({
+        triangles:campusTest.ren.info.render.triangles,meshes:campusTest.scene.children.length,
+        ready:!!document.querySelector('#boot').hidden,overflow:document.documentElement.scrollWidth>innerWidth
+      }))
+      console.log(name,'overview',stats)
+      assert(stats.ready&&!stats.overflow&&stats.triangles>1000)
+      await shot('overview')
+      await press('#model')
+      assert.equal(await p.getAttribute('#model','aria-pressed'),'true')
+      await press('#model')
+      await press('#enter')
+      await p.waitForSelector('body.walking')
+      await p.waitForFunction(()=>campusTest.player.actor.visible && campusTest.player.av.motion)
+      await shot('walk')
+      const start=await p.evaluate(()=>campusTest.player.p.toArray())
+      if(mobile){
+        const pad=p.locator('#pad')
+        const box=await pad.boundingBox()
+        assert(box)
+        await p.mouse.move(box.x+box.width/2,box.y+10)
+        await p.mouse.down()
+      } else await p.keyboard.down('w')
+      await p.waitForFunction(v=>campusTest.player.p.distanceTo({x:v[0],y:v[1],z:v[2]})>.06,start)
+      if(mobile)await p.mouse.up()
+      else await p.keyboard.up('w')
+      console.log(name,'walk OK')
+      const y=await p.evaluate(()=>campusTest.player.p.y)
+      if(mobile)await press('#jump');else await p.keyboard.press('Space')
+      await p.waitForFunction(base=>campusTest.player.p.y>base+.03,y)
+      await press('#uniform')
+      for(const s of ['long','short','original','long']){
+        await press('[data-style="'+s+'"]')
+        await p.waitForFunction(style=>campusTest.player.av.kit.current===style,s)
+      }
+      await press('#flip')
+      await shot('uniform')
+      await press('#finished')
+      await press('#visit')
+      await press('#choices .destination:first-of-type button:first-child')
+      await p.waitForFunction(()=>location.hash==='#visit-high-side')
+      await press('#eye')
+      await press('#flight')
+      await p.waitForFunction(()=>campusTest.flying)
+      await shot('flight')
+      await press('#flight')
+      if(await p.locator('body.walking').count())await press('#return')
+      await press('#mark')
+      const {width,height}=p.viewportSize()
+      if(mobile)await p.touchscreen.tap(width/2,height/2)
+      else await p.mouse.click(width/2,height/2)
+      await p.fill('#opinion','UI test')
+      await press('#save')
+      await press('#notes')
+      const downloading=p.waitForEvent('download')
+      await press('#export')
+      const file=await (await downloading).path()
+      await p.setInputFiles('#jsonFile',file)
+      await p.waitForFunction(()=>document.getElementById('feedback').textContent.includes('重复'))
+      assert.equal(await p.textContent('#count'),'1')
+      assert.deepEqual(errors,[])
+      console.log(name,'PASS: campus, walk, jump, visit, flight, review roundtrip','and avatar + outfits')
+    }catch(e){
+      console.error(name,errors,await p.locator('#boot').textContent({timeout:1000}).catch(()=>'no boot'))
+      await shot('failure').catch(()=>{})
+      console.error(e.message.slice(0,550))
+      process.exitCode=1
+    }finally{await ctx.close()}
+  }
+}finally{
+  await browser?.close()
+  site.server?.close()
+}
