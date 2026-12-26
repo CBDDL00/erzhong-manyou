@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><title>ZH2 Odyssey（二中奥德赛） · V3.9.5</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<head><meta charset="utf-8"><title>ZH2 Odyssey（二中奥德赛） · V3.9.5v2</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23183e46'/%3E%3Cpath stroke='%23faf8de' stroke-width='3' d='M8 10h16M5 22h22'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;overflow:hidden;height:100%;overscroll-behavior:none}body{color:#183e46;background:radial-gradient(ellipse at 47% 55%,#f8f8df 0%,#dbeee7 46%,#badfe6 95%);font:14px "Microsoft YaHei","PingFang SC",system-ui,sans-serif;user-select:none}
@@ -85,12 +85,70 @@ header h1{letter-spacing:-.5px}header small{letter-spacing:1px}
 @media(max-width:380px){header small{display:block;font-size:8px;letter-spacing:0}#tools #updates{width:30px!important}}
 @media(max-width:350px){header .emblem{display:none}}
 @media(max-height:540px){#closet #tryon{width:min(44dvh,220px)}}
+
+#landscape{display:none}
+@media(pointer:coarse){
+ #review #flight{transition:transform .2s}
+ #landscape{display:flex;color:#087965;background:#def4e9}
+ #landscape[aria-pressed=true]{color:white;background:#087965}
+ #review{max-width:calc(100vw - 20px)}
+}
+@media(pointer:coarse) and (max-width:520px){
+ #review{gap:2px;right:10px}
+ #review button{padding:0 7px}
+ #review i,#flight span,#visit svg{display:none}
+}
+@media(pointer:coarse) and (max-width:390px){
+ #review button{padding:0 5px}
+ #review #notes{font-size:0;gap:2px}
+}
+@media(pointer:coarse) and (orientation:landscape) and (max-height:600px){
+ body{--left:max(12px,env(safe-area-inset-left));--right:max(12px,env(safe-area-inset-right));--top:max(8px,env(safe-area-inset-top));--bottom:max(14px,env(safe-area-inset-bottom))}
+ header,.walking #where,.walking #where[aria-expanded=true]{top:var(--top);left:var(--left)}
+ header{gap:7px}.emblem{width:36px;height:36px;padding:4px;border-radius:11px}
+ header h1{font-size:17px}header small{font-size:9px;letter-spacing:0}
+ .walking header,#credit,#hint{display:none}
+ #tools{right:var(--right);top:var(--top);padding:3px;gap:2px}
+ #tools button{padding:0;width:38px!important;height:36px}
+ #tools span,#tools i,#review i,#review #flight span,#review #mark span,#review #eye span{display:none}
+ #review,.walking #review{left:auto;transform:none;right:var(--right);top:calc(var(--top) + 49px);gap:2px;padding:3px}
+ #review button,.walking #review button{height:36px;padding:0 8px;gap:4px;font-size:13px}
+ #toast,.walking #toast,#pickNotice{top:calc(var(--top) + 100px);font-size:12px;padding:7px 12px}
+ .walking #where{bottom:auto;min-height:40px;max-width:31vw;font-size:12px;padding:7px 10px}
+ #where strong{overflow:hidden;text-overflow:ellipsis}
+ .walking #where[aria-expanded=true] #diagram{max-height:23dvh;width:auto}
+ .walking #pad{left:calc(var(--left) + 12px);bottom:var(--bottom)}
+ .walking #actions{right:calc(var(--right) + 10px);bottom:var(--bottom);gap:12px}
+ .air #actions{gap:8px}
+ .walking #gallery,#height,#enter{bottom:var(--bottom)}
+ #zoom{right:var(--right);bottom:var(--bottom)}
+ #zoom button{height:34px;width:36px}
+ #compass{left:var(--left);bottom:var(--bottom);width:46px;height:46px}
+ #closet[open]{display:grid;grid-template-columns:40% 1fr;gap:8px;width:min(560px,94vw);padding:12px;max-height:94dvh;align-items:center}
+ #closet .coat-title{grid-column:1/-1}
+ .fitting{grid-row:2/4;margin:0}
+ #closet #tryon{width:min(66dvh,210px)}
+ .choices{margin:0;align-self:end}.inspector{align-self:start}
+}
+@media(pointer:coarse) and (orientation:landscape) and (max-height:600px) and (min-width:740px){
+ #review,.walking #review{top:var(--top);right:calc(var(--right) + 174px)}
+ #toast,.walking #toast,#pickNotice{top:calc(var(--top) + 52px)}
+ .walking #where{max-width:calc(100vw - var(--right) - var(--left) - 510px)}
+}
+@media(pointer:coarse) and (orientation:landscape) and (max-height:320px){
+ .walking #pad{width:100px;height:100px}
+ #stick{width:38px;height:38px;left:29px;top:29px}
+ #actions button{width:53px;height:53px}
+ #actions #jump{width:64px;height:64px}
+ .walking #where[aria-expanded=true] #diagram{max-height:18dvh}
+ #zoom button{height:29px}
+}
 </style></head>
 <body>
 <canvas id="stage" aria-label="珠海二中三维校园，拖动可旋转"></canvas>
 <div id="labels"></div>
 <!--REVIEW-->
-<header><svg class="emblem" viewBox="0 0 44 44"><path d="M4 35h36M6 31V18l12 4v10M38 31V18l-12 4v10M18 22v-8h8v8M16 14h12M18 11a4 4 0 0 1 8 0M22 5V3M10 24v5m4-4v5m16-5v5m4-6v5M22 19v12"/></svg><div><h1>ZH2 Odyssey</h1><small>二中奥德赛　/　V3.9.5</small></div></header>
+<header><svg class="emblem" viewBox="0 0 44 44"><path d="M4 35h36M6 31V18l12 4v10M38 31V18l-12 4v10M18 22v-8h8v8M16 14h12M18 11a4 4 0 0 1 8 0M22 5V3M10 24v5m4-4v5m16-5v5m4-6v5M22 19v12"/></svg><div><h1>ZH2 Odyssey</h1><small>二中奥德赛　/　V3.9.5v2</small></div></header>
 <div id="tools" class="glass">
 <button id="names" title="显示或隐藏楼名" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>楼名</span></button>
 <button id="model" title="切换彩色和白模" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg><span>白模</span></button>
@@ -112,6 +170,7 @@ header h1{letter-spacing:-.5px}header small{letter-spacing:1px}
 <dialog id="news" aria-labelledby="news-title">
  <form method="dialog"><h2 id="news-title">更新公告</h2><button aria-label="关闭公告">×</button></form>
  <div class="edition"><span>ZH2 ODYSSEY</span>二中奥德赛</div>
+ <section><h3><span>V3.9.5v2</span>手机横屏漫游</h3><p>横放手机，左手控制摇杆，右手拖动转向。点「横屏」可尝试全屏游玩，切换方向时会保留当前位置。</p></section>
  <section><h3><span>V3.9.5</span>二中奥德赛启程</h3><p>加入高雅人士和撑伞造型。进入漫游后，点右上角的衣服图标或按 U 切换角色。</p><strong>✦　有神秘彩蛋等待发现。</strong></section>
  <section><h3><span>V3.9.4</span>宿舍高台与坡道</h3><p>沿树人路折返梯登上高台，走过红砖步道和两栋宿舍间的坡道。补充红顶连廊、钟楼中梯、艺术楼旋梯和北门街景。</p></section>
  <section><h3><span>V3.9</span>运动区与高差</h3><p>调整体育馆、冰球场、教学区和车库之间的高差，开放更多室内路线。</p></section>
@@ -133,7 +192,7 @@ header h1{letter-spacing:-.5px}header small{letter-spacing:1px}
  <div class="choices"><button data-style="original">原版奶娃</button><button data-style="long">校服长裤</button><button data-style="short">校服短裤</button></div>
  <div class="choices inspector"><button data-style="inspector">高雅人士</button><button data-style="umbrella">高雅人士 · 撑伞</button></div>
 </dialog>
-<dialog id="info"><h2>怎么玩</h2><b>校园总览</b><p>拖动旋转，滚轮缩放，右键拖动平移。点击楼名靠近观察，点击准星恢复全景。手机可双指缩放和平移。</p><b>开始漫游</b><p>W A S D 或方向键移动，按住 Shift 奔跑，空格跳跃。拖动转向，滚轮调节跟随距离。点右上角的换装或按 U，选择奶娃、二中夏季校服、高雅人士或撑伞造型。R 回到校门，Esc 返回总览。触屏用左侧摇杆移动，右手拖动转向。点击地名可展开或收起位置图，橙色箭头指向镜头前方。</p><b>室内参观</b><p>按 I 选地点，按 V 切换第一人称。点顶部示意图可进入临街一层的八间教室、两间办公室及西、中、东三座楼梯。点「看位置」辨认树人路和宿舍，点「从门外进」可自己走进去。R 回北门。</p><b>博爱楼外廊</b><p>按 G 或在博爱楼附近点「上外廊」，用加减按钮换层。下方四层接黄色连廊，沿黄色连廊走到博学楼，可从走廊走进教室。再按 G 回楼下。</p><b>自由飞行</b><p>F 切换飞行。拖动转向，WASD 平移，E 上升，Q 下降，Shift 加速。滚轮沿视线前后移动。R 恢复空中视角，Esc 返回。触屏用摇杆和升降按钮。</p><b>位置标记</b><p>按 M 或点「标记」，再点模型表面，填写意见并保存。按 Esc 取消选点。点编号可编辑，在「清单」中回看、导入或导出全部标记。</p><small>珠海二中人民东路主校区 · 民间作品 · 非实测模型<br>从北门直走过斑马线，沿左侧灌木走到路口左转。顺着礼堂旁的栏杆绕过停车棚，沿立身路直走到侧门。门型、棚顶和看台尺寸为估算。<br>奶娃角色与动作来自「珠海一中 · 奶娃漫游」Blender 分享包 · <a href="https://github.com/revalue-o/zh1z-campus" target="_blank" rel="noopener noreferrer">一中漫游项目</a><br>© OpenStreetMap contributors，ODbL 1.0</small><form method="dialog"><button>知道了</button></form></dialog>
+<dialog id="info"><h2>怎么玩</h2><b>手机横屏</b><p>点「横屏」尝试全屏并锁定横向，点「退出」恢复。若浏览器不支持，请开启系统自动旋转并横放手机。</p><b>校园总览</b><p>拖动旋转，滚轮缩放，右键拖动平移。点击楼名靠近观察，点击准星恢复全景。手机可双指缩放和平移。</p><b>开始漫游</b><p>W A S D 或方向键移动，按住 Shift 奔跑，空格跳跃。拖动转向，滚轮调节跟随距离。点右上角的换装或按 U，选择奶娃、二中夏季校服、高雅人士或撑伞造型。R 回到校门，Esc 返回总览。触屏用左侧摇杆移动，右手拖动转向。点击地名可展开或收起位置图，橙色箭头指向镜头前方。</p><b>室内参观</b><p>按 I 选地点，按 V 切换第一人称。点顶部示意图可进入临街一层的八间教室、两间办公室及西、中、东三座楼梯。点「看位置」辨认树人路和宿舍，点「从门外进」可自己走进去。R 回北门。</p><b>博爱楼外廊</b><p>按 G 或在博爱楼附近点「上外廊」，用加减按钮换层。下方四层接黄色连廊，沿黄色连廊走到博学楼，可从走廊走进教室。再按 G 回楼下。</p><b>自由飞行</b><p>F 切换飞行。拖动转向，WASD 平移，E 上升，Q 下降，Shift 加速。滚轮沿视线前后移动。R 恢复空中视角，Esc 返回。触屏用摇杆和升降按钮。</p><b>位置标记</b><p>按 M 或点「标记」，再点模型表面，填写意见并保存。按 Esc 取消选点。点编号可编辑，在「清单」中回看、导入或导出全部标记。</p><small>珠海二中人民东路主校区 · 民间作品 · 非实测模型<br>从北门直走过斑马线，沿左侧灌木走到路口左转。顺着礼堂旁的栏杆绕过停车棚，沿立身路直走到侧门。门型、棚顶和看台尺寸为估算。<br>奶娃角色与动作来自「珠海一中 · 奶娃漫游」Blender 分享包 · <a href="https://github.com/revalue-o/zh1z-campus" target="_blank" rel="noopener noreferrer">一中漫游项目</a><br>© OpenStreetMap contributors，ODbL 1.0</small><form method="dialog"><button>知道了</button></form></dialog>
 <div id="boot">正在搭建校园…</div>
 <!--APP-->
 </body></html>

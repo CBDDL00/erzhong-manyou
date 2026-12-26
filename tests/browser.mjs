@@ -30,7 +30,7 @@ try {
     try{
       const response=await p.goto(url.href,{waitUntil:'domcontentloaded',timeout:60000})
       assert.equal(response.status(),200)
-      assert((await p.title()).includes('V3.9.5'))
+      assert((await p.title()).includes('V3.9.5v2'))
       await p.waitForFunction(()=>window.campusTest?.frames>0 && campusTest.player.av.ready,null,{timeout:60000})
       const stats=await p.evaluate(()=>({
         triangles:campusTest.ren.info.render.triangles,meshes:campusTest.scene.children.length,
@@ -50,6 +50,32 @@ try {
       await p.waitForSelector('body.walking')
       await p.waitForFunction(()=>campusTest.player.actor.visible && campusTest.player.av.motion)
       await shot('walk')
+      assert.equal(await p.isVisible('#landscape'),mobile)
+      if(mobile){
+        const before=await p.evaluate(()=>campusTest.player.p.toArray())
+        await p.evaluate(()=>Object.defineProperty(document,'fullscreenEnabled',{value:false,configurable:true}))
+        await press('#landscape')
+        assert.match(await p.innerText('#toast'),/自动旋转/)
+        await p.evaluate(()=>delete document.fullscreenEnabled)
+        for(const [width,height] of [[568,320],[844,390]]){
+          await p.setViewportSize({width,height})
+          await p.waitForFunction(()=>campusTest.camera.aspect===innerWidth/innerHeight)
+          await p.waitForFunction(()=>document.querySelector('#landscape span').textContent==='全屏')
+          assert.deepEqual(await p.evaluate(()=>campusTest.player.p.toArray()),before)
+          const overlap=await p.evaluate(()=>{
+            const boxes=[]
+            for(const id of ['where','tools','review','pad','actions']){
+              const box=document.getElementById(id).getBoundingClientRect()
+              if(!box.width||box.left<0||box.top<0||box.right>innerWidth||box.bottom>innerHeight)return id
+              if(boxes.some(b=>box.left<b.right&&box.right>b.left&&box.top<b.bottom&&box.bottom>b.top))return id
+              boxes.push(box)
+            }
+            return null
+          })
+          assert.equal(overlap,null)
+          await shot('landscape-'+width)
+        }
+      }
       const start=await p.evaluate(()=>campusTest.player.p.toArray())
       if(mobile){
         const pad=p.locator('#pad')
@@ -88,6 +114,11 @@ try {
       await press('#flight')
       await p.waitForFunction(()=>campusTest.flying)
       await shot('flight')
+      if(mobile){
+        await p.setViewportSize({width:390,height:844})
+        await p.waitForFunction(()=>campusTest.camera.aspect===innerWidth/innerHeight && campusTest.flying)
+        await p.waitForFunction(()=>document.querySelector('#landscape span').textContent==='横屏')
+      }
       await press('#flight')
       if(await p.locator('body.walking').count())await press('#return')
       await press('#mark')

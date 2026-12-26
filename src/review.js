@@ -32,7 +32,7 @@ export function reviews({canvas,camera,targets,map,toast,stop,redraw,goTo,render
  const ray=new Raycaster(),projected=new Vector3()
  let items=[],pins=[],visible=true,armed=false,hot=0,next=1,draft=null,returnList=false,stored=true
  function serialize(){
-  return JSON.stringify({format:schema,campus:'珠海市第二中学 · 人民东路校区',model:'V3.9.5',base:'V3.9',
+  return JSON.stringify({format:schema,campus:'珠海市第二中学 · 人民东路校区',model:'V3.9.5v2',base:'V3.9',
    coordinates:'模型坐标，米。X 向东，Y 为高度，Z 向南。position 是所点表面，view.eye 是相机位置，view.direction 为视线方向。location 为附近地名。',exportedAt:time(),markers:items},null,2)
  }
  try{

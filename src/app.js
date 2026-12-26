@@ -1,3 +1,4 @@
+import {landscapeControls} from './landscape'
 import {nearHistoryNote} from './school-history'
 import {stops,updateRooms,updateDoors} from './interiors'
 import * as T from 'three'
@@ -358,6 +359,7 @@ $('jump').onpointerdown=player.jump
 $('run').onpointerdown=e=>{e.target.setPointerCapture(e.pointerId);player.keys.add('ShiftLeft')}
 $('run').onlostpointercapture=()=>player.keys.delete('ShiftLeft')
 addEventListener('resize',()=>{let fit=(walk||flying?view[0].distanceTo(view[1]):ctr.getDistance())>homeD*.8;resize();if(fit){fly=null;if(walk||flying)view=[center.clone().add(bird()),center.clone()];else reset()}})
+landscapeControls($('landscape'),toast,stop)
 resize();reset();sky.visible=false;hints()
 // A report link starts a normal flight. No temporary pin is added to the
 // user's review list. The camera presets use the V3.4 comparison angles.
