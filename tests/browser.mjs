@@ -19,7 +19,11 @@ try {
     const ctx=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1280,height:800},
       hasTouch:mobile,isMobile:mobile,deviceScaleFactor:1})
     const p=await ctx.newPage()
-    const errors=[]
+    const errors=[],models=[]
+    p.on('request',req=>{
+      const path=new URL(req.url()).pathname
+      if(path.endsWith('.glb'))models.push(path.split('/').pop())
+    })
     p.setDefaultTimeout(30000)
     p.on('pageerror',e=>errors.push(e.message))
     p.on('console',e=>{if(e.type()==='error') errors.push(e.text().slice(0,180))})
@@ -38,6 +42,8 @@ try {
       }))
       console.log(name,'overview',stats)
       assert(stats.ready&&!stats.overflow&&stats.triangles>1000)
+      assert.deepEqual(models,['naiwa.glb'])
+      if(!mobile)assert.equal(await p.evaluate(()=>campusTest.scene.children.find(o=>o.isDirectionalLight).shadow.mapSize.width),4096)
       await shot('overview')
       await press('#updates')
       assert((await p.innerText('#news')).includes('有神秘彩蛋等待发现'))
@@ -96,6 +102,7 @@ try {
         await press('[data-style="'+s+'"]')
         await p.waitForFunction(style=>campusTest.player.av.kit.current===style,s)
       }
+      assert.deepEqual(models,['naiwa.glb','ElegantInspector.glb','ElegantInspector-Umbrella.glb'])
       await shot('inspector')
       await press('#flip')
       await shot('uniform')
@@ -104,6 +111,7 @@ try {
       await press('[id="uniform"]')
       await press('[data-style="inspector"]')
       await press('#finished')
+      assert.equal(models.length,3)
       await press('#visit')
       const slope=p.locator('#choices .destination button').filter({hasText:'两栋宿舍之间的坡道'}).first()
       if(mobile)await slope.tap();else await slope.click()

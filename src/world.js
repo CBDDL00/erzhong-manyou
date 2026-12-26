@@ -146,12 +146,26 @@ function facade(pts,H,n,base=0,style='window',accent=blue){
  if(style==='gallery'&&w<19) B(0,0,w*.63,1.1,base*dh,H-base*dh,accent)
  })
 }
+let deferSigns=false
+const signs=[]
+export function updateSigns(pos){
+ for(const item of signs){
+  const visible=pos.distanceToSquared(item.p)<item.range
+  if(visible&&!item.mesh)item.mesh=item.make()
+  if(item.mesh)item.mesh.visible=visible
+ }
+}
 function sign(POS,w,h,a,text,bg,fg){
+ const p=new V(POS[0],POS[1]+level(POS[0],POS[2]),POS[2])
+ if(deferSigns)signs.push({p,range:Math.max(55,45*w)**2,make:()=>makeSign(p,w,h,a,text,bg,fg)})
+ else makeSign(p,w,h,a,text,bg,fg)
+}
+function makeSign(p,w,h,a,text,bg,fg){
  let canvas=document.createElement('canvas');canvas.width=w<1.5?256:768;canvas.height=Math.round(canvas.width*h/w)
  let ctx=canvas.getContext('2d');if(bg){ctx.fillStyle=bg;ctx.fillRect(0,0,canvas.width,canvas.height)}
  ctx.fillStyle=fg;ctx.font='bold '+Math.floor(Math.min(canvas.height*.76,canvas.width*.94/text.length))+'px "Microsoft YaHei",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,canvas.width*.5,canvas.height*.51)
  let tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4
- let m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex,alphaTest:bg?0:.47}));m.position.set(POS[0],POS[1]+level(POS[0],POS[2]),POS[2]);m.rotation.y=-a;details.add(m)
+ let m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex,alphaTest:bg?0:.47}));m.position.copy(p);m.rotation.y=-a;details.add(m);return m
 }
 // Single texture for each vertical inscription, including spacing.
 function inscription(x,z,azimuth,top,bottom,width,words,ink){
@@ -2179,7 +2193,7 @@ function forecourts(){
   tube(x,z,1.022,.132,.013,0x648059,false,false)
  }
 }
-function landscape(){
+function* landscape(){
  poly(boundary,-4.6,4.6,0xabc48b)
  poly(boundary,-6,1.55,0xe9d9b2)
  poly(boundary,-6.45,.5,0x458778)
@@ -2215,7 +2229,7 @@ function landscape(){
   line(p,q,.21,1.64,.12,0x508083)
   for(let j=0;j<n;j++)f.B(j*f.w/n-f.w/2,0,.34,.38,.54,1.39,white)
  })
- walks();bridges();plaza();forecourts()
+ yield;walks();yield;bridges();plaza();yield;forecourts();yield
  diningLane({frame,local,add,rooms,level,orbG,ballG,tube,sign,details,poly,obstacle})
  eastLane({poly,roads,local,rooms,add})
  rooms.approach()
@@ -2513,7 +2527,7 @@ function groundShade(){
  const map=new T.CanvasTexture(cv);map.anisotropy=2
  return map
 }
-function finish(material,shadeMap){
+function finish(material,shadeMap,low){
  material.onBeforeCompile=shader=>{
  shader.vertexShader='varying vec3 sitePoint;\n'+shader.vertexShader.replace('#include <project_vertex>',`
    vec4 pt=vec4(transformed,1.);
@@ -2525,6 +2539,14 @@ function finish(material,shadeMap){
  `)
  shader.uniforms.uWeather={value:weathering}
   shader.uniforms.uGroundShade={value:shadeMap}
+  if(low){
+   shader.fragmentShader='varying vec3 sitePoint; uniform sampler2D uGroundShade;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+    #include <color_fragment>
+    float shade=texture2D(uGroundShade,vec2(sitePoint.x/512.,1.-sitePoint.z/384.)).r;
+    diffuseColor.rgb*=mix(1.,max(.4,shade),1.-smoothstep(2.7,6.4,sitePoint.y));
+   `)
+   return
+  }
   shader.fragmentShader='varying vec3 sitePoint; uniform sampler2D uGroundShade; uniform sampler2D uWeather;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
   #include <color_fragment>
   vec3 albedo=diffuseColor.rgb;
@@ -2589,21 +2611,42 @@ function finish(material,shadeMap){
  }
 }
 export function campus(scene){
- landscape();field()
+ const steps=campusStages(scene)
+ let result
+ do{result=steps.next()}while(!result.done)
+ return result.value
+}
+export async function mobileCampus(scene,low){
+ const stages=campusStages(scene,true,low)
+ let last=performance.now()
+ for(;;){
+  const part=stages.next()
+  if(part.done)return part.value
+  if(performance.now()-last>22){
+   await new Promise(resolve=>setTimeout(resolve,0))
+   last=performance.now()
+  }
+ }
+}
+function* campusStages(scene,mobile=false,low=false){
+ deferSigns=mobile
+ yield* landscape();yield;field();yield
  for(const b of blocks){
   datum=b.id==='J5'?streetRise:['J7','S1'].includes(b.id)?0:grade(...centered(b.footprint))+(b.id==='S2'?2.42:0)
-  makeSchool(b)
+  makeSchool(b);yield
  }
- datum=0;landmarks();teachingLinks();rooms.garage();datum=2.32;rooms.road();datum=null
+ datum=0;landmarks();yield;teachingLinks();yield;rooms.garage();datum=2.32;rooms.road();datum=null
  // Independent tree seed keeps the garden layout reproducible as features change.
- seed=52713;vegetation()
- let standard=new T.MeshStandardMaterial({roughness:.91}), pmat=new T.MeshStandardMaterial({vertexColors:true,roughness:.91})
+ yield;seed=52713;vegetation();yield
+ const surface=vertexColors=>mobile?new T.MeshLambertMaterial({vertexColors}):new T.MeshStandardMaterial({vertexColors,roughness:.91})
+ let standard=surface(false),pmat=surface(true)
  const shadeMap=groundShade()
- for(let material of [standard,pmat])finish(material,shadeMap)
+ for(let material of [standard,pmat])finish(material,shadeMap,low)
  let whiteMat=new T.MeshStandardMaterial({color:0xe0e4e7,roughness:.94}), whiteSet=[]
  const paving=new T.MeshStandardMaterial({roughness:.95})
  const combined=new T.Mesh(mergeGeometries(shapes),pmat);combined.castShadow=combined.receiveShadow=true
  scene.add(combined);scene.add(details)
+ shapes.length=0
  for(let {geo,items,shadow} of Object.values(bins)){
  let mesh=new T.InstancedMesh(geo,standard,items.length)
  items.forEach(([mat,c],i)=>{mesh.setMatrixAt(i,mat);mesh.setColorAt(i,paint.setHex(c))})
@@ -2617,7 +2660,7 @@ export function campus(scene){
      paint.setHex(neutral).toArray(mono.array,3*i)
    })
  }
- whiteSet.push([mesh,mesh.instanceColor,mono])
+ whiteSet.push([mesh,mesh.instanceColor,mono]);items.length=0;yield
  }
  return enabled=>{
  combined.material=enabled?whiteMat:pmat

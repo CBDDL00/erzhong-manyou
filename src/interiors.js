@@ -55,7 +55,14 @@ export function insideLevel(x,z,y){
  }
 }
 export function updateRooms(pos,mono){
- for(const {mesh,p,r} of batches)mesh.visible=!mono&&p.distanceToSquared(pos)<r*r
+ for(const batch of batches){
+  const {p,r}=batch
+  if(!batch.mesh&&!mono&&p.distanceToSquared(pos)<r*r){
+   batch.mesh=batch.create()
+   batch.create=null
+  }
+  if(batch.mesh)batch.mesh.visible=!mono&&batch.p.distanceToSquared(pos)<batch.r*batch.r
+ }
 }
 export function indoorKit(draw){
  const {local,sign,level,details}=draw
@@ -66,20 +73,29 @@ export function indoorKit(draw){
    const [px,pz]=P(u,v)
    const key=[Math.floor(u/16),Math.floor(v/16),Math.floor(b/4),lit].join('/')
    let bucket=groups.get(key)
-   if(!bucket){bucket={lit,items:[]};groups.set(key,bucket)}
-   dummy.position.set(px,base+b+h/2,pz);dummy.scale.set(w,h,d)
-   dummy.rotation.set(0,-a-rot,lean,'YXZ');dummy.updateMatrix()
-   bucket.items.push([dummy.matrix.clone(),tint])
+   if(!bucket){bucket={lit,items:[],p:new T.Vector3(px,base+b+h/2,pz),radius:0};groups.set(key,bucket)}
+   // Retain dimensions only. Colliders, doors and destinations are registered immediately.
+   const y=base+b+h/2
+   bucket.radius=Math.max(bucket.radius,Math.hypot(px-bucket.p.x,y-bucket.p.y,pz-bucket.p.z)+Math.hypot(w,h,d)/2)
+   bucket.items.push([px,y,pz,w,h,d,-a-rot,lean,tint])
   }
   function finish(){
-   for(const {lit,items} of groups.values()){
-    const mesh=new T.InstancedMesh(unit,lit?light:cloth,items.length)
-    items.forEach(([mat,col],i)=>{mesh.setMatrixAt(i,mat);mesh.setColorAt(i,colour.setHex(col))})
-    mesh.computeBoundingSphere()
-    const {center:p,radius}=mesh.boundingSphere
-    batches.push({mesh,p,r:radius+57})
-    mesh.receiveShadow=false;mesh.castShadow=false
-    details.add(mesh)
+   for(const bucket of groups.values()){
+    const batch={p:bucket.p,r:57+bucket.radius*2,create(){
+     const {lit,items}=bucket
+     const mesh=new T.InstancedMesh(unit,lit?light:cloth,items.length)
+     items.forEach(([px,y,pz,w,h,d,angle,lean,tint],i)=>{
+      dummy.position.set(px,y,pz);dummy.scale.set(w,h,d)
+      dummy.rotation.set(0,angle,lean,'YXZ');dummy.updateMatrix()
+      mesh.setMatrixAt(i,dummy.matrix);mesh.setColorAt(i,colour.setHex(tint))
+     })
+     mesh.computeBoundingSphere()
+     batch.p=mesh.boundingSphere.center
+     batch.r=mesh.boundingSphere.radius+57
+     details.add(mesh)
+     return mesh
+    }}
+    batches.push(batch)
    }
    groups.clear()
   }
@@ -103,8 +119,7 @@ export function indoorKit(draw){
   }
   function board(u,v,y){
    const [px,pz]=P(u,v)
-   const mesh=placeBoard(details,px,pz,base+y,a)
-   batches.push({mesh,p:mesh.position,r:46})
+   batches.push({p:new T.Vector3(px,base+y,pz),r:46,create:()=>placeBoard(details,px,pz,base+y,a)})
   }
   function glass(u,v,w,b,h){
    // Exterior sky reflection. The indoor view through the window is clear.

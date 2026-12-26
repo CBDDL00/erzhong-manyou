@@ -55,7 +55,7 @@ npm run check
 npm start
 ```
 
-打开 [本地预览](http://127.0.0.1:4173/erzhong-manyou/)。每次改动后重新构建并重启本地服务。发布文件只有 `dist/index.html`，可独立离线打开。
+打开 [本地预览](http://127.0.0.1:4173/erzhong-manyou/)。每次改动后重新构建并重启本地服务。本地预览和 GitHub Pages 使用 `web/`，保留网页和 `assets/` 的相对位置。`dist/index.html` 仍是可独立打开的离线版，内嵌全部模型。
 
 | 路径 | 内容 |
 | --- | --- |
@@ -64,12 +64,12 @@ npm start
 | `src/player.js`、`src/uniform.js`、`src/flight.js` | 行走、GLTFLoader、换装与飞行 |
 | `src/review.*`、`src/locator.js` | 三维标记、浏览器本地存储和位置图 |
 | `assets/ElegantInspector*.glb`、`src/inspector.js` | 高雅人士、撑伞造型和动作控制 |
-| `assets/naiwa.glb` | 奶娃模型、贴图和动作，构建时内嵌到网页 |
+| `assets/naiwa.glb` | 奶娃模型、贴图和动作，在线版启动时加载，离线版内嵌 |
 | `data/` | OpenStreetMap 衍生数据与航拍视角参数 |
 | `scripts/`、`tests/` | esbuild 单页构建、预览服务、发布检查、移动路线及浏览器回归测试 |
 | `.github/workflows/pages.yml` | GitHub Actions 构建并部署 GitHub Pages |
 
-三维渲染使用 Three.js、WebGL 2 和 Canvas 2D。运行时不从 CDN 获取引擎、模型或贴图。浏览器回归测试使用 Playwright Core，默认在 Windows 上使用已安装的 Edge，在其他平台使用 Chrome，可用环境变量 `BROWSER_CHANNEL` 指定浏览器通道。
+三维渲染使用 Three.js、WebGL 2 和 Canvas 2D。引擎和地图内嵌在页面中。在线版从同一站点并行加载奶娃并生成校园，首次选择高雅人士或撑伞造型时再下载相应模型。靠近室内区域时创建家具和黑板。手机按设备能力调整像素密度、光照和阴影。浏览器回归测试使用 Playwright Core，默认在 Windows 上使用已安装的 Edge，在其他平台使用 Chrome，可用环境变量 `BROWSER_CHANNEL` 指定浏览器通道。
 
 ```sh
 npm run test:browser

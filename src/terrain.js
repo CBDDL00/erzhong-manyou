@@ -29,12 +29,27 @@ export function drape(input){
  input.computeBoundingBox()
  const {min,max}=input.boundingBox
  const cutPit=max.x>288&&min.x<296&&max.z>192&&min.z<209
- const planes=cutPit?allCuts.concat(pit):max.x>235&&min.x<359&&max.z>156&&min.z<211?allCuts:cuts
+ const candidates=cutPit?allCuts.concat(pit):max.x>235&&min.x<359&&max.z>156&&min.z<211?allCuts:cuts
+ // Every cut is affine. A plane with the entire bounding box on one
+ // side cannot split any triangle, including those made by earlier cuts.
+ const planes=candidates.filter(f=>{
+  const a=f(min.x,min.z),b=f(max.x,min.z),c=f(min.x,max.z),d=f(max.x,max.z)
+  return Math.min(a,b,c,d)<=-1e-6&&Math.max(a,b,c,d)>=1e-6
+ })
  const g=input.index?input.toNonIndexed():input
  const a=g.attributes.position, out=[]
+ if(!planes.length&&!cutPit){
+  for(let i=0;i<a.count;i++)a.setY(i,a.getY(i)+grade(a.getX(i),a.getZ(i)))
+  const result=new T.BufferGeometry()
+  result.setAttribute('position',a)
+  result.setAttribute('uv',new T.BufferAttribute(new Float32Array(a.count*2),2))
+  result.computeVertexNormals()
+  return result
+ }
  function split(pts,k){
   for(;k<planes.length;k++){
-   let ds=pts.map(([x,y,z])=>planes[k](x,z))
+   const f=planes[k]
+   let ds=pts.map(p=>f(p[0],p[2]))
    if(Math.min(...ds)>-1e-6||Math.max(...ds)<1e-6)continue
    let left=[],right=[]
    for(let i=0;i<pts.length;i++){

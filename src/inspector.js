@@ -1,13 +1,15 @@
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {modelBuffer} from './model'
 import regular from '../assets/ElegantInspector.glb'
 import umbrella from '../assets/ElegantInspector-Umbrella.glb'
 
 // The two static GLBs share the same body and ankle pivots.
-export async function inspectors(root,original,uniform){
- const variants={}
- for(const [name,bytes] of Object.entries({inspector:regular,umbrella})){
-  const {scene}=await new GLTFLoader().parseAsync(bytes.buffer,'')
+export function inspectors(root,original,uniform){
+ const sources={inspector:regular,umbrella},pending={},variants={}
+ async function load(name){
+  const bytes=await modelBuffer(sources[name])
+  const {scene}=await new GLTFLoader().parseAsync(bytes,'')
   const group=new T.Group()
   const bounds=new T.Box3().setFromObject(scene,true)
   const hat=new T.Box3().setFromObject(scene.getObjectByName('Fedora_Crown_and_Ribbon'),true)
@@ -21,7 +23,11 @@ export async function inspectors(root,original,uniform){
   variants[name]={group,feet}
  }
  let current=uniform.current,phase=0
- function dress(style){
+ async function dress(style){
+  if(sources[style]&&!variants[style]){
+   pending[style]??=load(style).finally(()=>delete pending[style])
+   await pending[style]
+  }
   current=style
   for(const [name,{group}] of Object.entries(variants))group.visible=style===name
   original.visible=!variants[style]

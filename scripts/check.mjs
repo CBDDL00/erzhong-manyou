@@ -25,8 +25,16 @@ const risks=[
   /[A-Za-z0-9+/]{4096}/
 ]
 assert.deepEqual(readdirSync('dist'),['index.html'])
-for(const file of [...files,'dist/index.html']){
-  const html=file==='dist/index.html'
+const models=['assets/naiwa.glb',...Object.keys(variants)]
+assert.deepEqual(readdirSync('web').sort(),['assets','index.html'])
+assert.deepEqual(readdirSync('web/assets').sort(),models.map(p=>p.slice(7)).sort())
+assert(lstatSync('web/assets').isDirectory())
+for(const path of models){
+  assert(lstatSync('web/'+path).isFile())
+  assert(readFileSync('web/'+path).equals(readFileSync(path)), 'Unexpected model: '+path)
+}
+for(const file of [...files,'dist/index.html','web/index.html']){
+  const html=file==='dist/index.html'||file==='web/index.html'
   if(file==='assets/naiwa.glb'||Object.hasOwn(variants,file)){
     assert(lstatSync(file).isFile())
     continue
@@ -41,8 +49,11 @@ for(const file of [...files,'dist/index.html']){
   assert(html||allowed.test(file),'Unexpected path: '+file)
   assert(lstatSync(file).isFile(),'Invalid file: '+file)
   let body=readFileSync(file,'utf8')
-  if(html){
-    for(const path of ['assets/naiwa.glb',...Object.keys(variants)]){
+  if(file==='web/index.html'){
+    for(const path of models)assert(body.includes('assets/'+path.slice(7)))
+  }
+  if(file==='dist/index.html'){
+    for(const path of models){
       const encoded=readFileSync(path).toString('base64')
       assert(body.includes(encoded),'Missing or altered avatar')
       body=body.replace(encoded,'')

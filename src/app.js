@@ -10,14 +10,18 @@ import {locator} from './locator'
 import {floors,centerline,corridor,links,galleryLevel} from './links'
 import {inside} from './world'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
-import {campus,labels,V,PI,co,si,boundary,blocks} from './world'
+import {campus,mobileCampus,updateSigns,labels,V,PI,co,si,boundary,blocks} from './world'
 import {makeWalker,ground} from './player'
 const $=id=>document.getElementById(id)
 const canvas=$('stage')
 if(self!==top&&location.search==='?compare=gate')document.documentElement.classList.add('gate-comparison')
-function init(){
-const ren=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'})
-ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.shadowMap.autoUpdate=false;ren.shadowMap.needsUpdate=true
+async function init(){
+const mobile=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=600
+const ren=new T.WebGLRenderer({canvas,alpha:true,antialias:!mobile,powerPreference:'high-performance'})
+const low=mobile&&((navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=4||ren.capabilities.maxTextureSize<8192)
+const maxRatio=mobile?(low?1:1.35):1.6
+const pixels=mobile?(low?400000:740000):2900000
+ren.shadowMap.enabled=!low;ren.shadowMap.type=mobile?T.PCFShadowMap:T.PCFSoftShadowMap;ren.shadowMap.autoUpdate=false;ren.shadowMap.needsUpdate=true
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(35,1,.3,1900)
 const ctr=new OrbitControls(camera,canvas)
 ctr.screenSpacePanning=false;ctr.enableDamping=true;ctr.dampingFactor=.14;ctr.minDistance=9;ctr.maxPolarAngle=PI*.467;ctr.minPolarAngle=.05;ctr.zoomSpeed=1.29
@@ -25,15 +29,21 @@ const hemi=new T.HemisphereLight(0xeaf3ff,0xb9cae2,1.61);scene.add(hemi)
 const sun=new T.DirectionalLight(0xf8fbff,2.02);sun.position.set(54,308,18);sun.target.position.set(208,0,151)
 scene.add(sun,sun.target);sun.castShadow=true
 Object.assign(sun.shadow.camera,{left:-253,right:253,bottom:-236,top:236,near:12,far:710})
-sun.shadow.mapSize.setScalar(Math.min(4096,ren.capabilities.maxTextureSize))
+sun.shadow.mapSize.setScalar(Math.min(mobile?1024:4096,ren.capabilities.maxTextureSize))
 sun.shadow.normalBias=.12;sun.shadow.bias=-.00013
+const player=makeWalker(scene,camera)
+// Start fetching the default rig while the terrain and buildings are being made.
+const loading=player.av.load().then(()=>null,error=>error)
 const first=scene.children.length
-let white=campus(scene)
+let white=mobile?await mobileCampus(scene,low):campus(scene)
 const targets=scene.children.slice(first)
-const player=makeWalker(scene,camera),map=locator(player),air=freeCamera(camera,player)
+const map=locator(player),air=freeCamera(camera,player)
 let flying=false
 player.actor.visible=player.shadow.visible=false
 let sky=new T.Group();scene.add(sky)
+// Keep the same shader variants for mobile overview and walking.
+const clearSky=mobile?new T.FogExp2(0xdae9f5,0):null
+scene.fog=clearSky
 let haze=new T.FogExp2(0xdae9f5,.0027),airHaze=new T.FogExp2(0xd4e6fa,.00164)
 const skyBall=new T.Mesh(new T.SphereGeometry(780,32,22),new T.ShaderMaterial({
  side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
@@ -45,7 +55,10 @@ for(let i=0;i<22;i++){
  let hill=new T.Mesh(hillgeo,new T.MeshLambertMaterial({color:i%2?0x659c84:0x729f90,flatShading:true}))
  hill.scale.set(133,h,122);hill.position.set(213+si(a)*377,-17,150+co(a)*342);sky.add(hill)
 }
-surroundings(sky)
+let horizon=false
+function ensureHorizon(){
+ if(!horizon){surroundings(sky);horizon=true}
+}
 const floor=new T.Mesh(new T.CircleGeometry(710,64),new T.MeshLambertMaterial({color:0x839681}))
 floor.rotation.x=-PI/2;floor.position.set(209,-.58,154);sky.add(floor)
 let baseShade=document.createElement('canvas');baseShade.width=800;baseShade.height=660
@@ -107,7 +120,7 @@ function locate(){
  $('needle').style.transform='rotate('+ctr.getAzimuthalAngle()+'rad)'
 }
 function resize(){
- let w=innerWidth,h=innerHeight;ren.setPixelRatio(Math.min(devicePixelRatio,1.6,Math.sqrt(2900000/(w*h))));ren.setSize(w,h,false)
+ let w=innerWidth,h=innerHeight;ren.setPixelRatio(Math.min(devicePixelRatio,maxRatio,Math.sqrt(pixels/(w*h))));ren.setSize(w,h,false)
  camera.aspect=w/h;if(walk&&!flying)camera.fov=walkFov();camera.updateProjectionMatrix()
  homeD=(camera.aspect<.88?Math.max(660,474/camera.aspect):Math.max(434,734/camera.aspect))*1.055;ctr.maxDistance=homeD*1.45;camera.far=homeD*2+900;camera.updateProjectionMatrix();dirty=true
 }
@@ -183,7 +196,7 @@ function flight(on,mark){
   if(walk){
    scene.fog=haze;setProjection(58,.085);player.update(0,0)
   }else{
-   sky.visible=false;scene.fog=null;setProjection(35,.3)
+   sky.visible=false;scene.fog=clearSky;setProjection(35,.3)
    camera.position.copy(view[0]);ctr.target.copy(view[1]);ctr.enabled=true;ctr.update()
   }
   $('toast').hidden=true
@@ -201,7 +214,7 @@ function mode(next){
  player.reset();player.update(0,0);white(false)
  toast(matchMedia('(pointer:coarse)').matches?'从北大门出发　左手摇杆移动，右手拖动转向':'从北大门出发　W A S D 移动，拖动转向')
  }else{
- sky.visible=player.actor.visible=player.shadow.visible=false;scene.fog=null
+ sky.visible=player.actor.visible=player.shadow.visible=false;scene.fog=clearSky
  setProjection(35,.3);camera.position.copy(view[0]);ctr.target.copy(view[1]);ctr.enabled=true;ctr.update();white(mono);$('toast').hidden=true
  }
  syncMode()
@@ -227,10 +240,25 @@ function portrait(){
  }
 }
 $('enter').disabled=true
-player.av.load().then(()=>{portrait();$('enter').disabled=false;openPlace()}).catch(err=>{
- console.error(err);toast('未能载入角色模型，请重新打开网页')
-})
-$('enter').onclick=()=>mode(true)
+function avatarReady(error){
+ $('enter').disabled=false
+ if(error){
+  toast('角色加载失败，点「开始漫游」重试')
+  return
+ }
+ portrait()
+ openPlace()
+}
+loading.then(avatarReady)
+$('enter').onclick=async()=>{
+ if(!player.av.ready){
+  $('enter').disabled=true
+  try{await player.av.load()}catch(error){avatarReady(error);return}
+  avatarReady()
+  if(walk)return
+ }
+ mode(true)
+}
 // Render the actual rig into the fitting canvas with the shared WebGL renderer.
 // Restore the walk transform before handing control back to the scene.
 const closet=$('closet'), mirror=$('tryon')
@@ -260,7 +288,21 @@ $('uniform').onclick=()=>{
  if(!walk||flying||!player.av.ready)return
  stop();player.av.pose(.14,0,false);spin=.1;closet.showModal();fitting()
 }
-for(let b of closet.querySelectorAll('[data-style]'))b.onclick=()=>{player.av.kit.dress(b.dataset.style);fitting()}
+const outfits=closet.querySelectorAll('[data-style]')
+for(let b of outfits)b.onclick=async()=>{
+ const title=closet.querySelector('h2')
+ for(const option of outfits)option.disabled=true
+ title.textContent='加载造型中…'
+ try{
+  await player.av.kit.dress(b.dataset.style)
+  title.textContent='角色与换装'
+  if(closet.open)fitting()
+ }catch{
+  title.textContent='加载失败，请重试'
+ }finally{
+  for(const option of outfits)option.disabled=false
+ }
+}
 $('finished').onclick=()=>closet.close()
 $('flip').onclick=()=>{spin+=Math.PI;fitting()}
 mirror.onpointerdown=e=>{held=e.clientX;mirror.setPointerCapture(e.pointerId)}
@@ -463,6 +505,7 @@ function tick(now){
  let dt=Math.min(.095,(now-last)*.001);last=now
  if(!dirty&&document.querySelector('dialog[open]')){requestAnimationFrame(tick);return}
  if(flying||walk){
+  ensureHorizon()
   if(!document.querySelector('dialog[open]')){
    if(flying){
     if(air.update(dt))dirty=true
@@ -492,6 +535,7 @@ function tick(now){
  updateDoors(walk&&!flying?player.p:null,dt)
  const nearNote=nearHistoryNote(flying?air.p:walk?player.p:null,!historyNote.hidden)
  if(historyNote.hidden===nearNote)historyNote.hidden=!nearNote
+ if(mobile&&(!mono||walk||flying))updateSigns(camera.position)
  updateRooms(camera.position,mono&&!walk&&!flying)
  review.project()
  ren.render(scene,camera);dirty=false;frames++
@@ -502,4 +546,4 @@ function tick(now){
 requestAnimationFrame(tick)
 if(location.search==='?test')window.campusTest={ground,scene,camera,player,ctr,blocks,labels,ren,mode,review,air,get flying(){return flying},get frames(){return frames}}
 }
-try{init()}catch(e){$('boot').textContent='校园未能加载。请在支持 WebGL 2 的新版 Edge 或 Chrome 中打开。 '+e.message;console.error(e)}
+init().catch(e=>{$('boot').textContent='校园未能加载。请在支持 WebGL 2 的新版 Edge 或 Chrome 中打开。 '+e.message;console.error(e)})

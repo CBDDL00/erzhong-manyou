@@ -2,9 +2,16 @@ import {createServer} from 'node:http'
 import {readFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
 export async function serve(port=0) {
-  const html = readFileSync(new URL('../dist/index.html',import.meta.url))
+  const html = readFileSync(new URL('../web/index.html',import.meta.url))
+  const models=new Map(['naiwa','ElegantInspector','ElegantInspector-Umbrella'].map(name=>[name+'.glb',readFileSync(new URL('../web/assets/'+name+'.glb',import.meta.url))]))
   const server=createServer((req,res)=>{
     const path=req.url.split('?')[0]
+    const file=path.match(/^\/(?:erzhong-manyou\/)?assets\/([\w-]+\.glb)$/)?.[1]
+    if(models.has(file)){
+      const data=models.get(file)
+      res.writeHead(200,{'Content-Type':'model/gltf-binary','Content-Length':data.length})
+      return res.end(data)
+    }
     if (path==='/favicon.ico') return res.writeHead(204).end()
     if(!/^\/(?:[a-zA-Z0-9._-]+\/)?(?:index\.html)?$/.test(path))
       return res.writeHead(404).end()

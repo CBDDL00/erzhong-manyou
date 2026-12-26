@@ -8,12 +8,14 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 
 import {inspectors} from './inspector'
 import {uniform} from './uniform'
-import modelBytes from './model.js'
+import {modelBuffer} from './model.js'
+import naiwa from '../assets/naiwa.glb'
 function avatar(){
  const root=new T.Group()
  let kit,mixer,actions={},active=null,model=null
  async function load(){
-  const data=await new GLTFLoader().parseAsync(modelBytes.buffer,'')
+  const bytes=await modelBuffer(naiwa)
+  const data=await new GLTFLoader().parseAsync(bytes,'')
   const next=data.scene, rig=new T.AnimationMixer(next), clips={}
   next.updateMatrixWorld(true)
   let bounds=new T.Box3().setFromObject(next,true)
@@ -37,7 +39,7 @@ function avatar(){
   }
   actions=clips;active=null;mixer=rig
   root.add(group)
-  kit=await inspectors(root,group,uniform(next))
+  kit=inspectors(root,group,uniform(next))
   model=group
  }
  function pose(dt,v,air){
