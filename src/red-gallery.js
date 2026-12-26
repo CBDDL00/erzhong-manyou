@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {gallerySpiral} from './gallery-spiral'
 import {floors} from './links'
 const level=k=>floors[k-1]
 // The red roof spans the two courtyards. Coordinates are in the J7 frame.
@@ -13,6 +14,7 @@ const start=-34.45,end=41.55
 const cream=0xf0f0e9,steel=0x638598,maroon=0x883c3e
 export function redGallery(draw,{x,z,a},H){
  const f=draw.room(x,z,a),{B,M,S,slab,tag,lamp,zone,stop}=f
+ gallerySpiral(draw,f)
  const stone=[0xa8a8a0,0xadaea9,0xaaa9a4,0xb1b1aa,0xa7a9a6]
  // The 00:43 passage has open parapets, a recessed stretch for the red
  // boards, grey pavers and transverse white ribs. Keep all junctions clear.
@@ -22,6 +24,7 @@ export function redGallery(draw,{x,z,a},H){
   cv.width=1280;cv.height=352
   const g=cv.getContext('2d')
   g.fillStyle='#a12531';g.fillRect(0,0,1280,352)
+  g.strokeStyle='#d68f70';g.lineWidth=4;g.strokeRect(6,6,1268,340)
   g.fillStyle='#fae5c6';g.font='bold 29px "Microsoft YaHei", sans-serif'
   g.textAlign='center';g.fillText('珠海市第二中学     ·     光 荣 榜',640,36)
   // Abstract printed rows. No student names, portraits or marks are copied.
@@ -41,13 +44,15 @@ export function redGallery(draw,{x,z,a},H){
   for(const t of [-1,1]){
    const mid=(boardStart+boardEnd)/2,len=boardEnd-boardStart
    slab(t*2.805,mid,.291,len,y+.73,2.944,cream)
-   B(t*2.629,mid,.052,len,y,.136,0x6d7272)
-   for(const [v,w] of t>0?[[-7.8,4.13],[-.69,5.53]]:[[-6.265,6.32],[.742,3.87]]){
-    B(t*2.625,v,.102,w+.15,y+1.084,1.607,0x45322d)
-    B(t*2.567,v,.033,w+.065,y+1.128,1.526,0x772736)
-    const p=f.P(t*2.539,v),panel=new T.Mesh(new T.PlaneGeometry(w,1.456),paint)
+   B(t*2.629,mid,.072,len,y,.147,0x484e50)
+   B(t*2.606,mid,.043,len,y+.146,.023,0x868989)
+   for(let j=0;j<17;j++)M(t*2.586,boardStart+j*.852,.011,.014,y+.021,.135,0xb8b6ab)
+   for(const [v,w] of t>0?[[-7.88,4.13],[-.77,5.32]]:[[-6.465,6.65],[1.213,3.21]]){
+    B(t*2.625,v,.102,w+.15,y+1.127,1.513,0x3d2b27)
+    B(t*2.567,v,.033,w+.065,y+1.17,1.426,0x833c2f)
+    const p=f.P(t*2.539,v),panel=new T.Mesh(new T.PlaneGeometry(w,1.375),paint)
     panel.rotation.y=-f.a-t*Math.PI/2
-    panel.position.set(p[0],f.base+y+1.89,p[1])
+    panel.position.set(p[0],f.base+y+1.883,p[1])
     draw.details.add(panel)
    }
   }
@@ -56,6 +61,7 @@ export function redGallery(draw,{x,z,a},H){
    const p=f.P(0,boardStart-1.02+4.55*j)
    draw.tube(...p,.165,y+3.572,.083,0xccd3cb,true)
    draw.tube(...p,.146,y+3.553,.03,0xf9f6e6,true)
+   M(0,boardStart-1.02+4.55*j,.195,.192,y+3.549,.019,0xfff7e4,0,true)
   }
  }
  // Raised walkways only. The two road crossings below stay at grade.
@@ -109,7 +115,8 @@ export function redGallery(draw,{x,z,a},H){
   // The full span meets the aisle between the offices. No transverse
   // partition or doorframe here. The tower is on this exact centreline.
   B(0,end-.077,5.92,.167,y+3.42,.23,cream)
-  tag(0,-34.384,y+1.68,2.74,.62,0,(k+1)+' 层  ·  中央连廊','#345961','#ffffff')
+  B(0,-34.46,5.91,.138,y+2.78,.85,cream)
+  tag(0,-34.384,y+3.073,2.74,.45,0,(k+1)+' 层  ·  中央连廊','#345961','#ffffff')
   for(const [v,txt] of [[-21.67,'←  实验楼      1 号楼  →'],[10.52,'←  3 号楼      2 号楼  →'],[25.28,'↑   4 号楼   ·   临街外廊']]){
    B(0,v,3.14,.094,y+2.722,.533,maroon)
    for(const s of [-1,1])B(s*1.19,v,.034,.039,y+3.25,k===4?H-y-3.24:.41,steel)

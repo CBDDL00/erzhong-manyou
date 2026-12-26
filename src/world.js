@@ -1,13 +1,15 @@
 import {eastLane,backLane,northLink,courtyardLine,atTower,shoulder} from './east-road'
 import {bay as stairAxis} from './long-plan'
+import {hallCut} from './rehearsal'
 import {gymPath,volleySteps} from './gym'
 import {indoorKit} from './interiors'
 import {paintedWall,southFlight} from './sports-wall'
 import * as T from 'three'
 import {wallStart,wallEnd,diningLane,clearStoneWalk} from './stone-lane'
+import {avenueDetails,gateReturn} from './avenue'
 import {aerialParts} from './aerial'
 import {grade,drape} from './terrain'
-import {track,terracing,radial,standBack,edgeRadius,rowRadius,depth,rows,crossing,passage,covered,openCourt,northBridge,corner} from './sports'
+import {northSeats,track,terracing,radial,standBack,edgeRadius,rowRadius,depth,rows,crossing,passage,covered,openCourt,northBridge,corner} from './sports'
 let datum=null
 const level=(x,z)=>datum??grade(x,z)
 import map from '../data/map.json'
@@ -70,6 +72,7 @@ function line(p,q,w,b,h,c,shadow=true){
 }
 function poly(pts,b,h,c){
  let shape=new T.Shape(pts.map(([x,z])=>new T.Vector2(x,-z)))
+ if(pts===boundary&&b===-4.6)shape.holes.push(new T.Path(hallCut().map(([x,z])=>new T.Vector2(x,-z))))
  let g=new T.ExtrudeGeometry(shape,{bevelEnabled:false,depth:h})
  g.rotateX(-PI/2);g.translate(0,b,0)
  if(datum===null&&b<.1)g=drape(g)
@@ -121,6 +124,7 @@ function roof(pts,H,c=cool){
 function facade(pts,H,n,base=0,style='window',accent=blue){
  let dh=H/n
  edges(pts,(p,q,i)=>{
+ if(pts===annexOutline&&i>=2&&i<=4)return
  let {B,P,w}=frame(p,q)
  if(w<.65)return
  let count=Math.max(1,Math.round(w/3.6)),pitch=w/count
@@ -223,7 +227,7 @@ function teachingLinks(){
  }
 }
 const rooms=indoorKit({box,boxG,mergePaint,inscription,sign,level,details,local,frame,edges,obstacle,poly,tube,add,orbG,ballG,line,inside,steps})
-const aerial=aerialParts({rooms,inscription,box,tube,post,add,boxG,ballG,orbG,poly,roof,line,frame,edges,local,obstacle,sign,along,canopy})
+const aerial=aerialParts({rooms,details,inscription,box,tube,post,add,boxG,ballG,orbG,poly,roof,line,frame,edges,local,obstacle,sign,along,canopy})
 function makeSchool(b){
  let {id,name,height:H,floors:n,footprint:pts}=b
  let [x,z]=centered(pts),a=.137
@@ -373,6 +377,7 @@ function makeSchool(b){
    }
  }
  }else if(id==='S9'){
+ gateReturn({frame,steps,add,boxG},pts,H)
  const w=36,set=local(...entrance.P(-31.21,-2.86),entrance.a)
  for(let j=0;j<Math.floor(w/3);j++){
     let u=-w/2+2+j*3
@@ -610,12 +615,34 @@ function volleyball(vol){
 function streetFaces(west){
  const f=frame(west[0],west[1])
  f.B(0,-.37,f.w+.21,.85,0,14.42,0xf5f5f3)
+ // White end tower from the main drive, with a dark corner light.
+ const F=local(...f.P(5.39,-.85),f.a),mullion=0x293943
+ F.B(0,0,4.52,4.37,.019,18.47,0xf2eee6)
+ F.S(0,0,4.52,4.37,0,18.5)
+ F.B(0,0,4.98,5.96,18.47,.49,0xf7f5ec)
+ F.B(0,0,4.6,5.61,18.963,.063,0x9aa29e)
+ F.B(.986,-2.211,1.24,.164,.427,17.94,mullion)
+ F.B(2.258,1.088,.149,1.344,.427,17.94,mullion)
+ for(let j=0;j<14;j++){
+  const y=.521+1.274*j
+  for(const t of [-1,1]){
+   F.B(.985+t*.292,-2.302,.531,.045,y,1.187,j%3===0?0x374452:0x506575)
+   F.B(2.352,1.09+t*.31,.046,.555,y,1.187,j%4===0?0x3b4952:0x516978)
+  }
+ }
+ for(let j=0;j<4;j++){
+  F.B(.022-j*.589,-2.215,.593,.189,16.29,2.084,mullion)
+  F.B(.022-j*.589,-2.318,.535,.041,16.36,1.929,0x526674)
+  F.B(2.27,.081-j*.592,.16,.594,16.29,2.084,mullion)
+  F.B(2.366,.081-j*.592,.041,.523,16.36,1.929,0x4e6272)
+ }
+ inscription(...F.P(-.86,-2.224),F.a+PI,12.14,5.71,.994,'体育艺术中心','#bc8d43')
  f.B(-1.73,-.84,1.09,.31,.38,13.43,0x344357)
  for(let j=0;j<4;j++)f.B(-1.73,-1.019,1.1,.15,1.84+3.4*j,.107,edgeWhite,false)
  f.B(3.07,-.64,.31,.58,0,14.38,0xdce1e3)
  f.B(0,-.56,f.w+.21,.8,13.46,.68,edgeWhite)
- let [x,z]=f.P(2.11,-.846)
- sign([x,11.39,z],4.99,1.33,f.a+PI,'博 雅 楼',null,'#27374a')
+ let [x,z]=f.P(-4.98,-.846)
+ sign([x,11.39,z],4.31,1.33,f.a+PI,'博 雅 楼',null,'#27374a')
  box(196.56,164.09,3.41,7.24,0,16.32,0xf4f4f3)
  box(196.56,164.09,3.23,7.03,16.32,.16,0x515763)
  box(190,163,10.75,4.81,15.01,.153,0x63666f)
@@ -780,6 +807,21 @@ function landmarks(){
   }
   f.B(u-pitch/2,-.468,.188,.25,3.7,10.54,ivory)
  }
+ if(i<=10){
+  // Thin ribs run above the glazing, with daylight between each pair.
+  const count=Math.ceil(f.w/1.13)
+  for(let j=0;j<count;j++){
+   const u=f.w*((j+.5)/count-.5)
+   f.B(u,-.257,.17,.24,14.14,1.05,ivory)
+   f.B(u,-1.327,.16,3.54,15.05,.22,ivory)
+  }
+  const a=frame(...[i,i+1].map(j=>{
+   const p=west[j],q=west[j+1],b=west[j===1?j:j-1]
+   const h=Math.atan2(q[1]-b[1],q[0]-b[0])
+   return [p[0]+3.035*si(h),p[1]-3.035*co(h)]
+  }))
+  a.B(0,0,a.w+.091,.24,15.025,.412,ivory)
+ }
  const slots=Math.max(1,Math.round(f.w/2.68))
  for(let j=0;j<slots;j++){
   const t=f.w*((j+.5)/slots-.5)
@@ -824,6 +866,7 @@ function landmarks(){
  for(let j=0;j<=8;j++)box(190,160.06,9.72,.217,1.58+j*1.474,.08,0x273a49)
  local(190,163).S(0,0,11,5.65,0,15)
  streetFaces(west)
+ rooms.room(0,0).stop('arts-name','体育艺术中心','抬头看博雅楼端部竖塔、转角窗和弧形挑檐',182.86,111.01,.095,-.745,{eye:true,tilt:-.32})
  label('博雅楼',159,15,145)
  // Twelve window bays facing the track (sports film, 07:24–07:32).
  let gym=find('T1')
@@ -834,22 +877,24 @@ function landmarks(){
   box(135,cz,16.8,28.8,.053,.013,0x97514b,0,false)
  }
  for(let i=0;i<3;i++)box(132+i*6.62,76.5+i*13.92,31.4,15.34,.009,.045,0x974549,-.437,false)
- rooms.gym(gym);roof(gym,21.5,0xd0d3d3)
+ const gymPlate=[[121.38,115.83],gym[1],gym[2],gym[3],[126.525,112.27],[126.525,115.83]]
+ rooms.gym(gymPlate);roof(gymPlate,21.5,0xd0d3d3)
  for(let side of [0,1]){
   let f=side?frame(gym[2],gym[3]):frame(gym[0],gym[1])
   let {B,S,P,w}=f, pitch=w/12
   // In both frames positive v points outside.
   for(let j=0;j<=12;j++){
    let u=(j-6)*pitch
-   B(u,-.48,.93,1.14,0,6.36,0xf4eae3);S(u,-.48,.93,1.14,0,6.36)
+   if(side||j){B(u,-.48,.93,1.14,0,6.36,0xf4eae3);S(u,-.48,.93,1.14,0,6.36)}
    B(u,.085,.045,.04,6.25,15.28,0xbfc1c2,false)
    B(u,.21,.72,.44,20.3,.71,white)
    if(!side){
-    B(u,-13.42,.45,26.8,5.7,.59,0xffeee7)
+    B(u,j?-13.42:-15.962,.45,j?26.8:21.72,5.7,.59,0xffeee7)
     for(let r of [5.55,21.22])post(...P(u,-r),.32,0,5.98,0xffeee6)
     if(j>=1&&j<=9)B(u,-.48,1.011,1.187,.04,.378,0xa9afab)
    }
    if(j===12)continue
+   if(!side&&!j)continue
    let m=u+pitch/2
    for(let [y,h] of [[7.63,3.15],[12.24,7.32]]){
     B(m,.04,4.34,.18,y,h,0x203745)
@@ -919,10 +964,9 @@ function landmarks(){
    for(let v of [-1,0,1])box(135+j*5+v*1.51,z,.13,.68,8.25,10.7,white)
   }
  }
- box(123.6,112.57,5.85,6.3,0,26.2,0xffebc4);local(123.6,112.57).S(0,0,5.85,6.3,0,26.5)
- box(123.6,112.57,6.37,6.87,26.2,.47,0xf7f6ed)
+ box(123.6,111.67,6.37,8.83,26.2,.47,0xf7f6ed)
  for(let i of [1,2]){
- let a=PI*i/2,{B,P}=local(123.6,112.57,a),out=i===1?2.96:3.18
+ let a=PI*i/2,{B,P}=local(123.6,111.67,a),out=i===1?2.96:4.19
  B(-.65,out,4.35,.31,.23,20.21,0x356886)
  B(-.65,out,4.71,.65,20.44,.25,0x254966)
  for(let j=0;j<12;j++){
@@ -1306,6 +1350,17 @@ function field(){
   }
  }
  additionalStands()
+ // Green track runoff, slotted drain and tiled lip of the covered platform.
+ box(36.054,151.4,2.13,96.13,.059,.029,0x58b38c,0,false)
+ for(const [x,z,len] of [[35.19,119.96,33.65],[35.19,182.22,33.65],[36.883,151,12.26]]){
+  box(x,z,.214,len,.088,.006,0x282e2f,0,false)
+  for(let i=-len/2;i<len/2;i+=.169)box(x,z+i,.196,.045,.094,.005,0x697475,0,false)
+ }
+ for(const s of [-1,1]){
+  box(34.867,151+s*7.99,.128,5.46,.081,1.23,0xecece9)
+  box(34.85,151+s*7.99,.237,5.47,1.31,.027,0xe2ded6)
+  box(30.76,151+s*10.72,8.19,.147,1.193,.157,0xe8e8df)
+ }
  // Western tribune. Blocks are ordered as seen from the field.
  const wallX=z=>26.14-3.3*(z-56.53)/170.11
  const west=[[wallX(103.4),103.4],[26.72,103.4],[26.72,199.4],[wallX(199.4),199.4]]
@@ -1332,7 +1387,12 @@ function field(){
  steps.push({x:30.65,z:151,a:0,hw:4.27,hd:10.8,y:1.31})
  box(30.84,151,12.6,23.64,6.85,.43,white)
  box(31,151,12.31,23.33,6.75,.11,0xa5abb1)
- for(let j=-6;j<=6;j++)box(30.76,151+j*1.73,11.38,.085,6.64,.15,0xd8e0df)
+ for(let j=-60;j<=60;j++)box(31,151+j*.191,12.22,.165,6.673,.079,0xedece1,0,false)
+ for(let j=-2;j<=2;j++){
+  tube(35.423,151+4.53*j,.145,6.592,.102,0x7e8584)
+  tube(35.423,151+4.53*j,.104,6.566,.048,0xfff7de)
+ }
+ rooms.room(0,0).stop('west-stand','西看台 · 主席台','走下白砖台阶，沿绿色缓冲带到跑道边',33.66,142.31,1.31,.285,{eye:true,tilt:.069})
  box(26.52,151,.1,17.72,1.73,4.55,0xc0d9dc)
  sign([26.59,4.14,151],16,2.6,-PI/2,'珠 海 市 第 二 中 学','#bed9dc','#295e70')
  staircase([36.78,151],[34.78,151],10.46,.08,1.31,8)
@@ -1745,24 +1805,7 @@ function walks(){
  arrow(main,16,2.02,true)
  arrow(main,20,-1.96,false,-1)
  for(let k=0;k<22;k++)main.B(27.65,(k-10.5)*.398,.39,.393,.069,.062,k%2?0x33373a:0xe5a247,false)
- // Lacquered noticeboards on the planted side of the entrance avenue.
- for(let j of [-12,-7.8,-3.6]){
-  let f=local(...main.P(j,6.49),main.a+PI)
-  for(let s of [-1,1]){
-   f.B(s*1.88,0,.118,.161,0,2.36,0x902e29)
-   for(let k=0;k<4;k++)f.B(s*(1.48+.093*k),0,.044,.1,.58,1.72,0xac3b2d)
-   for(let y=.55;y<2.29;y+=.18)f.B(s*1.644,0,.48,.084,y,.046,0xa33c2e)
-  }
-  f.S(0,0,3.83,.13,0,2.38)
-  f.B(0,0,3.84,.14,.48,1.89,0xa94034)
-  f.B(0,.086,3.26,.08,.64,1.59,0x4989a1)
-  for(let k=-1;k<=1;k++){
-   f.B(k*.972,.14,.89,.042,.74,1.12,0xf6ebd3)
-   f.B(k*.972,.17,.76,.021,1.61,.157,0x80a89a)
-   for(let m=0;m<5;m++)f.B(k*.972,.176,.68,.023,.95+m*.105,.029,0x9ba2a7)
-  }
-  for(let s of [-1,1])line(f.P(0,0),f.P(s*1.9,0),.17,2.36,.12,0x913632)
- }
+ avenueDetails({local,boxG,add,orbG,roundG,sign,tube,rooms},main)
  for(let [x,z,a,name] of [[299.96,142.12,.14,'立言路'],[294.98,177.16,.14,'立功路']]){
   let f=local(x,z,a)
   for(let u of [-3.24,3.24]){
@@ -2476,7 +2519,7 @@ function vegetation(){
  for(let i=0;i<11;i++){
   let f=local(158.85+2.4*i,59.85+i*5.36,-.423)
   for(let k of [-1,1]){
-   let [x,z]=f.P(k*5.49,0)
+   let [x,z]=f.P(k*5.49,i===10&&k<0?4.74:0)
    if(i%2===0){
     if(nearHall(x,z,1.1)||k===1&&i<3||blocks.some(b=>inside(x,z,b.footprint)))continue
     lamp(x,z)
@@ -2536,6 +2579,32 @@ function vegetation(){
  for(const [x,z,size] of [[332,213.4,12.5],[341.8,214.6,11.49],[278,212.35,11.52],[269.5,211.48,12],[313.3,216.7,12.8],[269,250.6,8.96],[203.7,166.9,10.87],[231,202,12.12],[243.5,202.1,11.63],[359.92,195,9.66],[352.1,235.2,9.55],[208.9,110.3,8.11],[197.62,113.87,10.84]]){
   if(clear(x,z,3.4))tree(x,z,size)
  }
+ // Low palm clusters in the gap between J2 and J3. Each bed stops
+ // short of the next crossing so there is a way through from the arcade.
+ const court=local(244,134,.146)
+ for(const s of [-1,1]){
+  for(const [start,end] of [[3.91,14.14],[17.48,28.73],[32.54,42.64],[46.92,50.91]]){
+   const points=[[start,5.14],[start,3.35],[start+.21,2.77],[start+.71,2.48],[end-.74,2.48],[end-.21,2.78],[end,3.35],[end,5.14]]
+   segments(points.map(([u,v])=>court.P(u,s*v)),(p,q)=>{
+    const f=frame(p,q),count=Math.ceil(f.w/.57)
+    f.B(0,0,f.w+.04,.56,.032,.104,0xb8b6a8)
+    for(let i=0;i<count;i++){
+     const [x,z]=f.P(f.w*((i+.5)/count-.5),.015*si(i))
+     add(orbG,x,.404,z,.502,.38+.04*co(2*i),.416,i%2?0x487442:0x56814b,f.a)
+    }
+   })
+   const [x,z]=court.P(start+1.63,4.632*s),h=3.98+si(start+s)*.53
+   tube(x,z,.166,0,h,0x65523c)
+   featherCrown(x,z,h,.484)
+   for(let k=0;k<7;k++)add(orbG,x+co(2.399*k)*.92,.38,z+si(2.399*k)*.759,.55,.615,.429,k%2?0x799451:0x40694b,k)
+  }
+ }
+ for(const [u,v] of [[7.94,3.69],[27.24,-3.59],[40.92,3.65]])lamp(...court.P(u,v))
+ for(let j=0;j<5;j++){
+  const [x,z]=court.P(10.53+j*.549,4.21+.51*si(j)),h=j===2?1.62:.57+.343*si(4*j)
+  add(orbG,x,.61*h,z,.51,h*.758,.609,0x968b78,j*.532,.23,-.19)
+ }
+ rooms.room(244,134,.146).stop('palm-court','立言路 · 棕榈庭院','沿绿篱间的小路往红顶连廊走',2.31,.015,.095,1.61,{eye:true,tilt:-.132})
  // Palm avenue in the north court and broadleaf canopy beyond the second wing.
  for(let s of [-1,1])for(let j=0;j<6;j++){
   const x=249.89+j*7.78+(s>0?1.33:0),z=134+(x-244)*.147+s*(5.87+.43*si(j))
@@ -2785,6 +2854,24 @@ function northApron(){
   const t=112+4.57*j
   line(radial(-1,t,40.9),radial(-1,t,42.46),.088,.049,.01,0xd0bba8,false)
  }
+ // Low north terraces follow the bend. Only the back wall is solid.
+ const {lo,hi,r,rows,depth,rise}=northSeats
+ for(let j=0;j<3;j++){
+  const a=lo+(hi-lo)*j/3,b=a+(hi-lo)/3,c=[0xe6b04e,0x389a72,0xc65549][j]
+  const arc=radius=>pts(radius,a,b).filter((_,i)=>i%4===0)
+  for(let i=0;i<rows;i++){
+   const front=r+i*depth,y=.095+rise*(i+1)
+   poly([...arc(front),...arc(front+depth).reverse()],0,y,c)
+   poly([...arc(front),...arc(front+.086).reverse()],y,.014,[0xf5c671,0x63b591,0xd27163][j])
+  }
+  const back=r+depth*rows
+  poly([...arc(back),...arc(back+.21).reverse()],0,1.666,0xedece0)
+  segments(arc(back+.127),(p,q)=>{
+   const f=frame(p,q)
+   f.B(0,0,f.w+.025,.275,1.664,.073,0xcecec3)
+   f.S(0,0,f.w+.02,.252,0,1.74)
+  })
+ }
  // Red cross band, two practice keys and a single full court.
  const x=74.55,z=86.56
  box(x,z,32.62,16.18,.068,.013,0xa4504a,0,false)
@@ -2815,5 +2902,6 @@ function northApron(){
   for(let j=-2;j<=2;j++)add(orbG,x+j*.724,.34,z,.726,.509,.64,j%2?0x507d40:0x64934e)
  }
  const f=rooms.room(0,0)
+ f.stop('north-seats','北弯道 · 彩色看台','从直道尽头望向树下的三色台阶',48.45,86.36,.095,2.45,{eye:true,tilt:-.031})
  f.stop('north-arc','田径场 · 北弯道','从弯道看篮球场、直道延伸区和树带',98.57,69.26,.095,-.941,{eye:true,tilt:.034})
 }

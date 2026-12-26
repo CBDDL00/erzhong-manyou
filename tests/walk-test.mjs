@@ -15,6 +15,7 @@ const result=await build({stdin:{contents:`
  import {stoneWay} from './stone-lane'
  import {nearHistoryNote} from './school-history'
  import {updateDoors} from './interiors'
+ import {galleryStep} from './gallery-spiral'
  import {spiralPoint} from './art-stair'
  import {gymPath} from './gym'
  import {locator} from './locator'
@@ -25,7 +26,7 @@ const result=await build({stdin:{contents:`
  import {Scene} from 'three'
  const s=new Scene()
  campus(s)
- export {boundary,bay,wings,photoDoor,eastDoor,outsideSteps,nearHistoryNote,updateDoors,spiralPoint,stoneWay,gymPath,locator,backLane,s,ground,resolve,stops,insideLevel,solids,inside,steps}
+ export {galleryStep,boundary,bay,wings,photoDoor,eastDoor,outsideSteps,nearHistoryNote,updateDoors,spiralPoint,stoneWay,gymPath,locator,backLane,s,ground,resolve,stops,insideLevel,solids,inside,steps}
 `,resolveDir:process.cwd()+'/src'},platform:'node',bundle:true,format:'cjs',write:false,loader:{'.glb':'binary'}})
 const out={}
 new Function('module','require',result.outputFiles[0].text)(out,createRequire(import.meta.url))
@@ -154,9 +155,44 @@ function connect(label,p,[x,z]){
  check(label+' endpoint',Math.hypot(q.x-x,q.z-z)<.2,q)
  return q
 }
+{
+ const H=(u,v)=>[197+Math.cos(.423)*u+Math.sin(.423)*v,79+Math.cos(.423)*v-Math.sin(.423)*u]
+ let p=stops.get('hall-foyer')
+ function visit(label,pts){
+  for(const pt of pts)p=connect(label,p,H(...pt))
+ }
+ for(const s of [-1,1]){
+  const start=[-17.457+s*.837,s*7.24]
+  const line=[start,[-17.457+s*.837,s*14.84],[-17.457-s*.837,s*14.84],[-17.457-s*.837,s*7.24],[-17.451,0],[-10.45,0]]
+  visit('foyer to balcony',line)
+  check('arrive balcony',Math.abs(p.y-5.68)<.02,p)
+  visit('return from balcony',line.slice(0,-1).reverse())
+  check('arrive foyer',Math.abs(p.y-.112)<.02,p)
+  visit('foyer to side hall',[[-14.678,7.435*s],[-14.678,s*13.1],[-9.85,13.1*s],[-9.85,10.624*s],[-9.85,13.1*s],[-14.678,s*13.1],[-14.678,s*7.435],[-17.451,0]])
+ }
+ const down=[[-14.69,7.49],[-14.69,13.02],[-1.21,13.02],[-.75,14.55],[10.29,14.55]]
+ visit('hidden passage down',down)
+ check('in hall basement',Math.abs(p.y+3.56)<.018,p)
+ visit('studios loop',[[10.29,6.84],[-10.29,6.84],[-10.29,-6.84],[10.29,-6.84],[10.29,14.55]])
+ visit('return from basement',down.slice(0,-1).reverse())
+ check('return from hidden stair',Math.abs(p.y-.112)<.02,p)
+}
 // Walk each portal from the red spine deep into its wing and back. No
 // teleports between the four courtyard wings, long wing or garage.
 const redPoint=(u,v)=>[299.29+u*Math.cos(.137)-v*Math.sin(.137),146.46+v*Math.cos(.137)+u*Math.sin(.137)]
+{
+ let p=stops.get('red-spiral')
+ const exit=[-.57,-32.25],pad=[-1.67,-35.68],on=[-1.95,-36.36]
+ const arc=[pad,on,...Array.from({length:25},(_,i)=>out.exports.galleryStep(i)),[-1.26,-36.12],pad,exit]
+ for(let k=0;k<4;k++){
+  for(const pt of arc)p=connect('north spiral up',p,redPoint(...pt))
+  check('level north landing',Math.abs(p.y-3.045-3.9*k)<.02,p)
+ }
+ for(let k=3;k>=0;k--){
+  for(const pt of [exit,...arc.slice(0,-1)].reverse())p=connect('north spiral down',p,redPoint(...pt))
+  check('north stair descent',Math.abs(p.y-(k?3.045+3.9*(k-1):.095))<.02,p)
+ }
+}
 for(let floor=1;floor<=4;floor++){
  const base=3.045+3.9*(floor-1)
  let p={...stops.get('red'),y:base}
@@ -279,6 +315,21 @@ let treeWalk=stops.get('rain-walk')
 const shadedPath=[[6.91,-3.49],[3.61,-2.38],[3.61,10.57],[3.61,19.16]]
 for(const p of shadedPath)treeWalk=connect('tree walk to gate',treeWalk,northPoint(...p))
 for(const p of [...shadedPath.slice(0,-1).reverse(),[6.91,-27.42]])treeWalk=connect('gate to tree walk',treeWalk,northPoint(...p))
+{
+ // Sightlines are important, but the new furniture must leave a
+ // continuous route to the crossing and along the middle of the garden.
+ const ave=stops.get('avenue'),a=Math.atan2(128.66-53.87,189.7-156.16)
+ const end=connect('inside divider on Lide Road',ave,[ave.x+47*Math.cos(a),ave.z+47*Math.sin(a)])
+ connect('back along Lide Road',end,[ave.x,ave.z])
+ const court=stops.get('palm-court')
+ connect('path through palm court',court,[court.x+47*Math.cos(.146),court.z+47*Math.sin(.146)])
+ const u=109*Math.PI/180
+ const seat=r=>[76.4+r*Math.cos(u),103.4-r*Math.sin(u)]
+ const [x,z]=seat(40.21)
+ const row=connect('four low bleacher tiers',{x,z,y:.095},seat(45.04))
+ assert.ok(Math.abs(row.y-.999)<.02)
+ connect('bleachers back to apron',row,[x,z])
+}
 console.log('north gate, four tracks and tree walk to pedestrian entrance both ways')
 connect('street corner to rear road',stops.get('street-corner'),lane[0])
 connect('rear road north exit',{x:lane.at(-1)[0],z:lane.at(-1)[1],y:.095},[357.2,108.8])
@@ -315,6 +366,44 @@ for(let next of [6.317,11.56]){
 }
 for(const args of stepsGym)gp=walk('return to gym ground',gp,...args)
 check('gym full descent',Math.abs(gp.y-.095)<.06,gp)
+{
+ const route=[[123.63,114.29],[122.6,114.29]]
+ let p=stops.get('tower-door')
+ const go=pt=>{p=connect('clock stair',p,pt)}
+ for(const pt of route)go(pt)
+ const path=[[122.6,108.69],[124.64,108.69],[124.64,114.32]]
+ for(const h of [6.317,11.56,16.81,22.47]){
+  for(const pt of path)go(pt)
+  check('clock floor '+h,Math.abs(p.y-h)<.024,p)
+  if(h<12){go([124.13,114.32]);go([124.13,119.15]);go([124.13,114.32])}
+  if(h<22)go(route[1])
+ }
+ go([123.76,115.227]);go(path[2])
+ for(const h of [16.81,11.56,6.317,.095]){
+  for(const pt of [path[1],path[0],route[1]])go(pt)
+  check('clock descent '+h,Math.abs(p.y-h)<.024,p)
+  if(h>.1)go(path[2])
+ }
+ go(route[0]);go([123.63,119.2])
+}
+// The two glazed storeys at the hockey end and the doorway to their
+// right must not be interchanged. Test collision from the track side.
+for(const z of [176.8,179.1,181.1,183.9]){
+ const [x]=resolve(121.91,z,.095)
+ assert.ok(x<121.86,'closed bays by the small rink')
+}
+connect('south entrance between window bays',{x:118,z:186.48,y:.095},[128,186.48])
+const banner=s.getObjectByName('EDG 2021')
+assert.ok(banner?.isMesh&&banner.position.y>12,'sill banner above the palm canopy')
+for(const [id,name] of [['hall-foyer','礼堂木门'],['tower-door','钟楼铁门']]){
+ const leaf=s.getObjectByName(name+'右扇'),p=stops.get(id)
+ out.exports.updateDoors(null,1)
+ const shut=leaf.rotation.y
+ out.exports.updateDoors(leaf.position,1)
+ assert.ok(Math.abs(leaf.rotation.y-shut)>1.5,name+' opens')
+ out.exports.updateDoors(p,1)
+ assert.ok(Math.abs(leaf.rotation.y-shut)<.001,name+' returns')
+}
 // The five clock-side gaps must be walkable from the track as well as
 // visible. The last one is just before the stair up to the rostrum.
 for(const z of [116.95,122.84,129.86,136.88,141.84]){

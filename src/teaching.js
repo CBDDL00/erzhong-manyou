@@ -30,6 +30,40 @@ function undercroft(f,id,w,d,h,name,flight){
  stop(flight+'-ground',name+' · 架空层','沿一楼柱廊可走到两端的室内楼梯',-14.73,3.61,.095,pi/2+.182,{eye:true,tilt:.148,minor:id!=='J2'})
 }
 
+// The 00:14 book cubbies are beside garden planting, separate from
+// the boards on the second-floor link. The precise bay is approximate.
+function reportBoard(f,height){
+ const {slab,B,M,tag,stop,S}=f
+ const x=9.36,v=5.735
+ slab(x,v,5.38,.172,.095,height-.34,tile)
+ B(x,v-.11,4.94,.116,1.074,1.49,0x432e29)
+ B(x,v-.18,4.81,.049,1.128,1.384,0x9f2435)
+ tag(x,v-.219,2.361,4.29,.287,pi,'综 合 素 质 报 告',null,'#ffdc84')
+ for(let j=-6;j<=6;j++){
+  M(x+j*.37,v-.209,.014,.013,1.185,1.036,0xe9c28e)
+  if(j===6)break
+  for(let i=0;i<21;i++){
+   const w=.286+.032*Math.cos(i*7+j)
+   M(x+(j+.5)*.37,v-.211,w,.01,1.227+i*.045,.016,0xdc8361)
+  }
+ }
+ const oak=0xb88c6b
+ S(x,v-.292,5.28,.438,.095,1.062)
+ B(x,v-.127,5.265,.085,.095,.942,0x8b654d)
+ for(let i=0;i<=4;i++)M(x,v-.331,5.286,.461,.116+i*.226,.026,oak)
+ for(let j=0;j<=13;j++){
+  const u=x+(j-6.5)*.404
+  M(u,v-.331,.029,.455,.131,.931,oak)
+  if(j===13)break
+  for(let i=0;i<4;i++){
+   const n=(j*17+i*7)%5
+   if(!n)continue
+   for(let k=0;k<n;k++)M(u+.2,v-.343,.272,.324,.143+i*.226+.019*k,.018,[0xe2d1ae,0x526878,0xb85b52,0xf2eadf][(j+i+k)%4],.091*Math.cos(k+j))
+  }
+ }
+ stop('book-shelf','架空层 · 红榜与书格','木格柜在一楼花园边，二楼连廊另有两排红榜',x-1.18,2.18,.095,.337,{eye:true,tilt:.069})
+}
+
 // The long wall on the street, the bypass at the stair and the walkable
 // part of each floor are all derived from the same longitudinal section.
 export function teachingWing(draw,origin,id,w,d,h,n,a){
@@ -45,6 +79,7 @@ export function teachingWing(draw,origin,id,w,d,h,n,a){
  const stairs=switchbacks(f,centres,w,d,h,n,long,{deck,label}),stairY=stairs.deck
  const flight=long?'long':lab?'lab':id.toLowerCase()
  if(!long)undercroft(f,id,w,d,h+offset,name,flight)
+ if(id==='J2')reportBoard(f,h+offset)
  function schoolLevel(u,v,y){
   if(u< -(bridge?w+1.04:w+.03)||u>w+.03||Math.abs(v)>d+.06)return
   const step=stairs.surface(u,v,y)

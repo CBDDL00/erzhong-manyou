@@ -1,3 +1,4 @@
+import {hallLobbies} from './hall-foyer'
 const pi=Math.PI, linen=0xeee9df,white=0xf8f6ef,steel=0x6d8286,wood=0xb4774a,oak=0xdab073,walnut=0x753b2b,red=0xa32834,deep=0x282534
 
 // Northern entrance opposite the ball courts. The curved balcony, seat
@@ -5,6 +6,7 @@ const pi=Math.PI, linen=0xeee9df,white=0xf8f6ef,steel=0x6d8286,wood=0xb4774a,oak
 export function auditorium(draw){
  const f=draw.room(197,79,-.423)
  const {B,M,slab,solid,S,tag,plant,lamp,zone,stop,P}=f
+ hallLobbies(draw,f)
  slab(19.58,0,.47,32.71,0,14.3)
  for(const t of [-1,1]){
   slab(0,t*16.15,39.51,.38,0,14.3,linen)
@@ -25,7 +27,7 @@ export function auditorium(draw){
   M(0,t*15.46,36,.62,11.5,.29,0xf8edcf)
   M(0,t*15.22,36,.14,11.86,.11,0xffdc8d,0,true)
   M(0,t*15.5,36,.88,12.55,.44,white)
-  plant(-17,t*3.21,.11,1.64)
+  plant(-18.86,t*3.21,.11,1.35)
   for(const u of [-11,6]){
    M(u,t*15.8,2.22,.26,.09,2.87,0x6d4339)
    M(u,t*15.62,.06,.08,.11,2.86,0xb88759)
@@ -34,9 +36,10 @@ export function auditorium(draw){
  }
  slab(-19.62,0,.6,3.06,3.94,10.36,linen)
  slab(0,0,39.64,32.58,13.84,.41,white)
- M(0,0,39.07,31.96,.035,.065,0xc18061)
- M(-2.84,0,33.13,2.57,.101,.017,0x972735)
- for(const v of [-13.37,-6.62,6.62,13.37])M(-2.09,v,29.48,1.63,.1,.012,0xaa3538)
+ M(2.836,0,32.906,22.73,-.115,.217,0xc18061)
+ S(2.836,0,32.906,22.73,-.115,.101).deck=true
+ M(.064,0,27.07,2.57,.101,.017,0x972735)
+ for(const v of [-6.62,6.62])M(-.25,v,26.18,1.63,.1,.012,0xaa3538)
  for(let t=-6;t<=6;t++){
   const v=t*2.28
   M(0,v,38,.43,13.68,.17,0x41434a)
@@ -48,12 +51,13 @@ export function auditorium(draw){
  function seats(start,rows,base,balcony){
   for(let j=0;j<rows;j++){
    const x=start+j*1.11
-   const rowY=base+(balcony?(5-j)*.34:0)
-   if(balcony)M(x-.24,0,1.12,23.45,5.61,rowY-5.605,0x69453c)
+   const rowY=base
+   if(balcony)M(x-.24,0,1.12,15.95,5.661,.026,0x815640)
    if(!balcony&&j===7)continue
    for(const t of [-1,1])for(const n of [0,1]){
-    const middle=n?9.89:3.95,count=n?8:7
-    const xx=x-(n?.53:0)
+    const middle=n?8.634:3.95,count=n?5:7
+    if(balcony&&n&&j===3)continue
+    const xx=x-(n?.28:0)
     S(xx,t*middle,.75,.618*count,rowY,rowY+1.05)
     for(let i=0;i<count;i++){
      const z=t*(middle+(i-(count-1)/2)*.618),r=(i+j)%3
@@ -68,18 +72,22 @@ export function auditorium(draw){
    }
   }
  }
- seats(-13.5,19,.112,false)
+ seats(-11.58,17,.112,false)
  // White balcony fascia and slim metal handrail.
  for(let i=-14;i<=14;i++){
   const lead=-7.92-.017*i*i
-  M((lead-19.3)/2,i,lead+19.3,1.02,5.15,.53,0xf7f5f2)
-  S((lead-19.3)/2,i,lead+19.3,1.02,5.13,5.69)
+  const rear=Math.abs(i)>8?-15.566:-19.3
+  M((lead+rear)/2,i,lead-rear,1.02,5.15,.53,0xf7f5f2)
+  S((lead+rear)/2,i,lead-rear,1.02,5.13,5.674).deck=true
+  S(lead,i,.19,1.064,5.67,6.86)
   M(lead,i,.24,1.08,5.17,1.43,white,i*.034)
   M(lead,i,.1,1.08,6.83,.075,steel,i*.034)
   M(lead,i,.07,.076,6.52,.33,steel)
   if(!(i%2))for(const x of [-17.8,-14.2,-12.13])lamp(x,i,5.14,.24,.24)
  }
- seats(-17.66,6,5.68,true)
+ seats(-14.556,4,5.68,true)
+ M(-13.883,0,9.415,2.612,5.687,.012,0x902535)
+ for(const t of [-1,1])M(-13.883,1.212*t,9.412,.035,5.699,.003,0xc49259)
  for(let k=-6;k<=6;k++){
   M(-19.23,k*2.34,.15,2.337,5.34,8.41,0xf2eadd)
   M(-19.11,k*2.34,.106,.082,7.26,6.37,0xd2c8b8)
@@ -137,8 +145,8 @@ export function auditorium(draw){
   if(u>8.75&&Math.abs(v)<2.16)return .095+(Math.floor((u-8.75)/.4)+1)*.19
   return .112
  },(u,v,y)=>y>.9?'礼堂 · 舞台':'礼堂 · 观众席')
- stop('hall','大礼堂','红色座椅、二层楼座与木舞台',-6.45,0,.112,pi/2,{eye:true})
- stop('hall-door','礼堂正门','从立德路直行，经玻璃门进入礼堂',-24.2,0,.095,pi/2,{minor:true})
+ stop('hall','礼堂 · 观众席','红色座椅、二层楼座与木舞台',-6.45,0,.112,pi/2,{eye:true})
+ stop('hall-door','礼堂正门','从立德路走进白色前厅，靠近双开木门进入观众席',-24.2,0,.095,pi/2,{minor:true})
  stop('stage','从舞台看礼堂','转身可看舞台，沿中间台阶走到观众席',11.27,.16,.942,-pi/2,{eye:true})
  f.finish()
 }

@@ -6,6 +6,7 @@ import {links,corridor,galleryLevel,floors} from './links'
 import {solids,steps,boundary,inside,distEdge,V,PI,si,co} from './world'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 
+import {prepareSleeper} from './night-desk'
 import {inspectors} from './inspector'
 import {uniform} from './uniform'
 import {modelBuffer} from './model.js'
@@ -17,6 +18,7 @@ function avatar(){
   const bytes=await modelBuffer(naiwa)
   const data=await new GLTFLoader().parseAsync(bytes,'')
   const next=data.scene, rig=new T.AnimationMixer(next), clips={}
+  prepareSleeper(next)
   next.updateMatrixWorld(true)
   let bounds=new T.Box3().setFromObject(next,true)
   let height=bounds.max.y-bounds.min.y

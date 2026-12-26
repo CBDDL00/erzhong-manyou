@@ -42,7 +42,7 @@ export function switchbacks(f,centres,w,d,h,n,long,options={}){
    }
    slab(c,back-.072,2*half,.15,bottom,cap-bottom,cream)
    S(c,(turn+front)/2,.105,run,bottom,deck(n-1)+1.09)
-   slab(c+half/2,front-.048,half,.093,bottom,deck(1)-bottom-.26,cream)
+   slab(c+half/2,front-.048,half,.093,bottom,deck(1)-bottom-(options.toeClearance??.26),cream)
    // Stop pedestrians from walking over the void at the top landing.
    S(c-half/2,front,half,.09,deck(n-1),deck(n-1)+1.2)
    M(c-half/2,front,half,.1,deck(n-1)+1.03,.075,oak)

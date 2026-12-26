@@ -1,6 +1,7 @@
 // Exterior refinements from the two supplied aerial recordings. Metres use
 // the existing site frame, not an orthophoto. b.footprint stays untouched.
 import {shoulder} from './east-road'
+import {fanBanner} from './fan-banner'
 import {residenceEntrance} from './dorm-entry'
 const pi=Math.PI, ivory=0xf3f4f2, blue=0x406ea9, win=0x344956, slate=0x535864, edge=0xcbd2d5
 export function aerialParts(draw){
@@ -24,9 +25,11 @@ export function aerialParts(draw){
   const pitch=(H-foot)/(n-2)
   draw.rooms.bowen(origin,pts,foot,pitch,H)
   // Keep the canopy and the upper fabric outside the furnished cutaway.
-  B(-18.03,2,3.25,8.61,4.72,.26,0xe2e9ed)
-  for(let v of [-2.14,6.14])B(-18.05,v,3.46,.18,4.96,.31,ivory)
-  B(-19.72,2,.18,8.73,4.66,.48,ivory)
+  B(-16.95,2,3.42,8.61,4.14,.28,0xefeada)
+  for(let v of [-2.14,6.14])B(-16.99,v,3.51,.18,4.19,.39,0x893e3c)
+  B(-18.716,2,.197,8.73,4.08,.52,0x914542)
+  for(let i=0;i<5;i++)B(-18.82,2,.016,8.7,4.14+i*.096,.013,0x6d3332,false)
+  for(let j=-11;j<=11;j++)B(-18.821,2+j*.382,.015,.01,4.081,.514,0x763837,false)
   // Keep both returns against the podium wall, clear of the drive rising
   // beside the classroom block and its turn toward Shuren Road.
   for(let v of [9.86,14.61]){
@@ -281,6 +284,7 @@ export function aerialParts(draw){
    const u=(t-.5)*spine.w
    spine.B(u,0,4.35,3.76,6.91,16.69,ivory)
    if(t===.41){
+    fanBanner(draw,spine,u)
     const [x,z]=spine.P(u-1.43,1.927)
     draw.inscription(x,z,spine.a,21.82,17.83,.801,'厚德楼','#a18454')
     draw.inscription(x,z,spine.a,15.19,10.78,.895,'学生公寓','#806341')
@@ -576,24 +580,7 @@ export function aerialParts(draw){
   north.B(u,-4.22,6.7,.24,H+.24,.65,ivory)
  }
  function crossHall({P,B,S},H){
-  // 01 00:10. The yellow return at the north end wraps around a red
-  // stair core. The main road runs outside this end of the landing.
-  B(0,-37.94,6.13,7.03,0,H+.36,blue);S(0,-37.94,6.13,7.03,0,H+.36)
-  B(-3.74,-37.82,1.62,2.62,0,H-1.41,0xc34449)
-  S(-3.91,-37.82,1.94,2.67,0,H-.77)
-  for(let k=0;k<5;k++){
-   const y=H+.063-3.9*(4-k)
-   B(-3.54,-37.55,1.72,6.63,y-.33,.29,ivory)
-   B(-4.42,-37.55,.2,6.54,y-.33,.96,0xf7cd4d)
-   for(let v of [-40.69,-34.42])B(-3.49,v,2.11,.22,y-.33,.96,0xffcf50)
-   // Semicircular ends wrap the red stair core.
-   tube(...P(-3.54,-40.6),1.035,y-.33,.26,ivory)
-   const turn=Array.from({length:13},(_,i)=>P(-3.54+1.015*Math.cos(i*pi/12),-40.58-1.015*Math.sin(i*pi/12)))
-   for(let k=1;k<turn.length;k++)line(turn[k-1],turn[k],.16,y-.1,.81,0xffcf50)
-   if(k<4){
-    B(-4.61,-37.82,.16,2.25,y+.63,2.66,0xc34449)
-   }
-  }
+  // The external helix is built with the gallery floor plates.
   for(let i=-39;i<=40;i++)B(0,i,5.59,.037,H+.195,.017,0xd3978a,false)
   for(let j=-2;j<=2;j++)B(j,0,.034,82.4,H+.196,.018,0xd8a69c,false)
   for(let v of [-38,38])B(0,v,5.55,6.31,H+.24,.19,slate)

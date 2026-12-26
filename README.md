@@ -2,9 +2,17 @@
 
 **[打开校园](https://cbddl00.github.io/erzhong-manyou/)** · [沿树人路看教学楼](https://cbddl00.github.io/erzhong-manyou/#visit-high-side) · [俯瞰田径场](https://cbddl00.github.io/erzhong-manyou/#aerial-field_1)
 
-从北门出发，沿礼堂旁的小路走到立身路，或者从博爱楼的弧形外廊走过黄色连廊，进教室看看。这是一个以珠海市第二中学人民东路校区为原型的非官方 3D 网页项目，当前版本为 V3.9.5v2。建筑、地形与室内布局含估算，不能用于实际导航。
+从北门出发，沿礼堂旁的小路走到立身路，或者从博爱楼的弧形外廊走过黄色连廊，进教室看看。这是一个以珠海市第二中学人民东路校区为原型的非官方 3D 网页项目，当前版本为 V3.9.6。建筑、地形与室内布局含估算，不能用于实际导航。
 
 ![ZH2 Odyssey（二中奥德赛）校园全景，左侧为教学和生活区，右侧为田径场](docs/overview.png)
+
+## V3.9.6 钟楼、礼堂与北旋梯
+
+- 从[操场钟楼的铁门](https://cbddl00.github.io/erzhong-manyou/#visit-tower-door)上楼，二、三层通往体育馆，继续向上能看到顶层书桌。体育馆靠冰球场的一侧补了墙和窗，另一端保留架空球场。
+- 从[礼堂白色前厅](https://cbddl00.github.io/erzhong-manyou/#visit-hall-foyer)走近中央木门进入观众席。两侧楼梯通二楼，右侧厅深处有通往地下排练室的暗梯。
+- [红顶连廊北端](https://cbddl00.github.io/erzhong-manyou/#visit-red-spiral)可沿旋梯逐层通行。更新了进校路、艺术楼、博味堂、教学楼庭院、红榜、操场看台等处，厚德楼新增一张应援海报。
+
+楼梯尺寸、地下入口和排练室位置按场景需要估算。钟楼书桌和男生宿舍的海报是漫游彩蛋。
 
 ## V3.9.5v2 手机横屏
 

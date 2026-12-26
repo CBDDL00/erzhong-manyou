@@ -34,7 +34,7 @@ try {
     try{
       const response=await p.goto(url.href,{waitUntil:'domcontentloaded',timeout:60000})
       assert.equal(response.status(),200)
-      assert((await p.title()).includes('V3.9.5v2'))
+      assert((await p.title()).includes('V3.9.6'))
       await p.waitForFunction(()=>window.campusTest?.frames>0 && campusTest.player.av.ready,null,{timeout:60000})
       const stats=await p.evaluate(()=>({
         triangles:campusTest.ren.info.render.triangles,meshes:campusTest.scene.children.length,

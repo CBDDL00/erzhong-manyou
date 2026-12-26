@@ -496,17 +496,18 @@ for(const [i,bay] of bayStops.entries()){
 }
 $('eye').onclick=()=>{player.switchEye();syncMode()}
 const groups=[
- ['人民东路校门',['north-gate','gate-right','rain','gate-stone','gate-path']],
+ ['人民东路校门',['north-gate','gate-right','avenue','rain','gate-stone','gate-path']],
  ['学生食堂与围墙',['smoking-club','stone-wall','dining']],
- ['教学楼连廊与中梯',['red','red-boards','red-west','red-south','long-link','clock','long-stairs','down-garage','garage-stairs']],
+ ['教学楼连廊与中梯',['red','red-spiral','red-turn','red-boards','book-shelf','palm-court','red-west','red-south','long-link','clock','long-stairs','down-garage','garage-stairs']],
  ['临街教学楼的两面',['ramp','stone','food-lane','high-side','garage','garage-in','garage-slope']],
- ['学生公寓与宿舍高台',['houde-lane','houde','houde-deck-stairs','dorm-brick','dorm-bend','dorm-rise','houde-in','terrace','under-dorm','market','dorm-court']],
- ['艺术楼与旋梯',['art','history','art-gate','art-gallery','art-return']],
- ['运动场与体育馆',['track-corner','bank-steps','mural','north-arc','gym-open','gym','gym-second','gym-top','hockey','gym-path']],
+ ['学生公寓与宿舍高台',['houde-lane','houde','houde-deck-stairs','dorm-brick','dorm-bend','dorm-rise','houde-in','edg','terrace','under-dorm','market','dorm-court']],
+ ['艺术楼与旋梯',['arts-name','art','history','art-gate','art-gallery','art-return']],
+ ['运动场与体育馆',['track-corner','bank-steps','mural','north-arc','north-seats','west-stand','gym-open','gym-end','tower-door','tower-up','tower-desk','gym','gym-second','gym-top','hockey','gym-path']],
  ['博闻楼后方道路',['rear-bend','rear-road','rear-annex']],
  ['树人路与教学区',['j2-ground','street-corner','street','street-east','street-class','office','long','j2','j3','j4','lab']],
- ['博闻楼',['new-view','bowen','seminar','dorm','window']],
- ['校园公共空间',['hall','stage','library','volley','volley-steps']]
+ ['博闻楼',['bowen-front','new-view','bowen','seminar','dorm','window']],
+ ['礼堂与地下排练室',['hall-foyer','hall','hall-side','hall-up','hall-balcony','stage','hall-hidden','hall-cellar','studio']],
+ ['校园公共空间',['library','volley','volley-steps']]
 ]
 let num=0
 for(const [title,ids] of groups){
@@ -517,7 +518,7 @@ for(const [title,ids] of groups){
   row.className='destination'
   button.innerHTML='<span class="num">'+String(++num).padStart(2,'0')+'</span><span><strong>'+a.name+'</strong><small>'+a.desc+'</small></span><span class="direct">↗</span>'
   button.onclick=()=>visit(id);row.append(button)
-  const flyKey={'houde-deck-stairs':'fold_1','dorm-rise':'slope_1','dorm-bend':'shelf_1','north-gate':'gate_1','gate-right':'gate_2','track-corner':'field_3','gym-open':'gym_1',art:'arts_1',red:'red_1','long-link':'axis_1','red-south':'level_1','art-gate':'iron_1','long-stairs':'stair_1',stone:'garden_1','food-lane':'gap_1','rear-bend':'east_1','rear-road':'east_2','north-arc':'field_1','hockey':'field_2','under-dorm':'raised_1',garage:'raised_2'}[id]
+  const flyKey={'red-spiral':'helix_1',edg:'fan_1','tower-door':'tower_1','gym-open':'gym_1','north-seats':'stands_1','houde-deck-stairs':'fold_1','dorm-rise':'slope_1','dorm-bend':'shelf_1','north-gate':'gate_1','gate-right':'gate_2','track-corner':'field_3',art:'arts_1',red:'red_1','long-link':'axis_1','red-south':'level_1','art-gate':'iron_1','long-stairs':'stair_1',stone:'garden_1','food-lane':'gap_1','rear-bend':'east_1','rear-road':'east_2','north-arc':'field_1','hockey':'field_2','under-dorm':'raised_1',garage:'raised_2'}[id]
   if(flyKey){
    const btn=document.createElement('button')
    btn.textContent='从空中看';btn.className='fromDoor'
@@ -578,6 +579,7 @@ function tick(now){
  const nearNote=nearHistoryNote(flying?air.p:walk?player.p:null,!historyNote.hidden)
  if(historyNote.hidden===nearNote)historyNote.hidden=!nearNote
  if(mobile&&(!mono||walk||flying))updateSigns(camera.position,hd)
+ floor.visible=!(camera.position.x>176&&camera.position.x<219&&camera.position.z>57&&camera.position.z<101&&camera.position.y<3)
  updateRooms(camera.position,mono&&!walk&&!flying)
  review.project()
  ren.render(scene,camera);dirty=false;frames++

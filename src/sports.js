@@ -26,6 +26,8 @@ export function edgeRadius(s,angle){
  }
  throw Error('Stand exceeds boundary at '+s+' / '+angle)
 }
+// Three banks under the northern tree line, stopping before the sprint lanes.
+export const northSeats={lo:79,hi:128,r:42.95,rows:4,depth:.602,rise:.226}
 // The outer edge follows the surveyed wall. Broader rows at the two
 // corners take up only part of the extra depth. Keep a trackside apron.
 export const standBack=(s,t)=>s===1&&t>=122.444&&t<=152.592?
@@ -62,6 +64,11 @@ export function tierAt(x,z){
  const dx=x-track.x,r=Math.hypot(dx,dz),s=Math.sign(z-track.z)
  if(r<track.r)return null
  const angle=Math.atan2(dz,dx)*180/Math.PI
+ if(s<0&&angle>=northSeats.lo&&angle<=northSeats.hi){
+  const {r:start,rows,depth,rise}=northSeats
+  if(r<start||r>start+depth*rows+.114)return null
+  return {name:'北弯道 · 彩色看台',height:.095+rise*Math.min(rows,1+Math.floor((r-start)/depth))}
+ }
  const sector=terracing.find(t=>s===t.s&&angle>=t.a&&angle<=t.b)
  if(!sector)return null
  if(sector.wallStair){

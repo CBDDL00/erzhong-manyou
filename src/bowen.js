@@ -1,5 +1,6 @@
 // The supplied field notes identify the dining room, multi-purpose classroom
 // and the fifth-floor view. The section and furnishings are for the tour.
+import * as T from 'three'
 import {apron,shoulder,foodN,foodS,foodFront} from './east-road'
 const pi=Math.PI, enamel=0xe9edea, iron=0x435a63, jade=0x446e68, oak=0xc39d72, alloy=0x97a6a6
 export function bowen(draw,origin,pts,foot,pitch,H){
@@ -147,13 +148,36 @@ function outside(f,draw){
  const {B,S,M,tag,P,stop}=f
  const v=1.47
  for(let t of [-1,1]){
-  B(-15.41,v+t*1.84,.5,.18,.47,2.97,iron)
+  B(-15.41,v+t*1.84,.5,.18,.47,2.97,0x233136)
   B(-14.45,v+t*1.837,1.84,.119,.63,2.64,0x67848a)
   B(-14.52,v+t*1.767,.106,.062,1.52,.61,alloy)
+  B(-14.45,v+t*1.759,1.86,.047,1.62,.098,0xf4cb47)
+  B(-15.66,v+t*.91,.15,1.806,2.88,.53,0xb33130)
+  tag(-15.742,v+t*.91,3.162,1.424,.464,pi/2,'入    口',null,'#fffbea')
+  for(const y of [2.892,3.376])B(-15.745,v+t*.91,.028,1.764,y,.023,0xf4c058)
  }
  B(-15.27,v,.36,3.79,3.27,.38,iron)
- B(-15.7,v,.18,4.53,3.63,.83,0x335c55)
- tag(-15.8,v,4.07,4.42,.77,pi/2,'博 闻 楼 食 堂',null,'#f9f0d4')
+ B(-15.73,v,.093,3.85,2.807,.076,0x232829)
+ // Overlapping clear vinyl strips, parted at the centre of the doorway.
+ const material=new T.MeshPhongMaterial({color:0xcadcd8,opacity:.169,side:T.DoubleSide,transparent:true,depthWrite:false})
+ for(let t of [-1,1])for(let k=0;k<5;k++){
+  const at=v+t*(1.624-k*.283),height=2.094-.105*k
+  const curtain=new T.Mesh(new T.PlaneGeometry(.295,height),material)
+  const [x,z]=P(-15.675+.013*(k%2),at)
+  curtain.rotation.y=-f.a-pi/2
+  curtain.position.set(x,2.807+f.base-height/2,z);draw.details.add(curtain)
+  M(-15.681,at+t*.135,.013,.009,2.807-height,height,0x9badb0)
+ }
+ const disk=new T.CylinderGeometry(1,1,1,48)
+ for(let j=-1;j<=1;j++){
+  const at=v+j*1.944
+  for(let t of [-1,1])B(-18.347,at+t*.384,.1,.092,4.412,.65,iron)
+  for(const [u,r,d,color] of [[-18.47,.907,.222,0xc96827],[-18.599,.871,.052,0xfff1de],[-18.629,.814,.025,0xeb811b]]){
+   const [x,z]=P(u,at)
+   draw.add(disk,x,5.641,z,r,d,r,color,f.a+pi/2,pi/2)
+  }
+  tag(-18.667,at,5.64,1.541,1.446,pi/2,'博味堂'[j+1],null,'#fffbef')
+ }
  for(let j=0;j<3;j++){
   const h=[.461,.551,.65][j]
   B(-18.04+1.2*j,v,1.21,3.64,.035,h-.035,0xbdb9ae)
@@ -162,7 +186,8 @@ function outside(f,draw){
  const g=draw.room(...f.P(shoulder+15.21,0),f.a)
  serviceWall(g,draw)
  g.finish()
- stop('bowen-door','博闻楼 · 食堂门外','沿雨棚下的小台阶走进食堂',-21.32,v,.49,pi/2,{eye:true,minor:true})
+ stop('bowen-front','博闻楼 · 博味堂','从三块橙色圆牌下方的入口进入食堂',-23.43,v,.397,pi/2,{eye:true,tilt:-.462})
+ stop('bowen-door','博闻楼 · 食堂门外','沿雨棚下的小台阶走进食堂',-21.32,v,.49,pi/2,{eye:true,tilt:-.49,minor:true})
 }
 function serviceWall(f,draw){
  const {B,S,M,tag,P}=f
