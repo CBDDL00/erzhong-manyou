@@ -7,6 +7,7 @@
     "test": "node tests/walk-test.mjs",
     "start": "node scripts/serve.mjs",
     "test:browser": "node tests/browser.mjs",
+    "test:tv": "node tests/tv.mjs",
     "check": "node scripts/check.mjs"
   },
   "dependencies": {

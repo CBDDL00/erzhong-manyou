@@ -15,6 +15,7 @@ const result=await build({stdin:{contents:`
  import {stoneWay} from './stone-lane'
  import {nearHistoryNote} from './school-history'
  import {canSwipe,swipeCard} from './bowen-dorm'
+ import {nearTV} from './dorm-tv'
  import {updateDoors,updateRooms} from './interiors'
  import {galleryStep,courtyardStep} from './gallery-spiral'
  import {gardenPaths} from './north-garden'
@@ -37,7 +38,7 @@ const result=await build({stdin:{contents:`
   const hit=ray.intersectObject(surface,false)[0]
   return new Color().fromBufferAttribute(surface.geometry.attributes.color,hit.face.a)
  }
- export {canSwipe,swipeCard,updateRooms,atTower,drop,lab,roadZ,surfaceColor,hallRoad,hallRoute,gardenPaths,galleryStep,courtyardStep,boundary,bay,wings,photoDoor,eastDoor,outsideSteps,nearHistoryNote,updateDoors,spiralPoint,stoneWay,gymPath,locator,backLane,s,ground,resolve,stops,insideLevel,solids,inside,steps}
+ export {nearTV,canSwipe,swipeCard,updateRooms,atTower,drop,lab,roadZ,surfaceColor,hallRoad,hallRoute,gardenPaths,galleryStep,courtyardStep,boundary,bay,wings,photoDoor,eastDoor,outsideSteps,nearHistoryNote,updateDoors,spiralPoint,stoneWay,gymPath,locator,backLane,s,ground,resolve,stops,insideLevel,solids,inside,steps}
 `,resolveDir:process.cwd()+'/src'},platform:'node',bundle:true,format:'cjs',write:false,loader:{'.glb':'binary'}})
 const out={}
 new Function('module','require',result.outputFiles[0].text)(out,createRequire(import.meta.url))
@@ -880,7 +881,18 @@ const fixture=(name,x,d)=>blockedAt(name,-2.2-d,dormMid-x,roomFloor)
 blockedAt('previous central bay now closed',-2.06,-4.64,roomFloor)
 blockedAt('fourth floor stays closed',-2.06,dormMid,10.437)
 assert(!s.getObjectByName('518 宿舍'),'518 detail loaded before first visit')
+assert(!s.getObjectByName('五楼走廊小电视'))
 out.exports.updateRooms(bw,false)
+{
+ const tv=s.getObjectByName('五楼走廊小电视')
+ assert(tv?.visible)
+ const inRange=(d,h=0)=>out.exports.nearTV({
+  x:tv.position.x+d*Math.sin(tv.rotation.y),y:roomFloor+h,z:tv.position.z+d*Math.cos(tv.rotation.y)
+ })
+ assert(inRange(1.99)&&!inRange(2.01),'TV interaction radius')
+ assert(!inRange(-1)&&!inRange(1,-3.53)&&!out.exports.nearTV(stops.get('dorm')),'no interaction through walls or floors')
+ blockedAt('TV bracket',-1.69,dormMid+1.36,roomFloor)
+}
 const dormLeaf=s.getObjectByName('518 左铰链金属门')
 assert(dormLeaf&&s.getObjectByName('518 洗手台镜面')?.isReflector)
 for(const side of ['左','右']){

@@ -177,6 +177,12 @@ header h1{letter-spacing:-.5px}header small{letter-spacing:1px}
 <canvas id="portrait" width="200" height="200" aria-hidden="true"></canvas>开始漫游<svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
 <div id="credit">人民东路校区　室内外漫游 · 估算模型　 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL)</div>
 <button id="dormCard" hidden>刷学生卡 · E</button>
+<button id="tvPrompt" aria-haspopup="dialog" aria-controls="tvPlayer" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M8 22h8M9 2l3 3 3-3"/><path fill="currentColor" stroke="none" d="M10 8.5v7l6-3.5z"/></svg><span><span class="tvKey">E · </span>查看神秘视频</span></button>
+<dialog id="tvPlayer" aria-label="Wassup 视频">
+ <div class="tvStrip"><span>CH 05</span><button id="tvClose" aria-label="关闭视频" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+ <video aria-label="Wassup" controls playsinline preload="none" controlslist="nofullscreen" disablepictureinpicture></video>
+ <button id="tvRetry" hidden>视频未能播放，点击重试</button>
+</dialog>
 <div id="historyNote" role="status" hidden>门不能从这一侧打开</div>
 <div id="toast" role="status" hidden></div><div id="pad"><div id="stick"></div></div><div id="actions"><button id="descend">下降</button><button id="ascend">上升</button><button id="run">加速</button><button id="jump">跳跃</button></div>
 <dialog id="news" aria-labelledby="news-title">

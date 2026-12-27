@@ -22,6 +22,7 @@ try {
     const errors=[],models=[]
     p.on('request',req=>{
       const path=new URL(req.url()).pathname
+      if(path.endsWith('.mp4'))errors.push('Unexpected video request during ordinary play')
       if(path.endsWith('.glb'))models.push(path.split('/').pop())
     })
     p.setDefaultTimeout(30000)

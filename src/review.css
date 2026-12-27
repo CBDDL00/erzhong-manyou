@@ -137,3 +137,24 @@ body:has(#historyNote:not([hidden])) #hint{visibility:hidden}
 
 #dormCard{position:fixed;left:50%;bottom:24%;transform:translateX(-50%);z-index:7;padding:12px 23px;border:1px solid #98e4d1;border-radius:24px;color:white;background:#105b55;box-shadow:0 3px 16px #10262755;font-weight:600;cursor:pointer}
 #dormCard[hidden]{display:none}
+
+#tvPrompt{position:fixed;z-index:7;left:50%;bottom:18%;transform:translateX(-50%);min-height:46px;padding:9px 19px;border:1px solid #a7e0ce;border-radius:24px;background:#103d3df5;color:#fff;box-shadow:0 4px 18px #0b282b40;font-weight:600;white-space:nowrap;touch-action:manipulation}
+#tvPrompt svg,#tvClose svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;fill:none}
+#tvPrompt svg,.tvKey{color:#a0f0cd}
+#tvPrompt:hover{background:#11605b}
+#tvPlayer{--screen-height:calc(100vh - 92px);--screen-height:calc(100dvh - 92px);width:min(92vw,calc(var(--screen-height)*.5625 + 16px),496px);max-width:none;max-height:none;margin:auto;padding:0 8px 8px;background:#102727;color:#fff;border-radius:17px;box-shadow:0 14px 65px #020d11a6,inset 0 0 0 1px #83a8a259;overflow:visible}
+#tvPlayer::backdrop{background:#041715bd;backdrop-filter:none}
+#tvPlayer video{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:contain;background:#020504;border-radius:10px;touch-action:manipulation}
+.tvStrip{display:flex;align-items:center;justify-content:space-between;height:48px;padding-left:11px;font:600 13px monospace;letter-spacing:2px;color:#c4e3dc}
+.tvStrip span::before{content:"";display:inline-block;width:7px;height:7px;background:#89e5ac;border-radius:50%;margin-right:11px;box-shadow:0 0 9px #69edb5}
+#tvClose{height:44px;width:44px;color:white;border-radius:50%;margin-right:-4px}
+#tvClose:hover{background:#ffffff22}
+#tvRetry{position:absolute;top:50%;left:8%;width:84%;background:#e2f8ef;color:#164b45;font-weight:600;padding:13px;border-radius:14px}
+@media(pointer:coarse){.tvKey{display:none}}
+@media(max-width:600px) and (orientation:portrait){#tvPrompt{bottom:calc(178px + env(safe-area-inset-bottom))}}
+@media(max-height:550px) and (orientation:landscape){
+ #tvPlayer{--screen-height:calc(100vh - 24px);--screen-height:calc(100dvh - 24px);padding-top:8px}
+ .tvStrip{position:absolute;left:100%;top:2px;padding-left:9px}
+ .tvStrip span{display:none}
+ #tvClose{background:#102727}
+}

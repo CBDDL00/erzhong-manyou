@@ -41,6 +41,7 @@
 !/assets/naiwa.glb
 !/assets/ElegantInspector.glb
 !/assets/ElegantInspector-Umbrella.glb
+!/assets/wassup.mp4
 *.env*
 *.pem
 *.key

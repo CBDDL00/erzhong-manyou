@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {furnish518,windowFrame518} from './room518-detail'
+import {installTV} from './dorm-tv'
 
 // In metres from the corridor door, looking toward the teaching buildings.
 // x is positive to the right and d increases along the aisle (local -Z).
@@ -13,6 +14,7 @@ const mattress=rise*steps
 const front=-2.2,pi=Math.PI
 
 export function room518(draw,f,y,mid,height){
+ installTV(f,front,mid,y)
  const at=(x,d)=>f.P(front-d,mid-x)
  const wall=(x,d,w,l,b,h)=>f.slab(front-d,mid-x,l,w,y+b,h)
  const block=(x,d,w,l,h,b=0)=>f.S(front-d,mid-x,l,w,y+b,y+b+h)

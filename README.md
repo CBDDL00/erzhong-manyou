@@ -73,7 +73,7 @@ npm run check
 npm start
 ```
 
-打开 [本地预览](http://127.0.0.1:4173/erzhong-manyou/)。每次改动后重新构建并重启本地服务。本地预览和 GitHub Pages 使用 `web/`，保留网页和 `assets/` 的相对位置。`dist/index.html` 仍是可独立打开的离线版，内嵌全部模型。
+打开 [本地预览](http://127.0.0.1:4173/erzhong-manyou/)。每次改动后重新构建并重启本地服务。本地预览和 GitHub Pages 使用 `web/`，保留网页和 `assets/` 的相对位置。`dist/index.html` 内嵌全部模型，可单独离线漫游。离线使用视频功能时，请一并保留同目录下的 `assets/` 文件夹。视频仅在玩家主动打开时加载。
 
 | 路径 | 内容 |
 | --- | --- |

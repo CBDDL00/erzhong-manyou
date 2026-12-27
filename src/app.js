@@ -1,4 +1,5 @@
 import {canSwipe,swipeCard} from './bowen-dorm'
+import {nearTV,tvPlayer} from './dorm-tv'
 import {landscapeControls} from './landscape'
 import {nearHistoryNote} from './school-history'
 import {stops,updateRooms,updateDoors} from './interiors'
@@ -373,6 +374,7 @@ for(let id of ['plus','minus'])$(id).onclick=()=>{
 let drag=null
 const review=reviews({canvas,camera,targets,map,toast,stop,redraw:()=>dirty=true,
  goTo:m=>flight(true,m),modeName:()=>flying?'飞行':walk?'漫游':'总览',render:()=>ren.render(scene,camera)})
+const tv=tvPlayer(()=>walk&&!flying&&!review.armed&&nearTV(player.p)&&!canSwipe(),stop,()=>dirty=true)
 $('flight').onclick=()=>flight(!flying)
 // A local inspection shortcut avoids introducing a guessed stairway.
 function onGallery(){
@@ -431,7 +433,10 @@ addEventListener('keydown',e=>{
  if(e.code==='KeyG'&&!e.repeat){visitGallery();return}
  if(!walk&&!flying)return
  if(['ArrowUp','ArrowDown','ArrowRight','ArrowLeft','Space'].includes(e.code))e.preventDefault()
- if(e.code==='KeyE'&&!flying&&!e.repeat&&canSwipe()){useCard();return}
+ if(e.code==='KeyE'&&!flying&&!e.repeat){
+  if(canSwipe()){useCard();return}
+  if(tv.open()){e.preventDefault();return}
+ }
  if(e.code==='Space'&&!e.repeat&&!flying)player.jump()
  if(e.code==='KeyR'){if(flying){setProjection(58,.09);air.reset()}else {player.reset();syncMode()}}
  player.keys.add(e.code)
@@ -466,7 +471,7 @@ function openAerialView(key=location.hash.match(/^#aerial-([a-z0-9]+_\d+)$/)?.[1
  flight(true,{position,view:{eye,fov:Math.min(89,vertical)}})
 }
 openAerialView()
-window.addEventListener('hashchange',()=>{openAerialView();openPlace()})
+window.addEventListener('hashchange',()=>{tv.close();openAerialView();openPlace()})
 function openPlace(){
  if(location.hash==='#street-map'){showStreet();return}
  const name=location.hash.match(/^#visit-([a-z0-9-]+)$/)?.[1]
@@ -597,6 +602,7 @@ function tick(now){
  camera.updateMatrixWorld();if(!walk&&!flying)locate()
  galleryUI()
  updateDoors(walk&&!flying?player.p:null,dt)
+ tv.update()
  if(cardButton.hidden===canSwipe())cardButton.hidden=!canSwipe()
  const nearNote=nearHistoryNote(flying?air.p:walk?player.p:null,!historyNote.hidden)
  if(historyNote.hidden===nearNote)historyNote.hidden=!nearNote

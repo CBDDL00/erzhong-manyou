@@ -24,18 +24,25 @@ const risks=[
   /(?:^|[^\w])(?:password|access_token|api_key|client_secret)\s*[:=]\s*["'][^"']{8,}/i,
   /[A-Za-z0-9+/]{4096}/
 ]
-assert.deepEqual(readdirSync('dist'),['index.html'])
+const video='assets/wassup.mp4'
+assert(lstatSync(video).isFile())
+const clip=readFileSync(video)
+assert.equal(createHash('sha256').update(clip).digest('hex'),'9c237cd9f2e851b6b2c091a41c6432a03b80bebb0d07279f70a8b998e9be440b')
+for(const output of ['web','dist']){
+  assert.deepEqual(readdirSync(output).sort(),['assets','index.html'])
+  assert(lstatSync(output+'/assets').isDirectory()&&lstatSync(output+'/'+video).isFile())
+  assert(readFileSync(output+'/'+video).equals(clip),'Unexpected video in '+output)
+}
+assert.deepEqual(readdirSync('dist/assets'),['wassup.mp4'])
 const models=['assets/naiwa.glb',...Object.keys(variants)]
-assert.deepEqual(readdirSync('web').sort(),['assets','index.html'])
-assert.deepEqual(readdirSync('web/assets').sort(),models.map(p=>p.slice(7)).sort())
-assert(lstatSync('web/assets').isDirectory())
+assert.deepEqual(readdirSync('web/assets').sort(),[...models,video].map(p=>p.slice(7)).sort())
 for(const path of models){
   assert(lstatSync('web/'+path).isFile())
   assert(readFileSync('web/'+path).equals(readFileSync(path)), 'Unexpected model: '+path)
 }
 for(const file of [...files,'dist/index.html','web/index.html']){
   const html=file==='dist/index.html'||file==='web/index.html'
-  if(file==='assets/naiwa.glb'||Object.hasOwn(variants,file)){
+  if(file===video||file==='assets/naiwa.glb'||Object.hasOwn(variants,file)){
     assert(lstatSync(file).isFile())
     continue
   }
@@ -63,6 +70,9 @@ for(const file of [...files,'dist/index.html','web/index.html']){
   assert(!risks.some(re=>re.test(body)),'Review credentials, local paths or embedded data in '+file)
   if(file.endsWith('json')) JSON.parse(body)
   if(html){
+    assert(body.includes(video)&&!body.includes('data:video/'))
+    const player=body.match(/<video\b[^>]*>/i)?.[0]
+    assert(player?.includes('preload="none"')&&!/\s(?:autoplay|src)\b/i.test(player))
     assert(body.includes('OpenStreetMap contributors')&&body.includes('开始漫游')&&body.includes('ZH2 Odyssey（二中奥德赛）'))
     assert(!body.includes('data:model/'))
     assert(Buffer.byteLength(body)<1800000,'Unexpected large public bundle')
