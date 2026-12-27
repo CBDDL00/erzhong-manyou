@@ -20,13 +20,14 @@ const result=await build({stdin:{contents:`
  import {gymPath} from './gym'
  import {locator} from './locator'
  import {backLane} from './east-road'
- import {campus,boundary,solids,inside,steps} from './world'
+ import {drop,lab,roadZ} from './lower-road'
+ import {campus,hallWalk,boundary,solids,inside,steps} from './world'
  import {ground,resolve} from './player'
  import {stops,insideLevel} from './interiors'
  import {Scene} from 'three'
  const s=new Scene()
  campus(s)
- export {galleryStep,boundary,bay,wings,photoDoor,eastDoor,outsideSteps,nearHistoryNote,updateDoors,spiralPoint,stoneWay,gymPath,locator,backLane,s,ground,resolve,stops,insideLevel,solids,inside,steps}
+ export {drop,lab,roadZ,hallWalk,galleryStep,boundary,bay,wings,photoDoor,eastDoor,outsideSteps,nearHistoryNote,updateDoors,spiralPoint,stoneWay,gymPath,locator,backLane,s,ground,resolve,stops,insideLevel,solids,inside,steps}
 `,resolveDir:process.cwd()+'/src'},platform:'node',bundle:true,format:'cjs',write:false,loader:{'.glb':'binary'}})
 const out={}
 new Function('module','require',result.outputFiles[0].text)(out,createRequire(import.meta.url))
@@ -181,9 +182,13 @@ function connect(label,p,[x,z]){
 // teleports between the four courtyard wings, long wing or garage.
 const redPoint=(u,v)=>[299.29+u*Math.cos(.137)-v*Math.sin(.137),146.46+v*Math.cos(.137)+u*Math.sin(.137)]
 {
- let p=stops.get('red-spiral')
+ let p=stops.get('red-foot')
  const exit=[-.57,-32.25],pad=[-1.67,-35.68],on=[-1.95,-36.36]
  const arc=[pad,on,...Array.from({length:25},(_,i)=>out.exports.galleryStep(i)),[-1.26,-36.12],pad,exit]
+ const lower=[[-6.71,-43.68],[-6.71,-36.06],[-5.74,-35.48],[-2.28,-35.48],on,
+  ...Array.from({length:25},(_,i)=>out.exports.galleryStep(i)),[-1.26,-36.12],pad,exit]
+ for(const pt of lower.slice(1))p=connect('street to stair foot',p,redPoint(...pt))
+ check('street flight arrives at 1F',Math.abs(p.y-.095)<.012,p)
  for(let k=0;k<4;k++){
   for(const pt of arc)p=connect('north spiral up',p,redPoint(...pt))
   check('level north landing',Math.abs(p.y-3.045-3.9*k)<.02,p)
@@ -192,6 +197,11 @@ const redPoint=(u,v)=>[299.29+u*Math.cos(.137)-v*Math.sin(.137),146.46+v*Math.co
   for(const pt of [exit,...arc.slice(0,-1)].reverse())p=connect('north spiral down',p,redPoint(...pt))
   check('north stair descent',Math.abs(p.y-(k?3.045+3.9*(k-1):.095))<.02,p)
  }
+ for(const pt of lower.slice(0,-1).reverse())p=connect('spiral to street',p,redPoint(...pt))
+ check('lower landing reaches road',Math.abs(p.y-(.095-out.exports.drop))<.012,p)
+ const entry=stops.get('lab-entry')
+ p=connect('walk from stair to garage',p,[entry.x,entry.z])
+ check('garage and stair at same grade',Math.abs(p.y-entry.y)<.01,p)
 }
 for(let floor=1;floor<=4;floor++){
  const base=3.045+3.9*(floor-1)
@@ -332,7 +342,42 @@ for(const p of [...shadedPath.slice(0,-1).reverse(),[6.91,-27.42]])treeWalk=conn
 }
 console.log('north gate, four tracks and tree walk to pedestrian entrance both ways')
 connect('street corner to rear road',stops.get('street-corner'),lane[0])
-connect('rear road north exit',{x:lane.at(-1)[0],z:lane.at(-1)[1],y:.095},[357.2,108.8])
+{
+ const {drop,lab,roadZ,hallWalk}=out.exports,low=.095-drop
+ const atLab=(u,v)=>[lab.x+u*Math.cos(lab.a)-v*Math.sin(lab.a),lab.z+u*Math.sin(lab.a)+v*Math.cos(lab.a)]
+ const start=([x,z],y)=>({x,z,y})
+ const traverse=(name,points,y)=>{
+  let p=start(points[0],y)
+  for(const q of points.slice(1))p=connect(name,p,q)
+  for(const q of points.slice(0,-1).reverse())p=connect(name+' return',p,q)
+  assert.ok(Math.abs(p.y-y)<.02,name+' return height')
+ }
+ // From the two upper paths, past the auditorium, through the bend and
+ // up the two ramps at the annex. Test the same routes in reverse.
+ const north=[[225.19,88.61],[228.96,91.45],[231.98,92.72],[236.97,93.8],[357.2,108.8]]
+ for(const q of [...north,hallWalk[1],lane.at(-1)])assert.ok(Math.abs(ground(...q,.095)-low)<.01)
+ traverse('auditorium to side gate',[hallWalk[0],hallWalk[1],...north,lane.at(-1)],.095)
+ traverse('southern approach',[[180.78,108.76],north[0]],.095)
+ traverse('behind building 1',hallWalk.slice(2),low)
+ traverse('annex approach',[[356.46,149.9],[356.44,149.03],[361.83,115.21],[361.76,113.84],
+  [361.35,112.43],[360.67,110.97],[359.24,109.67],north.at(-1)],.095)
+ // Every bay is accessible at street level. The same footprint has a
+ // separate upper surface and cannot pull the walker through the slab.
+ for(let i=0;i<8;i++){
+  const u=-20.6+6*i
+  traverse('lab bay '+i,[atLab(u,-18.2),atLab(u,-1.86)],low)
+  for(const v of [-17,-12,-9.31,-8,-2,1])assert.ok(Math.abs(ground(...atLab(u,v),low)-low)<.01)
+  assert.equal(insideLevel(...atLab(u,-2),low)?.name,'实验楼 · 地下车库')
+  assert.ok(Math.abs(ground(...atLab(u,-2),.095)-.095)<.01)
+ }
+ traverse('apron to annex road',[atLab(-24,-12.55),atLab(28.96,-12.55)],low)
+ for(let u=24;u<=29;u+=.04)for(const v of [-14,-12,-9.42]){
+  assert.ok(Math.abs(ground(...atLab(u,v),low)-low)<.01,'raised lip across driveway')
+ }
+ traverse('lab aisle',[atLab(-23.5,-1.86),atLab(23.5,-1.86)],low)
+ traverse('upper lab floor',[atLab(-15,-2),atLab(15,-2)],.095)
+ console.log('lower road, hall approaches, eight garage bays and upper lab deck')
+}
 for(const offset of [-.93,0,.93]){
  const pts=lane.map(([x,z],i)=>{
   const q=lane[Math.min(lane.length-1,i+1)],p=lane[Math.max(i-1,0)]

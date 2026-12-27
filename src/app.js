@@ -2,6 +2,7 @@ import {landscapeControls} from './landscape'
 import {nearHistoryNote} from './school-history'
 import {stops,updateRooms,updateDoors} from './interiors'
 import * as T from 'three'
+import {drape} from './terrain'
 import {surroundings} from './surroundings'
 import {reviews} from './review'
 import {freeCamera} from './flight'
@@ -61,8 +62,13 @@ let horizon=false
 function ensureHorizon(){
  if(!horizon){surroundings(sky);horizon=true}
 }
-const floor=new T.Mesh(new T.CircleGeometry(710,64),new T.MeshLambertMaterial({color:0x839681}))
-floor.rotation.x=-PI/2;floor.position.set(209,-.58,154);sky.add(floor)
+// The surrounding ground must stop at the fence. A flat disc across the
+// site would cap the lowered road and intersect both basements.
+const apron=new T.Shape()
+apron.absarc(209,-154,710,0,2*PI,false)
+apron.holes.push(new T.Path(boundary.map(([x,z])=>new T.Vector2(x,-z))))
+const outerGround=new T.ShapeGeometry(apron,32).rotateX(-PI/2).translate(0,-.58,0)
+sky.add(new T.Mesh(drape(outerGround,true),new T.MeshLambertMaterial({color:0x839681})))
 let baseShade=document.createElement('canvas');baseShade.width=800;baseShade.height=660
 let c=baseShade.getContext('2d');c.translate(80,120);c.scale(1.5,1.5);c.shadowColor='#14574ab0';c.shadowBlur=30;c.fillStyle='#385d52'
 boundary.forEach(([x,z])=>c.lineTo(x,z));c.fill()
@@ -503,6 +509,7 @@ const groups=[
  ['学生公寓与宿舍高台',['houde-lane','houde','houde-deck-stairs','dorm-brick','dorm-bend','dorm-rise','houde-in','edg','terrace','under-dorm','market','dorm-court']],
  ['艺术楼与旋梯',['arts-name','art','history','art-gate','art-gallery','art-return']],
  ['运动场与体育馆',['track-corner','bank-steps','mural','north-arc','north-seats','west-stand','gym-open','gym-end','tower-door','tower-up','tower-desk','gym','gym-second','gym-top','hockey','gym-path']],
+ ['立身路与实验楼车库',['lab-entry','lab-garage','red-foot','hall-lane']],
  ['博闻楼后方道路',['rear-bend','rear-road','rear-annex']],
  ['树人路与教学区',['j2-ground','street-corner','street','street-east','street-class','office','long','j2','j3','j4','lab']],
  ['博闻楼',['bowen-front','new-view','bowen','seminar','dorm','window']],
@@ -518,7 +525,7 @@ for(const [title,ids] of groups){
   row.className='destination'
   button.innerHTML='<span class="num">'+String(++num).padStart(2,'0')+'</span><span><strong>'+a.name+'</strong><small>'+a.desc+'</small></span><span class="direct">↗</span>'
   button.onclick=()=>visit(id);row.append(button)
-  const flyKey={'red-spiral':'helix_1',edg:'fan_1','tower-door':'tower_1','gym-open':'gym_1','north-seats':'stands_1','houde-deck-stairs':'fold_1','dorm-rise':'slope_1','dorm-bend':'shelf_1','north-gate':'gate_1','gate-right':'gate_2','track-corner':'field_3',art:'arts_1',red:'red_1','long-link':'axis_1','red-south':'level_1','art-gate':'iron_1','long-stairs':'stair_1',stone:'garden_1','food-lane':'gap_1','rear-bend':'east_1','rear-road':'east_2','north-arc':'field_1','hockey':'field_2','under-dorm':'raised_1',garage:'raised_2'}[id]
+  const flyKey={'lab-entry':'lower_1','hall-lane':'lower_2','lab-garage':'lower_3','red-foot':'lower_4','red-spiral':'helix_1',edg:'fan_1','tower-door':'tower_1','gym-open':'gym_1','north-seats':'stands_1','houde-deck-stairs':'fold_1','dorm-rise':'slope_1','dorm-bend':'shelf_1','north-gate':'gate_1','gate-right':'gate_2','track-corner':'field_3',art:'arts_1',red:'red_1','long-link':'axis_1','red-south':'level_1','art-gate':'iron_1','long-stairs':'stair_1',stone:'garden_1','food-lane':'gap_1','rear-bend':'east_1','rear-road':'east_2','north-arc':'field_1','hockey':'field_2','under-dorm':'raised_1',garage:'raised_2'}[id]
   if(flyKey){
    const btn=document.createElement('button')
    btn.textContent='从空中看';btn.className='fromDoor'
@@ -579,7 +586,6 @@ function tick(now){
  const nearNote=nearHistoryNote(flying?air.p:walk?player.p:null,!historyNote.hidden)
  if(historyNote.hidden===nearNote)historyNote.hidden=!nearNote
  if(mobile&&(!mono||walk||flying))updateSigns(camera.position,hd)
- floor.visible=!(camera.position.x>176&&camera.position.x<219&&camera.position.z>57&&camera.position.z<101&&camera.position.y<3)
  updateRooms(camera.position,mono&&!walk&&!flying)
  review.project()
  ren.render(scene,camera);dirty=false;frames++

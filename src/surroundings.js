@@ -1,3 +1,4 @@
+import {northGrade} from './lower-road'
 import * as T from 'three'
 
 // The neighbourhood provides a visual horizon in flight/walk only. Nothing
@@ -9,7 +10,7 @@ export function surroundings(parent){
  const rand=()=>((seed=seed*16807%2147483647)/2147483647)
  const choose=arr=>arr[Math.floor(rand()*arr.length)]
  const add=(g,x,y,z,w,h,d,c,a=0,r=0)=>{
-  tmp.position.set(x,y,z);tmp.scale.set(w,h,d);tmp.rotation.set(0,-a,r,'YXZ');tmp.updateMatrix()
+  tmp.position.set(x,y+(x>165&&z<152?northGrade(x,z):0),z);tmp.scale.set(w,h,d);tmp.rotation.set(0,-a,r,'YXZ');tmp.updateMatrix()
   const key=g.id+'_'+Math.floor(x/120)+'_'+Math.floor(z/120)
   if(!bins.has(key))bins.set(key,{g,it:[]})
   bins.get(key).it.push([tmp.matrix.clone(),c])

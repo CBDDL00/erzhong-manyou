@@ -131,7 +131,8 @@ export function locator(player){
   if(high&&x>343)return '空中连廊'
   if(d(361.7,106)<10)return '立身路侧门'
   if(inside(x,z,layers.find(l=>l.kind==='lot').pts))return '礼堂后停车棚'
-  if(x>169&&hallWalk.slice(1,3).some((p,i)=>Math.hypot(...distEdge(x,z,hallWalk[i],p))<2.24))return '礼堂旁小路'
+  if(Math.hypot(...distEdge(x,z,hallWalk[1],hallWalk[2]))<2.24)return '礼堂后路'
+  if(x>169&&Math.hypot(...distEdge(x,z,hallWalk[0],hallWalk[1]))<2.24)return '礼堂旁小路'
   if(Math.hypot(...distEdge(x,z,[139.66,16.04],[144,25]))<9.7)return '北门外 · 人民东路'
   if(Math.hypot(...distEdge(x,z,[148.57,22.66],[158.14,40.88]))<5.3)return '北门外 · 林荫步道'
   if(d(154,48)<18)return '北大门'
@@ -167,6 +168,10 @@ export function locator(player){
   if(betweenBuildings(x,z))return '教学楼东端 · 食堂前路口'
   if(x>345&&z<220&&y<6&&backLane.some((q,i)=>i>0&&Math.hypot(...distEdge(x,z,backLane[i-1],q))<2.61))return z<155?'东侧附楼后路':z>198?'博闻楼与厚德楼之间':'博闻楼后方道路'
   if(inside(x,z,court))return '明德楼内院'
+  if(y<0){
+   const room=insideLevel(x,z,y)
+   if(room)return room.name
+  }
   if(y>=6&&dormLine.slice(1).some((q,i)=>Math.hypot(...distEdge(x,z,dormLine[i],q))<=2.23))return '厚德楼连廊'
   if(y>=1.5&&Math.hypot(x-220,z-151)<5.29)return '博爱楼天文台'
   if(y>2.5&&Math.hypot(...distEdge(x,z,[213.17,98.14],[210.57,106.67]))<2.19)return '博爱楼'

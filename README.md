@@ -2,9 +2,13 @@
 
 **[打开校园](https://cbddl00.github.io/erzhong-manyou/)** · [沿树人路看教学楼](https://cbddl00.github.io/erzhong-manyou/#visit-high-side) · [俯瞰田径场](https://cbddl00.github.io/erzhong-manyou/#aerial-field_1)
 
-从北门出发，沿礼堂旁的小路走到立身路，或者从博爱楼的弧形外廊走过黄色连廊，进教室看看。这是一个以珠海市第二中学人民东路校区为原型的非官方 3D 网页项目，当前版本为 V3.9.6。建筑、地形与室内布局含估算，不能用于实际导航。
+从北门出发，沿礼堂旁的小路走到立身路，或者从博爱楼的弧形外廊走过黄色连廊，进教室看看。这是一个以珠海市第二中学人民东路校区为原型的非官方 3D 网页项目，当前版本为 V3.9.7。建筑、地形与室内布局含估算，不能用于实际导航。
 
 ![ZH2 Odyssey（二中奥德赛）校园全景，左侧为教学和生活区，右侧为田径场](docs/overview.png)
+
+## V3.9.7 立身路与实验楼车库
+
+从[礼堂后路](https://cbddl00.github.io/erzhong-manyou/#visit-hall-lane)沿停车棚走到立身路，经过红顶连廊北端，沿[实验楼北侧的箭头](https://cbddl00.github.io/erzhong-manyou/#visit-lab-entry)可直接走进[地下车库](https://cbddl00.github.io/erzhong-manyou/#visit-lab-garage)。也可以从[北旋梯下口](https://cbddl00.github.io/erzhong-manyou/#visit-red-foot)沿红柱旁的石砖地走到梯脚，再沿黄色扶栏上楼。[俯瞰车库和上层柱廊](https://cbddl00.github.io/erzhong-manyou/#aerial-lower_1)能看见两层的高差。路面比教学区低约 3 米，具体数值、坡道和车位布局均为估算。
 
 ## V3.9.6 钟楼、礼堂与北旋梯
 

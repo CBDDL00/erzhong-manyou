@@ -54,7 +54,9 @@ export function avenueDetails(draw,m){
  const {local,boxG,add,orbG,roundG,sign,tube,rooms}=draw
  const {P,B,S}=m
  const yellow=0xeabb48
- for(const [start,n] of [[-26.17,5],[-13.91,5],[-.57,6],[14.87,5]]){
+ // Keep the two paths flanking the auditorium clear at their actual
+ // crossings, u = -19.70 and 19.18 in this street frame.
+ for(const [start,n] of [[-27.16,3],[-17.81,7],[-.57,6],[14.87,1],[21.1,2]]){
   const v=-2.712
   for(let k=0;k<=n;k++){
    const u=start+1.87*k
@@ -72,7 +74,7 @@ export function avenueDetails(draw,m){
  // The boards face the lane. Diagonal rails project past the edges
  // of the paper cases so daylight passes between them.
  for(const s of [-1,1]){
-  const locations=s<0?[-24.2,-20.33,-16.46,6.97,10.84,14.71]:[-16.16,-12.06,-8.01,-3.96,.09,4.14]
+  const locations=s<0?[-27.25,-23.38,-16.13,6.97,10.84,14.71]:[-16.16,-12.06,-8.01,-3.96,.09,4.14]
   for(const [j,u] of locations.entries()){
    const v=s*6.61, f=local(...P(u,v),m.a+(s<0?0:pi)),red=0x992e2a
    f.B(0,0,2.565,.177,.59,1.67,red)
@@ -111,11 +113,11 @@ export function avenueDetails(draw,m){
  }
  sign([x-.105*Math.cos(m.a),2.27,z-.105*Math.sin(m.a)],.49,.667,a,'5',null,'#242629')
  sign([x-.105*Math.cos(m.a),3.115,z-.105*Math.sin(m.a)],.51,.37,a,'慢',null,'#332824')
- const [px,pz]=P(19.27,-6.11)
- B(19.27,-6.11,1.24,1.24,.062,.166,0xb9b6ac)
- B(19.27,-6.11,.89,.89,.22,1.07,0x8a9391)
- B(19.27,-6.11,1.09,1.09,1.25,.131,0xc3c5bc)
- S(19.27,-6.11,1.02,1.02,.04,2.3)
+ const [px,pz]=P(21.75,-6.11)
+ B(21.75,-6.11,1.24,1.24,.062,.166,0xb9b6ac)
+ B(21.75,-6.11,.89,.89,.22,1.07,0x8a9391)
+ B(21.75,-6.11,1.09,1.09,1.25,.131,0xc3c5bc)
+ S(21.75,-6.11,1.02,1.02,.04,2.3)
  for(const t of [-1,1])add(orbG,px,2.046,pz,.262,.863,.231,t>0?0x94978c:0x626d69,m.a,0,t*.474)
  rooms.room(m.x,m.z,m.a).stop('avenue','立德路 · 进校步道','沿黄黑分隔墩走向艺术楼',-26.48,-3.68,.095,1.438,{eye:true,tilt:-.04})
 }

@@ -1,4 +1,6 @@
 import {eastLane,backLane,northLink,courtyardLine,atTower,shoulder} from './east-road'
+import {labGarage} from './lab-garage'
+import {drop,labU,labV,stairEnd,stairU,stairV} from './lower-road'
 import {bay as stairAxis} from './long-plan'
 import {hallCut} from './rehearsal'
 import {gymPath,volleySteps} from './gym'
@@ -54,7 +56,7 @@ export function distEdge(x,z,p,q){
 const bins={}, shapes=[], dummy=new T.Object3D(), paint=new T.Color()
 const boxG=new T.BoxGeometry(), orbG=new T.IcosahedronGeometry(1,0), ballG=new T.IcosahedronGeometry(1,1), tubeG=new T.CylinderGeometry(1,1,1,12),roundG=new T.CylinderGeometry(1,1,1,48),coneG=new T.ConeGeometry(1,1,8)
 function add(geo,x,y,z,w,h,d,c,a=0,rx=0,rz=0,shadow=true){
- if(datum===null && y<.2 && h<.3 && (geo===boxG||geo===tubeG) && x+Math.max(w,d)>197 && z+Math.max(w,d)>148){
+ if(datum===null && y<.2 && h<.3 && (geo===boxG||geo===tubeG) && x+Math.max(w,d)>165){
   dummy.position.set(x,y,z);dummy.rotation.set(rx,-a,rz,'YXZ');dummy.scale.set(w,h,d);dummy.updateMatrix()
   mergePaint(drape(geo.clone().applyMatrix4(dummy.matrix)),c);return
  }
@@ -237,7 +239,8 @@ function makeSchool(b){
  let teach=id[0]==='J',bridge=id==='J7'
  let h=H/n
  if(bridge){
-  poly(pts,-.046,.1,0xbfc2b9)
+  // End the approach slab at the upper landing, clear of the lower flight.
+  poly([P(-2.8,stairEnd),...pts.slice(2,-2),P(3.1,stairEnd)],-.046,.1,0xbfc2b9)
   const height=floors[4]-.063
   rooms.redGallery({x,z,a},height)
   roof(pts,height,0x98585b);aerial.crossHall({P,B,S},height)
@@ -250,7 +253,17 @@ function makeSchool(b){
   return aerial.residences(origin,id,H,n,a)
  }
  if(['S6','S7','S8'].includes(id))return aerial.curved(id,pts,H,n)
- if(id==='X1')return aerial.annex(pts,H,n)
+ if(id==='X1'){
+  poly(pts,-drop,.01+drop,0xaab3b5)
+  obstacle(pts,-drop,0)
+  edges(pts,(p,q)=>{
+   line(p,q,.16,-.23,.235,0x859596)
+   line(p,q,.19,-.055,.081,0xd7dbd4)
+   const f=frame(p,q),n=Math.ceil(f.w/3.18)
+   for(let j=0;j<n;j++)f.B(j*f.w/n-f.w/2,0,.031,.044,-drop,drop-.23,0x788789)
+  })
+  return aerial.annex(pts,H,n)
+ }
  if(!teach){
   poly(pts,0,H,white);roof(pts,H,0x9eabb2)
   obstacle(pts,0,H+.63);facade(pts,H,n)
@@ -1592,9 +1605,9 @@ function arrow(f,u,v,branch=false,dir=1){
 }
 function railing(p,q){
  const f=frame(p,q),n=Math.ceil(f.w/2.6)
- f.B(0,0,f.w,.24,.04,.17,0xebe7db)
- f.S(0,0,f.w,.18,0,1.28)
- for(const y of [.34,1,1.18])f.B(0,0,f.w,.074,y,.067,0x385d65)
+ fenceStrip(f,.24,.04,.17,0xebe7db)
+ for(let j=0;j<n;j++)f.S(((j+.5)/n-.5)*f.w,0,f.w/n+.02,.18,-.2,1.48)
+ for(const y of [.34,1,1.18])fenceStrip(f,.074,y,.067,0x385d65)
  for(let j=0;j<=n*11;j++){
   const u=(j/n/11-.5)*f.w
   if(j%11)f.B(u,0,.038,.038,.37,.65,0x4c7077,false)
@@ -2467,7 +2480,8 @@ function vegetation(){
   // Draw the same amount of randomness when replacing a blocked planting.
   const alongWing=(x-296.82)*co(.137)+(z-194.015)*si(.137)
   const acrossWing=(z-194.015)*co(.137)-(x-296.82)*si(.137)
-  if(clearStoneWalk(x,z,.36)||(Math.abs(alongWing-stairAxis)<5.34&&acrossWing>7.5&&acrossWing<14.6)){
+  if((Math.abs(labU(x,z))<25.8&&labV(x,z)<-8.5)||
+    (stairU(x,z)>-12&&stairU(x,z)<4&&stairV(x,z)<stairEnd+.5)||clearStoneWalk(x,z,.36)||(Math.abs(alongWing-stairAxis)<5.34&&acrossWing>7.5&&acrossWing<14.6)){
    // Keep the same sequence and spacings in the rest of the grounds.
    for(let j=0;j<(palm&&!upgraded?10:4);j++)rand()
    placed.push([x,z])
@@ -2730,6 +2744,7 @@ function finish(material,shadeMap,low){
    diffuseColor.rgb+=vec3(.082,.069,.061)*(1.-min(seam.x,seam.y))*(1.-smoothstep(.2,.97,length(fwidth(tile))));
   }
   vec2 uvW=sitePoint.xz+vec2(.493,-.697)*sitePoint.y;
+  if(sitePoint.y<.01 && sitePoint.z<148. && nrm.y<.96)uvW=coords;
   float patchLow=texture2D(uWeather,uvW*.0028).r-.5;
   float patchMid=texture2D(uWeather,uvW*.0175).r-.5;
   float patchHigh=texture2D(uWeather,uvW*.085).r-.5;
@@ -2783,8 +2798,9 @@ export async function mobileCampus(scene,low){
 function* campusStages(scene,mobile=false,low=false){
  deferSigns=mobile
  yield* landscape();yield;field();yield
+ datum=-drop;labGarage({rooms,add,local,poly,frame,boxG,mergePaint});yield
  for(const b of blocks){
-  datum=b.id==='J5'?streetRise:['J7','S1'].includes(b.id)?0:grade(...centered(b.footprint))+(b.id==='S2'?2.42:0)
+  datum=b.id==='J5'?streetRise:['J6','J7','S1','X1'].includes(b.id)?0:grade(...centered(b.footprint))+(b.id==='S2'?2.42:0)
   makeSchool(b);yield
  }
  datum=0;volleyStairs();landmarks();yield;teachingLinks();yield;rooms.garage();datum=2.32;rooms.road();datum=null
