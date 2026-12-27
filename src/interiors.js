@@ -117,9 +117,13 @@ export function indoorKit(draw){
    mesh.scale.set(.053,w,.053)
    details.add(mesh)
   }
-  function board(u,v,y){
+  function board(u,v,y,scale=1){
    const [px,pz]=P(u,v)
-   batches.push({p:new T.Vector3(px,base+y,pz),r:46,create:()=>placeBoard(details,px,pz,base+y,a)})
+   batches.push({p:new T.Vector3(px,base+y,pz),r:46,create:()=>{
+    const face=placeBoard(details,px,pz,base+y,a)
+    face.scale.setScalar(scale)
+    return face
+   }})
   }
   function glass(u,v,w,b,h){
    // Exterior sky reflection. The indoor view through the window is clear.

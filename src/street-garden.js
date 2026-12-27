@@ -13,8 +13,9 @@ export function openingInHedge(roadU){
  return Math.abs(u-entry)<1.53||seats.some(([x])=>Math.abs(u-x)<2.09)
 }
 
-function stoneSets(draw,f){
- const {S,B,P}=f
+// The same granite tables and drums also stand on the north lawn.
+export function graniteSets(draw,f,groups){
+ const {P}=f
  // Turned granite with a splayed foot, short neck and bullnosed rim.
  const stone=(points,n)=>new T.LatheGeometry(points.map(([r,y])=>new T.Vector2(r,y)),n)
  const drum=stone([[0,0],[.192,0],[.204,.014],[.204,.055],[.186,.075],
@@ -33,25 +34,31 @@ function stoneSets(draw,f){
  function collision(u,v,r,h){
   draw.obstacle(Array.from({length:14},(_,i)=>P(u+r*Math.cos(i*pi/7),v+r*Math.sin(i*pi/7))),.012,foot+h)
  }
- for(const [u,v,n] of seats){
+ for(const [u,v,n] of groups){
   const pale=0xc1c1b5, grey=0xa9aaa1
-  // A small flush court between each pair of trees. The path on the road
-  // side remains continuous, including the open side of the middle table.
-  draw.tube(...P(u,v),1.712,.017,.058,0x898f89,true)
-  draw.tube(...P(u,v),1.616,.056,.034,0xc3c0b0,true)
-  B(u,(v+14.15)/2,1.64,14.15-v,.027,.051,0xb7b4a9,false)
-  for(const d of [-1,1])B(u+d*.824,(v+14.05)/2,.054,14.05-v,.032,.05,0x838c8b,false)
-  draw.tube(...P(u,v),.387,.088,.006,0x777971,true)
+  draw.tube(...P(u,v),.387,.005,.089,0x777971,true)
   sculpt(base,u,v,0,grey);sculpt(disk,u,v,0,0xcecdc0)
   sculpt(band,u,v,.724,slate)
   collision(u,v,.592,.782)
   for(let i=0;i<n;i++){
    const a=n===3?-i*pi/2:pi/4+i*pi/2
    const x=u+1.047*Math.cos(a),z=v+1.047*Math.sin(a)
-   draw.tube(...P(x,z),.246,.089,.005,0x838379,true)
+   draw.tube(...P(x,z),.246,.005,.089,0x838379,true)
    sculpt(drum,x,z,0,pale);sculpt(mark,x,z,.402,slate)
    collision(x,z,.232,.455)
   }
+ }
+}
+function stoneSets(draw,f){
+ const {P,B}=f
+ graniteSets(draw,f,seats)
+ for(const [u,v] of seats){
+  // A small flush court between each pair of trees. The path on the road
+  // side remains continuous, including the open side of the middle table.
+  draw.tube(...P(u,v),1.712,.017,.058,0x898f89,true)
+  draw.tube(...P(u,v),1.616,.056,.034,0xc3c0b0,true)
+  B(u,(v+14.15)/2,1.64,14.15-v,.027,.051,0xb7b4a9,false)
+  for(const d of [-1,1])B(u+d*.824,(v+14.05)/2,.054,14.05-v,.032,.05,0x838c8b,false)
   f.zone(56,(x,z,h)=>h<1.72&&Math.hypot(x-u,z-v)<2.63&&z>=9.8?foot:undefined,()=> '树人路 · 树下石桌')
  }
 }

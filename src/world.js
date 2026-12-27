@@ -1,6 +1,8 @@
 import {eastLane,backLane,northLink,courtyardLine,atTower,shoulder} from './east-road'
+import {northGarden} from './north-garden'
+import {corner as courtStair} from './gallery-spiral'
 import {labGarage} from './lab-garage'
-import {drop,labU,labV,stairEnd,stairU,stairV} from './lower-road'
+import {hallRoad,hallParking,hallAsphalt,drop,labU,labV,stairEnd,stairU,stairV} from './lower-road'
 import {bay as stairAxis} from './long-plan'
 import {hallCut} from './rehearsal'
 import {gymPath,volleySteps} from './gym'
@@ -275,8 +277,9 @@ function makeSchool(b){
  aerial.classrooms(origin,id,pts,H,n,a,h)
  let w=id==='J5'?109:50,d=id==='J6'?18:id==='J5'?12:14
  for(let u=-w/2+1.4;u<w/2;u+=6)for(let v of [-1,1]){
- if(id==='J5'||Math.abs(u)>17.58)continue
+ if(id==='J5'||id==='J6'||Math.abs(u)>17.58)continue
  B(u,v*(d/2-1.25),.67,.67,0,sill(1),white);S(u,v*(d/2-1.25),.67,.67,0,sill(1))
+ B(u,v*(d/2-1.25),.729,.729,.09,.29,0x95a0a0)
  }
  if(id==='J5'){
    // The clock and its tiled facade are part of the central stairwell.
@@ -735,7 +738,7 @@ function landmarks(){
   let [x,z]=P(0,-3.38)
   steps.push({x,z,a,hw:w/2+.74,hd:3.52,y:1.5})
   B(0,-3.4,w+1.34,6.89,0,1.44,0xdcdad2)
-  if(i===6||i===3)staircase(P(0,-10.72),P(0,-6.66),w-.53,.09,1.5,9)
+  if(i===6)staircase(P(0,-10.72),P(0,-6.66),w-.53,.09,1.5,9)
 
  }
  if(i<13||i%2===0)post(...p,.36,0,i<13?4.72:3.7,0xf6f6f1)
@@ -1622,7 +1625,7 @@ function parking(pp){
  const f=frame(pp[0],pp[1])
  poly(pp,.006,.071,0x909da3)
  const slope=.076
- // The long eave faces the footway. Drain toward the perimeter.
+ // The long eave faces the rear drive. Drain toward the perimeter.
  for(let i=0;i<8;i++){
   const u=(i-3.5)*4.38,[x,z]=f.P(u,-3.42)
   add(boxG,x,3.23,z,4.38,.112,6.25,i%2?0x5798ac:0x65a4b6,f.a,-slope)
@@ -1652,29 +1655,24 @@ function parking(pp){
  sign([x,3.21,z],2.81,.63,f.a,'停车棚','#265567','#ffffff')
  label('停车棚',220,4.12,67,2)
 }
-export const hallWalk=[...byId(1215058055).slice(0,-1),[285,108.57],[291,107.8],[295,101.04]]
+const asphalt=0x656c75,roadYellow=0xffce58
 export const gateLink=[[357.2,108.8],[361.52,106.7]]
 function hallLane(){
- path(hallWalk,3.06,0xd2cabc,.063)
- const f=frame(hallWalk[0],hallWalk[1])
- railing(f.P(-f.w/2+6.55,-1.59),f.P(f.w/2-.04,-1.59))
- for(let i=0;i<2;i++){
-  const g=frame(hallWalk[i],hallWalk[i+1])
-  for(let t=-g.w/2+(i?1.55:6.96);t<g.w/2-1.2;t+=1.37)
-   g.B(t,0,.028,3.05,.076,.006,0xa29f96,false)
-  for(let k of [-1,1])g.B(i?0:3.44,k*1.37,g.w-(i?0:6.9),.128,.077,.007,0x9f8971,false)
+ // A single surface keeps both sloped drives flush with the narrow rear lane.
+ poly(hallAsphalt,.065,.017,asphalt)
+ segments(hallRoad,(p,q,i)=>roads.push([p,q,i===2?4.36:5.3]))
+ const f=local(197,79,-.423)
+ for(const v of [-19.25,19.86]){
+  for(let u=-19;u<18;u+=4.6)f.B(u,v,2.22,.155,.083,.007,roadYellow,false)
  }
- // Short breaks at either end of the shelter give access from the lane.
- const g=frame(hallWalk[1],hallWalk[2])
- for(let [a,b] of [[-11,-5.6],[1.7,7.1],[12,16.1]])railing(g.P(a,-1.57),g.P(b,-1.57))
- // Low shrubs on the verge stay below the handrail and away from the facade.
+ railing(f.P(-19.18,-21.94),f.P(18.54,-21.94))
  for(let i=0;i<39;i++){
-  let [px,pz]=f.P(i-16.28,-4.62+.13*si(i))
+  let [px,pz]=f.P(i-18.8,-23.22+.13*si(i))
   add(orbG,px,.33,pz,.84,.51+.13*si(i*1.04),.91,[0x77a44c,0x559056,0x66944e][i%3],f.a)
  }
- const [x,z]=f.P(-f.w/2+7.85,-1.509)
+ const [x,z]=f.P(-18,-21.85)
  sign([x,.754,z],2.17,.47,f.a,'立身路  →','#2c5f62','#fbf5d8')
- label('礼堂旁小路',188,1.8,62.78,2)
+ label('礼堂侧路',188,1.8,62.78,2)
  const road=frame([236.97,93.8],gateLink[0])
  // The polygon at the gate forms the apron. Avoid a round path end outside it.
  roads.push([...gateLink,5.1])
@@ -1684,7 +1682,7 @@ function hallLane(){
 }
 function sideGate(p,q){
  const g=frame(q,p)
- poly([g.P(-4.15,.16),g.P(4.15,.16),g.P(3.56,4.86),g.P(2.62,6.21),g.P(-2.84,5.37),g.P(-5.48,3.33)],.03,.044,0x656c75)
+ poly([g.P(-4.15,.16),g.P(4.15,.16),g.P(3.56,4.86),g.P(2.62,6.21),g.P(-2.84,5.37),g.P(-5.48,3.33)],.03,.044,asphalt)
  g.B(0,.96,7.38,.51,.075,.018,0xc0bcb2)
  for(let k of [-1,1]){
   g.B(k*4.04,.51,.92,1.02,0,3.24,0xece5cd)
@@ -1746,12 +1744,12 @@ function walks(){
    if(id===899711853)r=pp.slice(2)
    if(id===1215058081)r=[...pp.slice(0,-1),[253.8,288.4]]
    let w=id===512688588?9.1:id===1209543716?5.5:id===899711853?6.4:id===1209543728?6.1:4.6
-   path(r,w,0x656c75,.055,false)
+   path(r,w,asphalt,.055,false)
    segments(r,(p,q)=>{
     if(id===899711853&&q===r.at(-1)){islandRoad(q,p);return}
     const f=frame(p,q)
     if((id===512688588||id===899711853||id===1209543728&&p[0]<236)&&!(id===1209543728&&p[0]>218&&p[0]<234&&p[1]>182)){
-     if(id!==512688588)for(let j=1.65;j<f.w;j+=4.6)f.B(j-f.w/2,0,Math.min(2.22,f.w-j),.155,.076,.014,0xffce58,false)
+     if(id!==512688588)for(let j=1.65;j<f.w;j+=4.6)f.B(j-f.w/2,0,Math.min(2.22,f.w-j),.155,.076,.014,roadYellow,false)
      for(let s of [-1,1])f.B(0,s*(w/2-.24),f.w+.06,.095,.068,.005,0xe6e2cf,false)
     }
    })
@@ -1765,22 +1763,15 @@ function walks(){
    let f=frame(...pp)
    for(let s of [-1,1]){f.B(0,1.32*s,4,.12,floors[0]-.35-grade(...f.P(0,1.32*s)),.07,0xffe8b6);f.B(0,1.49*s,5,.095,.06,.015,0xf9f2d3,false)}
   }else if(kind==='walk'){
-   if(id===1215058055)continue
+   if(id===1215058055||id===1215058082)continue
    if(id===1215058060)pp=[pp[0],[106.62,75.82]]
    if(id===1215058087)segments(pp,(p,q)=>{roads.push([p,q,2.72]);stepBlock(p,q,2.72,2.42)})
    if(id===1215058089)segments(pp,(p,q)=>landing(p,q,2.72,2.42))
    else path(pp,([1215058064,1215058065,1215058066,1215058072,1215058074].includes(id)?3.16:2.46))
   }else if(kind==='lot'){
-   parking(pp)
+   parking(hallParking)
   }
  }
- // Pedestrian bridge.
- let [a,b]=byId(1215058056)
- let m=along(a,b,.49),n=along(a,b,.72)
- const foot=along(a,b,.15)
- path([a,foot],2.8)
- staircase(foot,m,2.8,.07,1.33,9);stepBlock(m,n,2.8,1.33);roads.push([m,n,3.1]);staircase(n,b,2.8,1.33,.08,9)
- path([b,byId(1215058064)[0]],2.8)
  // Skip the mapped stair 1215058086. West access is the bend in treeRoad;
  // the separate eastern switchback is in dorm-slope.js.
  // Supplement unmapped court access and the perimeter paths from the school plan.
@@ -1805,11 +1796,15 @@ function walks(){
  for(let args of [[163.3,82,-.423,'立德路'],[252,99.6,1.7,'立身路'],[248,132.36,1.71,'立言路'],[244,167.45,1.71,'立功路']])postSign(...args)
  treeRoad()
  let main=frame([156.16,53.87],[189.7,128.66])
- for(let j=-29;j<40;j+=4.38)main.B(j,0,2.21,.18,.076,.014,0xffce58,false)
+ for(let j=-29;j<40;j+=4.38)main.B(j,0,2.21,.18,.076,.014,roadYellow,false)
  for(let s of [-1,1]){
-  main.B(3,s*5.73,70,2.24,.021,.054,0xd6ccc1,false)
-  main.B(3,s*4.68,70,.27,.037,.121,0xfff5da,false)
-  for(let j=-31;j<38;j+=1.66)main.B(j,s*5.74,.032,2.04,.076,.01,0xa59c9a,false)
+  // Leave the two auditorium driveways open all the way to the street.
+  const spans=s<0?[[-32,-23.36],[-17.87,15.75],[21.41,38]]:[[-32,38]]
+  for(const [l,r] of spans){
+   main.B((l+r)/2,s*5.73,r-l,2.24,.021,.054,0xd6ccc1,false)
+   main.B((l+r)/2,s*4.68,r-l,.27,.037,.121,0xfff5da,false)
+   for(let j=l+.6;j<r;j+=1.66)main.B(j,s*5.74,.032,2.04,.076,.01,0xa59c9a,false)
+  }
   for(let j=-28;j<34;j+=9.9){
    main.B(j,s*4.31,.78,.34,.07,.016,0x364448,false)
    for(let i=-3;i<=3;i++)main.B(j+i*.1,s*4.31,.035,.34,.088,.01,0x889395,false)
@@ -1962,38 +1957,17 @@ function trimmed(pts,w,h,base=.075){
   }
  })
 }
-function stepping(pts,gap=.78,b=.07){
+function stepping(pts,gap=.78,b=.07,h=.065){
  const curve=new T.CatmullRomCurve3(pts.map(([x,z])=>new V(x,0,z)))
  const n=Math.round(curve.getLength()/gap)
  for(let j=0;j<=n;j++){
   const t=j/n,p=curve.getPointAt(t),v=curve.getTangentAt(t)
-  box(p.x,p.z,gap*.66,1.13+.11*co(j*8),b,.065,[0xc7c7ba,0xaebab7,0xb2b6ae][j%3],Math.atan2(v.z,v.x)+.065*si(j),false)
- }
-}
-function smallGarden(){
- // The approach remains continuous from Lishen Road to both link bridges.
- const bed=[[229.32,96.07],[246.88,99.32],[249.52,108.8],[248,116.2],[236.91,119.1],[232.78,111.18],[226.9,104.16]]
- poly(bed,.016,.024,0x49644c)
- const x=234.85,z=104.05
- tube(x,z,2.59,.046,.038,0xc3c8be,true,false)
- tube(x,z,2.34,.084,.015,0x687378,true,false)
- tube(x,z,1.43,.099,.016,0xc4c5b8,true,false)
- for(let j=0;j<10;j++){
-  let t=j*PI/5
-  box(x+1.86*co(t),z+1.86*si(t),.59,.48,.099,.016,0xe2d9c3,t,false)
- }
- tube(x,z,.68,.116,.012,0x6e7879,true,false)
- stepping([[235.68,106.58],[236.15,107.68],[238.36,110.66],[238.82,113.36],[240.82,116.93]],.817)
- trimmed([[229.3,101.1],[230.52,99.05],[234.33,98.7],[236.21,99.54]],.72,.66)
- trimmed([[232.28,107.24],[234.7,109.95],[236.83,114.21],[238.88,116.31]],.78,.58)
- stepping([[244.31,115.93],[245.62,114.24],[247.52,110.02]],.79)
- trimmed([[246.19,116.3],[248.91,113.12],[249.06,109.76]],.7,.81)
- for(let [u,v] of [[230.41,102.62],[235.19,100.06],[237.24,107.21],[247.14,107.52],[244.49,113.5]]){
-  for(let k=0;k<5;k++)add(ballG,u+.56*si(k*2.4),.67+.29*co(k),v+.63*co(k*2.4),.76,.78,.82,[0x396149,0x546f41,0x31634b][k%3])
+  box(p.x,p.z,gap*.66,1.13+.11*co(j*8),b,h,[0xc7c7ba,0xaebab7,0xb2b6ae][j%3],Math.atan2(v.z,v.x)+.065*si(j),false)
  }
 }
 function plaza(){
- smallGarden()
+ const wing=local(...centered(blocks.find(b=>b.id==='J2').footprint),.137)
+ northGarden({add,ballG,orbG,local,rooms,stepping,tube,obstacle,treeShadows},wing)
  // The two nested arcs are independent of the pool and of the circular road.
  const cx=194.93,cz=139.29,stone=0xe4d6c0
  poly(byId(1209742915),.008,.014,0xcbc6bd)
@@ -2480,7 +2454,8 @@ function vegetation(){
   // Draw the same amount of randomness when replacing a blocked planting.
   const alongWing=(x-296.82)*co(.137)+(z-194.015)*si(.137)
   const acrossWing=(z-194.015)*co(.137)-(x-296.82)*si(.137)
-  if((Math.abs(labU(x,z))<25.8&&labV(x,z)<-8.5)||
+  if(Math.hypot(stairU(x,z)-courtStair.cx,stairV(x,z)-courtStair.cz)<6.3||
+    (Math.abs(labU(x,z))<25.8&&labV(x,z)<-8.5)||
     (stairU(x,z)>-12&&stairU(x,z)<4&&stairV(x,z)<stairEnd+.5)||clearStoneWalk(x,z,.36)||(Math.abs(alongWing-stairAxis)<5.34&&acrossWing>7.5&&acrossWing<14.6)){
    // Keep the same sequence and spacings in the rest of the grounds.
    for(let j=0;j<(palm&&!upgraded?10:4);j++)rand()
@@ -2516,7 +2491,7 @@ function vegetation(){
   if(x>265&&x<346&&z>209+.137*(x-265)&&z<226+.137*(x-265))return false
   if(x>345&&x<365&&z>202&&z<262)return false
   if(x>208&&x<228&&z>211&&z<236&&Math.abs(x+z-443)<6.7)return false
-  if(!inside(x,z,boundary)||Math.hypot(x-195,z-140)<22||inside(x,z,pond)||inside(x,z,byId(1215058057)))return false
+  if(!inside(x,z,boundary)||Math.hypot(x-195,z-140)<22||inside(x,z,pond)||inside(x,z,hallParking))return false
   if(blocks.some(b=>inside(x,z,b.footprint)||b.footprint.some((p,i)=>Math.hypot(...distEdge(x,z,p,b.footprint[(i+1)%b.footprint.length]))<min)))return false
   if(roads.some(([p,q,w])=>Math.hypot(...distEdge(x,z,p,q))<w/2+.72))return false
   if(placed.some(([xx,zz])=>Math.hypot(x-xx,z-zz)<4.18))return false
@@ -2572,7 +2547,7 @@ function vegetation(){
     if(x>335&&x<361&&z>169&&z<192||x>228&&x<248&&z>206&&z<220)continue
     if(nearHall(x,z,1.2)||x>148&&x<182&&z<69||!inside(x,z,pp)||roads.some(([a,b,w])=>Math.hypot(...distEdge(x,z,a,b))<w/2+.41))continue
     const leafColor=pick([0x689147,0x74a14e,0x5d883e])
-    if(!onNewPaving(x,z))add(orbG,x,.33,z,.99,.62,.58,leafColor,f.a)
+    if(!onNewPaving(x,z)&&Math.hypot(stairU(x,z)-courtStair.cx,stairV(x,z)-courtStair.cz)>4.12)add(orbG,x,.33,z,.99,.62,.58,leafColor,f.a)
    }
   })
  }
@@ -2583,11 +2558,10 @@ function vegetation(){
   if(rand()<.72)tree(x,z,5.6+rand()*4.5)
   else if(!onNewPaving(x,z))add(ballG,x,.51,z,1.9,1.04,1.42,0x609b45)
  }
- // The avenue is parallel to Lishen Road. Its trunks stay between the
- // carriageway and the footpath, outside the auditorium / gate sightlines.
+ // Leave the north stair entrance clear at the bottom of the bank.
  for(let i=0;i<15;i++){
   let x=245+i*6.68,z=98.74+(x-237)*.124
-  if(clear(x,z,3.5)&&!(x>293&&x<304))tree(x,z,9.44+si(i)*1.33)
+  if(clear(x,z,3.5)&&!(x>289&&x<304))tree(x,z,9.44+si(i)*1.33)
  }
  // Keep the new trees after the seeded pass so earlier walking lanes do not shift.
  for(const [x,z,size] of [[332,213.4,12.5],[341.8,214.6,11.49],[278,212.35,11.52],[269.5,211.48,12],[313.3,216.7,12.8],[269,250.6,8.96],[203.7,166.9,10.87],[231,202,12.12],[243.5,202.1,11.63],[359.92,195,9.66],[352.1,235.2,9.55],[208.9,110.3,8.11],[197.62,113.87,10.84]]){
@@ -2798,7 +2772,7 @@ export async function mobileCampus(scene,low){
 function* campusStages(scene,mobile=false,low=false){
  deferSigns=mobile
  yield* landscape();yield;field();yield
- datum=-drop;labGarage({rooms,add,local,poly,frame,boxG,mergePaint});yield
+ datum=-drop;labGarage({rooms,add,local,poly});yield
  for(const b of blocks){
   datum=b.id==='J5'?streetRise:['J6','J7','S1','X1'].includes(b.id)?0:grade(...centered(b.footprint))+(b.id==='S2'?2.42:0)
   makeSchool(b);yield
@@ -2824,7 +2798,7 @@ function* campusStages(scene,mobile=false,low=false){
    mono=mesh.instanceColor.clone()
    items.forEach(([,c],i)=>{
      let neutral=c===chalk||c===0xede2d2||c===white?0xf9f9f7:
-      [0x656c75,0x828e96,0x9aa3a3,0x8c9b9d,0xcd6149].includes(c)?0x99a6b1:0xc3cbd0
+      [asphalt,0x828e96,0x9aa3a3,0x8c9b9d,0xcd6149].includes(c)?0x99a6b1:0xc3cbd0
      paint.setHex(neutral).toArray(mono.array,3*i)
    })
  }

@@ -504,14 +504,15 @@ $('eye').onclick=()=>{player.switchEye();syncMode()}
 const groups=[
  ['人民东路校门',['north-gate','gate-right','avenue','rain','gate-stone','gate-path']],
  ['学生食堂与围墙',['smoking-club','stone-wall','dining']],
- ['教学楼连廊与中梯',['red','red-spiral','red-turn','red-boards','book-shelf','palm-court','red-west','red-south','long-link','clock','long-stairs','down-garage','garage-stairs']],
+ ['教学楼连廊与中梯',['red','red-spiral','red-turn','court-spiral','court-turn','red-boards','book-shelf','palm-court','red-west','red-south','long-link','clock','long-stairs','down-garage','garage-stairs']],
  ['临街教学楼的两面',['ramp','stone','food-lane','high-side','garage','garage-in','garage-slope']],
  ['学生公寓与宿舍高台',['houde-lane','houde','houde-deck-stairs','dorm-brick','dorm-bend','dorm-rise','houde-in','edg','terrace','under-dorm','market','dorm-court']],
  ['艺术楼与旋梯',['arts-name','art','history','art-gate','art-gallery','art-return']],
  ['运动场与体育馆',['track-corner','bank-steps','mural','north-arc','north-seats','west-stand','gym-open','gym-end','tower-door','tower-up','tower-desk','gym','gym-second','gym-top','hockey','gym-path']],
- ['立身路与实验楼车库',['lab-entry','lab-garage','red-foot','hall-lane']],
+ ['实验楼与立身路',['lab-ground','lab-first','lab-link','lab','lab-down','lab-store','lab-window','lab-entry','lab-garage','red-foot','hall-lane']],
  ['博闻楼后方道路',['rear-bend','rear-road','rear-annex']],
- ['树人路与教学区',['j2-ground','street-corner','street','street-east','street-class','office','long','j2','j3','j4','lab']],
+ ['博学楼 1 至 3 号',['j2-hall','j2','j3-hall','j3','j4-hall','j4']],
+ ['树人路与教学区',['j2-ground','honours','north-garden','street-corner','street','street-east','street-class','office','long']],
  ['博闻楼',['bowen-front','new-view','bowen','seminar','dorm','window']],
  ['礼堂与地下排练室',['hall-foyer','hall','hall-side','hall-up','hall-balcony','stage','hall-hidden','hall-cellar','studio']],
  ['校园公共空间',['library','volley','volley-steps']]
@@ -525,7 +526,7 @@ for(const [title,ids] of groups){
   row.className='destination'
   button.innerHTML='<span class="num">'+String(++num).padStart(2,'0')+'</span><span><strong>'+a.name+'</strong><small>'+a.desc+'</small></span><span class="direct">↗</span>'
   button.onclick=()=>visit(id);row.append(button)
-  const flyKey={'lab-entry':'lower_1','hall-lane':'lower_2','lab-garage':'lower_3','red-foot':'lower_4','red-spiral':'helix_1',edg:'fan_1','tower-door':'tower_1','gym-open':'gym_1','north-seats':'stands_1','houde-deck-stairs':'fold_1','dorm-rise':'slope_1','dorm-bend':'shelf_1','north-gate':'gate_1','gate-right':'gate_2','track-corner':'field_3',art:'arts_1',red:'red_1','long-link':'axis_1','red-south':'level_1','art-gate':'iron_1','long-stairs':'stair_1',stone:'garden_1','food-lane':'gap_1','rear-bend':'east_1','rear-road':'east_2','north-arc':'field_1','hockey':'field_2','under-dorm':'raised_1',garage:'raised_2'}[id]
+  const flyKey={'court-spiral':'courtyard_1','court-turn':'courtyard_2','lab-ground':'courtyard_3','north-garden':'lawn_1',honours:'lawn_2','lab-entry':'lower_1','hall-lane':'hallroad_1','lab-garage':'lower_3','red-foot':'lower_4','red-spiral':'helix_1',edg:'fan_1','tower-door':'tower_1','gym-open':'gym_1','north-seats':'stands_1','houde-deck-stairs':'fold_1','dorm-rise':'slope_1','dorm-bend':'shelf_1','north-gate':'gate_1','gate-right':'gate_2','track-corner':'field_3',art:'arts_1',red:'red_1','long-link':'axis_1','red-south':'level_1','art-gate':'iron_1','long-stairs':'stair_1',stone:'garden_1','food-lane':'gap_1','rear-bend':'east_1','rear-road':'east_2','north-arc':'field_1','hockey':'field_2','under-dorm':'raised_1',garage:'raised_2'}[id]
   if(flyKey){
    const btn=document.createElement('button')
    btn.textContent='从空中看';btn.className='fromDoor'
@@ -540,10 +541,15 @@ for(const [title,ids] of groups){
    const btn=document.createElement('button')
    btn.textContent='看位置';btn.className='fromDoor';btn.onclick=showStreet;row.append(btn)
   }
+  if(id.endsWith('-hall')&&stops.has(id.slice(0,-5)+'-wc')){
+   const wc=document.createElement('button')
+   wc.className='fromDoor';wc.textContent='看卫生间'
+   wc.onclick=()=>visit(id.slice(0,-5)+'-wc');row.append(wc)
+  }
   const suffix=stops.has(id+'-ground')?'-ground':stops.has(id+'-walk')?'-walk':stops.has(id+'-bridge')?'-bridge':stops.has(id+'-stairs')?'-stairs':stops.has(id+'-door')?'-door':null
   if(suffix){
    const btn=document.createElement('button')
-   btn.textContent=id==='ramp'?'从路边走':suffix==='-ground'?'一楼架空层':suffix==='-walk'?'沿步道走':suffix==='-door'?'从门外进':suffix==='-stairs'?'从楼梯上':'从连廊进'
+   btn.textContent=id==='ramp'?'从路边走':suffix==='-ground'?(id==='lab'?'一楼大走廊':'一楼架空层'):suffix==='-walk'?'沿步道走':suffix==='-door'?'从门外进':suffix==='-stairs'?'从楼梯上':'从连廊进'
    btn.title=stops.get(id+suffix).desc
    btn.className='fromDoor';btn.onclick=()=>visit(id+suffix);row.append(btn)
   }

@@ -15,19 +15,28 @@ const result=await build({stdin:{contents:`
  import {stoneWay} from './stone-lane'
  import {nearHistoryNote} from './school-history'
  import {updateDoors} from './interiors'
- import {galleryStep} from './gallery-spiral'
+ import {galleryStep,courtyardStep} from './gallery-spiral'
+ import {gardenPaths} from './north-garden'
  import {spiralPoint} from './art-stair'
  import {gymPath} from './gym'
  import {locator} from './locator'
  import {backLane} from './east-road'
- import {drop,lab,roadZ} from './lower-road'
- import {campus,hallWalk,boundary,solids,inside,steps} from './world'
+ import {drop,lab,roadZ,hallRoute,hallRoad} from './lower-road'
+ import {campus,boundary,solids,inside,steps} from './world'
  import {ground,resolve} from './player'
  import {stops,insideLevel} from './interiors'
- import {Scene} from 'three'
+ import {Scene,Raycaster,Color,Vector3} from 'three'
  const s=new Scene()
  campus(s)
- export {drop,lab,roadZ,hallWalk,galleryStep,boundary,bay,wings,photoDoor,eastDoor,outsideSteps,nearHistoryNote,updateDoors,spiralPoint,stoneWay,gymPath,locator,backLane,s,ground,resolve,stops,insideLevel,solids,inside,steps}
+ // Collision heights alone cannot distinguish asphalt from a paved footway.
+ const surface=s.children.find(m=>m.isMesh&&!m.isInstancedMesh&&m.geometry.attributes.color)
+ const ray=new Raycaster(new Vector3(),new Vector3(0,-1,0),0,1)
+ function surfaceColor(x,z){
+  ray.ray.origin.set(x,ground(x,z,.095)+.4,z)
+  const hit=ray.intersectObject(surface,false)[0]
+  return new Color().fromBufferAttribute(surface.geometry.attributes.color,hit.face.a)
+ }
+ export {drop,lab,roadZ,surfaceColor,hallRoad,hallRoute,gardenPaths,galleryStep,courtyardStep,boundary,bay,wings,photoDoor,eastDoor,outsideSteps,nearHistoryNote,updateDoors,spiralPoint,stoneWay,gymPath,locator,backLane,s,ground,resolve,stops,insideLevel,solids,inside,steps}
 `,resolveDir:process.cwd()+'/src'},platform:'node',bundle:true,format:'cjs',write:false,loader:{'.glb':'binary'}})
 const out={}
 new Function('module','require',result.outputFiles[0].text)(out,createRequire(import.meta.url))
@@ -42,6 +51,11 @@ for(const p of stops.values()){
  loc.update()
  const name=ui.get('place').textContent
  assert(name,'missing map label for '+p.id)
+ if(p.id==='lab-ground')assert.match(name,/实验楼 · 一楼大走廊/)
+ if(p.id==='lab-link')assert.match(name,/实验楼 · 二楼大走廊/)
+ if(p.id==='lab-store')assert.match(name,/地下杂物间/)
+ if(p.id==='north-garden')assert.match(name,/坡地小园/)
+ if(p.id==='honours')assert.match(name,/博学楼 1 号 · 架空层/)
  if(p.id==='food-lane')assert.match(name,/教学楼东端/)
  if(p.id==='rear-road')assert.match(name,/博闻楼后方/)
  if(p.id==='rear-annex')assert.match(name,/附楼后路/)
@@ -83,7 +97,13 @@ for(const [id,len] of Object.entries({'hall-door':35.8,'volley-door':7.4,'librar
 const pi=Math.PI,turn=stops.get('west').turn-pi
 const street=stops.get('street')
 const allStairs=[...stops.values()].filter(s=>s.stair)
-assert.equal(allStairs.length,11)
+assert.equal(allStairs.length,7)
+assert.ok(!stops.has('j2-east')&&!stops.has('lab-stairs'))
+assert.equal(stops.get('j2-stairs').stair,'西侧')
+assert.equal(stops.get('lab-east').stair,'东侧')
+assert.ok(!stops.has('j3-east')&&!stops.has('j4-stairs'))
+assert.equal(stops.get('j3-stairs').stair,'西侧')
+assert.equal(stops.get('j4-east').stair,'东侧')
 for(const st of allStairs){
  const id=st.id,base=['west','east','long-stairs'].includes(id)?3.045:-.855
  let p=st
@@ -107,7 +127,7 @@ for(const st of allStairs){
 console.log('indoor staircases up and down, ground through top storey',allStairs.length)
 for(const id of ['j2','j3','j4','long','lab']){
  const q=stops.get(id)
- const lane=walk(id+' classroom to corridor',q,id==='lab'?8.63:id==='long'?4.41:5.07,Math.PI/2)
+ const lane=walk(id+' classroom to corridor',q,id==='lab'?5.38:id==='long'?4.41:5.07,Math.PI/2)
  walk(id+' aisle',q,id==='long'?5.23:7)
  if(stops.has(id+'-bridge')){
   let p=walk(id+' bridge',stops.get(id+'-bridge'),4.12)
@@ -203,6 +223,77 @@ const redPoint=(u,v)=>[299.29+u*Math.cos(.137)-v*Math.sin(.137),146.46+v*Math.co
  p=connect('walk from stair to garage',p,[entry.x,entry.z])
  check('garage and stair at same grade',Math.abs(p.y-entry.y)<.01,p)
 }
+// Walk the service end, stair landing and all eight classroom doors on
+// every teaching floor. The last room now spans the former inner stair.
+{
+ const wings=[
+  ['j2',274.85,119.655,6.56,-1,-18.096],
+  ['j3',269.65,155.19,7.14,-1,18.396],
+  ['j4',325.59,160.01,6.56,1,14.951]
+ ]
+ let visited=0
+ for(const [id,x,z,d,side,redV] of wings){
+  const at=(u,v)=>[x+u*Math.cos(.137)-v*Math.sin(.137),z+u*Math.sin(.137)+v*Math.cos(.137)]
+  const lane=d-1.44,edge=side<0?13.172:14.782,span=(edge+24.665)/4
+  const stair=side*(edge+2.265),wc=side*(edge+7.158)
+  for(let k=2;k<=5;k++){
+   const y=3.045+(k-2)*3.9
+   let p={...stops.get(id+'-hall'),y}
+   const go=(u,v)=>{
+    p=connect(id+' '+k+'F '+[u,v],p,at(u,v))
+    assert.ok(Math.abs(p.y-y)<.01,'flat floor in '+id)
+   }
+   go(wc,lane);go(wc,-.49)
+   assert.match(insideLevel(p.x,p.z,p.y).name,/卫生间/)
+   go(wc,lane);go(stair,lane);go(stair,1.83);go(stair,lane)
+   for(let i=0;i<4;i++){
+    const first=side*(edge-i*span),last=side*(edge-(i+1)*span)
+    const a=first-side*1.82,b=last+side*1.82
+    go(a,lane);go(a,-.125);go((a+b)/2,-.125)
+    assert.ok(insideLevel(p.x,p.z,p.y).name.endsWith((k*100+i+1)+' 教室'))
+    if(i===3){
+     go(-side*20.45,-.125)
+     assert.ok(insideLevel(p.x,p.z,p.y).name.endsWith((k*100+4)+' 教室'))
+    }
+    go(b,-.125);go(b,lane)
+    visited++
+   }
+   const hall=connect(id+' to red link',p,redPoint(0,redV))
+   assert.ok(Math.abs(hall.y-y)<.01)
+   if(side<0){
+    p={...stops.get(id+'-bridge'),y}
+    p=walk(id+' yellow link '+k,p,4.12)
+    go(-23.91,lane);go(stair,lane)
+    p=connect(id+' across to red link',p,redPoint(0,redV))
+    assert.ok(Math.abs(p.y-y)<.01)
+   }
+  }
+ }
+ assert.equal(visited,48)
+ console.log('three teaching wings: toilets, stair landings, 48 rooms, both doors and connecting galleries')
+}
+// One unbroken walk from the courtyard via the open spiral to each
+// gallery, through the doors of the new fourth classrooms and back down.
+{
+ let p=stops.get('court-spiral')
+ const start=[4.76,18.64],approach=[5.85,18.28]
+ const route=[approach,...Array.from({length:25},(_,i)=>out.exports.courtyardStep(i)),start]
+ const go=(pt,name)=>p=connect('courtyard spiral '+name,p,redPoint(...pt))
+ for(let k=1;k<=4;k++){
+  for(const pt of route)go(pt,'up '+k)
+  const y=3.045+(k-1)*3.9
+  for(const q of [[0,18.64],[-5.325,18.396],[-5.325,12.571],[-7.72,12.571],[-5.325,12.571],[-5.325,18.396],[0,18.64],start,
+   [5.059,14.951],[5.059,9.706],[7.45,9.706],[5.059,9.706],[5.059,14.951],[4.76,14.951],start]){
+   go(q,'wing '+k)
+   assert.ok(Math.abs(p.y-y)<.01,'level court landing and former stair bay')
+  }
+ }
+ for(let k=3;k>=0;k--){
+  for(const pt of route.slice(0,-1).reverse())go(pt,'down '+k)
+  go(start,'exit '+k)
+  assert.ok(Math.abs(p.y-(k?3.045+3.9*(k-1):.095))<.01,'descend courtyard stair')
+ }
+}
 for(let floor=1;floor<=4;floor++){
  const base=3.045+3.9*(floor-1)
  let p={...stops.get('red'),y:base}
@@ -210,7 +301,7 @@ for(let floor=1;floor<=4;floor++){
   p=connect('central gallery '+floor+' ('+u+','+v+')',p,redPoint(u,v))
   check('central gallery height '+floor,Math.abs(p.y-base)<.005,p)
  }
- for(const [v,t] of [[-19.232,1],[-18.096,-1],[14.951,1],[18.396,-1]]){
+ for(const [v,t] of [[-26.702,1],[-18.096,-1],[14.951,1],[18.396,-1]]){
   visit(0,v);visit(17*t,v);visit(0,v)
  }
  visit(0,23);visit(0,52);visit(1.02,52)
@@ -343,7 +434,7 @@ for(const p of [...shadedPath.slice(0,-1).reverse(),[6.91,-27.42]])treeWalk=conn
 console.log('north gate, four tracks and tree walk to pedestrian entrance both ways')
 connect('street corner to rear road',stops.get('street-corner'),lane[0])
 {
- const {drop,lab,roadZ,hallWalk}=out.exports,low=.095-drop
+ const {drop,lab,roadZ,surfaceColor,hallRoad,hallRoute}=out.exports,low=.095-drop
  const atLab=(u,v)=>[lab.x+u*Math.cos(lab.a)-v*Math.sin(lab.a),lab.z+u*Math.sin(lab.a)+v*Math.cos(lab.a)]
  const start=([x,z],y)=>({x,z,y})
  const traverse=(name,points,y)=>{
@@ -352,18 +443,42 @@ connect('street corner to rear road',stops.get('street-corner'),lane[0])
   for(const q of points.slice(0,-1).reverse())p=connect(name+' return',p,q)
   assert.ok(Math.abs(p.y-y)<.02,name+' return height')
  }
- // From the two upper paths, past the auditorium, through the bend and
+ // From the two upper drives, past the auditorium, through the bend and
  // up the two ramps at the annex. Test the same routes in reverse.
  const north=[[225.19,88.61],[228.96,91.45],[231.98,92.72],[236.97,93.8],[357.2,108.8]]
- for(const q of [...north,hallWalk[1],lane.at(-1)])assert.ok(Math.abs(ground(...q,.095)-low)<.01)
- traverse('auditorium to side gate',[hallWalk[0],hallWalk[1],...north,lane.at(-1)],.095)
- traverse('southern approach',[[180.78,108.76],north[0]],.095)
- traverse('behind building 1',hallWalk.slice(2),low)
+ for(const q of [...north,hallRoad[1],hallRoad[2],lane.at(-1)])assert.ok(Math.abs(ground(...q,.095)-low)<.01)
+ traverse('auditorium to side gate',[...hallRoad.slice(0,3),...north,lane.at(-1)],.095)
+ traverse('southern approach',[hallRoad[3],hallRoad[2],north[0]],.095)
+ for(const offset of [-1.35,0,1.35])traverse('auditorium drive '+offset,hallRoute(offset),.095)
+ const roadTint=surfaceColor(233,92)
+ for(const q of [[188.79,60.76],[204.8,96.33],[217.06,69.97],[224.65,87.39],[228,90]])
+  assert.ok(surfaceColor(...q).equals(roadTint),'asphalt mismatch at '+q)
+ for(const q of [[250,103.4],[271,106.5],[283,108.3]]){
+  const {r,g,b}=surfaceColor(...q)
+  assert.ok(g>r&&g>b,'expected grass behind building 1 at '+q)
+ }
+ // The lawn drops continuously to the road. There is no step, retaining
+ // wall or residual collision across the former garden crossing.
+ const [trail,...spurs]=out.exports.gardenPaths
+ traverse('stone path from Lishen Road',[[232.57,94],...trail],low)
+ for(const spur of spurs)traverse('garden seating',spur,.095)
+ for(const pt of [[235.1,113.7],[241.27,111.4],[243.8,118.51]])assert.equal(ground(...pt,.095),.095)
+ for(let x=230;x<298;x++){
+  let y=low
+  for(let d=3;d<=14;d+=.125){
+   const next=ground(x,roadZ(x)+d,y)
+   assert.ok(next>=y-.002&&next-y<.12,'discontinuous lawn at '+[x,d])
+   y=next
+  }
+  assert.ok(Math.abs(y-.095)<.01,'lawn must meet the upper slab')
+ }
+ const wingPt=(u,v)=>[274.85+u*Math.cos(.137)-v*Math.sin(.137),119.655+u*Math.sin(.137)+v*Math.cos(.137)]
+ traverse('through undercroft along honour boards',[wingPt(-19,-2.3),wingPt(-19,-5.85),wingPt(-12.58,-5.85),wingPt(-12.58,-2.3),wingPt(17,-2.3)],.095)
  traverse('annex approach',[[356.46,149.9],[356.44,149.03],[361.83,115.21],[361.76,113.84],
   [361.35,112.43],[360.67,110.97],[359.24,109.67],north.at(-1)],.095)
- // Every bay is accessible at street level. The same footprint has a
- // separate upper surface and cannot pull the walker through the slab.
- for(let i=0;i<8;i++){
+ // Seven garage bays are still open to the road. The east bay now
+ // contains the store and an enclosed landing, with no garage access.
+ for(let i=0;i<7;i++){
   const u=-20.6+6*i
   traverse('lab bay '+i,[atLab(u,-18.2),atLab(u,-1.86)],low)
   for(const v of [-17,-12,-9.31,-8,-2,1])assert.ok(Math.abs(ground(...atLab(u,v),low)-low)<.01)
@@ -374,9 +489,60 @@ connect('street corner to rear road',stops.get('street-corner'),lane[0])
  for(let u=24;u<=29;u+=.04)for(const v of [-14,-12,-9.42]){
   assert.ok(Math.abs(ground(...atLab(u,v),low)-low)<.01,'raised lip across driveway')
  }
- traverse('lab aisle',[atLab(-23.5,-1.86),atLab(23.5,-1.86)],low)
- traverse('upper lab floor',[atLab(-15,-2),atLab(15,-2)],.095)
- console.log('lower road, hall approaches, eight garage bays and upper lab deck')
+ traverse('lab aisle',[atLab(-23.5,-1.86),atLab(16.3,-1.86),atLab(16.3,1.37),atLab(17.48,1.37)],low)
+ const store=[[19.25,1.37],[19.25,-7.61],[22.35,-7.61]].map(([u,v])=>atLab(u,v))
+ assert.equal(insideLevel(...atLab(17.48,1.37),low)?.name,'实验楼 · 地下车库')
+ assert.equal(insideLevel(...store[0],low)?.name,'实验楼 · 地下室楼梯间')
+ assert.equal(insideLevel(...store.at(-1),low)?.name,'实验楼 · 地下杂物间')
+ const blocked=(u,v,y)=>{
+  const [x,z]=atLab(u,v),[xx,zz]=resolve(x,z,y)
+  assert.ok(Math.hypot(xx-x,zz-z)>.19,'missing wall at '+[u,v,y])
+ }
+ // Neither side of the return partition can be crossed. Include the
+ // former aisle, the entire parking side and the road-facing window.
+ for(let v=-9.04;v<3.15;v+=.17){
+  blocked(18.25,v,low)
+  blocked(18.55,v,low)
+  blocked(24.9,v,low)
+ }
+ for(let u=18.55;u<25;u+=.17){
+  blocked(u,3.28,low)
+  blocked(u,3.02,low)
+  blocked(u,-9.33,low)
+ }
+ blocked(21.76,-9.36,low)
+ traverse('clear storeroom floor',[...store,atLab(23.98,-7.61),atLab(23.98,-8.47),atLab(19.26,-8.47)],low)
+ // Descend the east stair, turn beside the landing, visit the store
+ // and walk back to the upper corridor. Check both half-landings.
+ let p=stops.get('lab-down')
+ const toStore=[[23.14,-4.9],[21.1,-4.9],[21.1,1.37]].map(q=>atLab(...q)).concat(store)
+ for(const [j,q] of toStore.entries()){
+  p=connect('lab stair to B1',p,q)
+  assert.ok(Math.abs(p.y-(j<2?.095-drop/2:low))<.02,'B1 descent '+j)
+ }
+ for(const q of toStore.slice(0,-1).reverse())p=connect('store return',p,q)
+ p=connect('B1 to 1F',p,atLab(23.14,2.33))
+ assert.ok(Math.abs(p.y-.095)<.01)
+ // The courtyard side of the west lobby is a window bay, even on 1F.
+ for(const u of [-24.55,-23.55,-22.55]){
+  blocked(u,9.025,.095)
+  blocked(u,8.78,.095)
+ }
+ traverse('west lab entrance',[atLab(-28.72,0),atLab(-23.55,0),atLab(-23.55,8.09)],.095)
+ for(const [floor,y] of [.095,3.045,6.945,10.845,14.745].entries()){
+  traverse('lab central corridor '+floor,[atLab(-28.72,0),atLab(19.06,0),atLab(19.06,1.59),atLab(22.88,1.59)],y)
+  if(floor===0)traverse('former 1st wing stair on open ground floor',[redPoint(-7.72,-18.1),redPoint(-7.72,-27.63)],y)
+  assert.match(insideLevel(...atLab(-20.45,0),y).name,/大走廊/)
+  // The two doors of every room lead back into the same central corridor.
+  for(const centre of [-15.1,-1.8,11.5])for(const side of [-1,1]){
+   const l=centre-4.47,r=centre+4.47
+   traverse('through lab '+[floor,centre,side],[atLab(l,0),atLab(l,side*5.38),atLab(r,side*5.38),atLab(r,0)],y)
+   assert.match(insideLevel(...atLab(centre,side*5.38),y)?.name,/实验教室/)
+   blocked(centre,side*8.76,y)
+   blocked(centre,side*1.76,y)
+  }
+ }
+ console.log('lower road, seven garage bays, stair-only B1 storage, both sides of the lab corridor on five floors')
 }
 for(const offset of [-.93,0,.93]){
  const pts=lane.map(([x,z],i)=>{
@@ -496,17 +662,17 @@ const underground=walk('parking from low road',stops.get('garage'),11.1)
 check('under classroom',underground.y<.143,underground)
 walk('return from garage',underground,-11.1)
 walk('parked car aisle',stops.get('garage'),39,pi/2)
-// Walk the complete length of the open teaching bays. The labels and
+// Walk the teaching bays and lab corridor. The labels and
 // support heights belong to the slab even near the stair landings.
 for(const id of ['j2','j3','j4','lab']){
  const p=stops.get(id+'-ground')
- const t=p.turn-.182
+ const t=id==='lab'?Math.PI/2-out.exports.lab.a:p.turn-.182
  const q=walk(id+' colonnade',{...p,turn:t},29.5)
  walk(id+' return',q,-29.5)
  for(let u=0;u<31;u+=2.48){
   const x=p.x+Math.sin(t)*u,z=p.z+Math.cos(t)*u
   const a=insideLevel(x,z,.095)
-  check(id+' floor',a?.name.includes('架空层')&&Math.abs(a.height-.095)<.001,{x,z,y:a?.height??0})
+  check(id+' floor',a?.name.includes(id==='lab'?'一楼大走廊':'架空层')&&Math.abs(a.height-.095)<.001,{x,z,y:a?.height??0})
  }
 }
 const wallPoint=r=>[76.4+r*Math.cos(121.074*pi/180),199.4+r*Math.sin(121.074*pi/180)]

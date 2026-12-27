@@ -1,17 +1,18 @@
+import {honourBoards} from './north-garden'
 import {dormSlope} from './dorm-slope'
 import {floors,streetRise,wingOffset,verandaHeight} from './links'
 import {gardenAccess,openingInHedge} from './street-garden'
-import {bay,throat,towerHalf,sideStair,toiletLine,wings,outsideSteps,photoDoor,eastOffice,endWashrooms} from './long-plan'
+import {bay,throat,towerHalf,sideStair,toiletLine,wings,outsideSteps,photoDoor,eastOffice,endWashrooms,washWidth,washEntry,washroom} from './long-plan'
 import {centralStair} from './center-stair'
 import {switchbacks} from './stairwells'
+import {laboratory} from './laboratory'
 const pi=Math.PI, tile=0xedece5, porcelain=0xf7f6f2, blue=0x416c9c, ink=0x304852, alloy=0xa9b8ba, green=0x336451
-const wingIDs={J2:'博学楼 1 号',J3:'博学楼 2 号',J4:'博学楼 3 号',J5:'博学楼 4 号',J6:'实验楼'}
+const wingIDs={J2:'博学楼 1 号',J3:'博学楼 2 号',J4:'博学楼 3 号',J5:'博学楼 4 号'}
 
-// One continuous slab under each stilted wing, with a tiled finish at
-// the exact height of the first riser. The street wing has its own garage.
-function undercroft(f,id,w,d,h,name,flight){
+// Tiled ground floors meet the first riser at the same height.
+function groundSlab(f,id,w,d,h,name,flight){
  const {B,M,stop}=f
- const D=Math.max(d+.42,id==='J6'?9.31:7.4),W=w+.21
+ const D=Math.max(d+.42,7.4),W=w+.21
  B(0,0,W*2,D*2,-.062,.15,0xc5c6bd,false)
  M(0,0,W*2-.05,D*2-.05,.086,.009,0xd4d2c7)
  for(const s of [-1,1]){
@@ -25,9 +26,9 @@ function undercroft(f,id,w,d,h,name,flight){
  }
  for(let u=-17.6;u<=17;u+=6){
   M(u,0,.038,2*D-.97,.095,.002,0x9da6a3)
-  for(const s of [-1,1])B(u,s*(id==='J6'?7.75:5.75),.729,.729,.09,.29,0x95a0a0)
  }
- stop(flight+'-ground',name+' · 架空层','沿一楼柱廊可走到两端的室内楼梯',-14.73,3.61,.095,pi/2+.182,{eye:true,tilt:.148,minor:id!=='J2'})
+ const desc=id==='J2'?'西端有室内楼梯，沿柱廊往东到红顶连廊':'外端有室内楼梯，沿柱廊走到中间可去庭院旋梯'
+ stop(flight+'-ground',name+' · 架空层',desc,-14.73,3.61,.095,pi/2+.182,{eye:true,tilt:.148,minor:id!=='J2'})
 }
 
 // The 00:14 book cubbies are beside garden planting, separate from
@@ -64,22 +65,40 @@ function reportBoard(f,height){
  stop('book-shelf','架空层 · 红榜与书格','木格柜在一楼花园边，二楼连廊另有两排红榜',x-1.18,2.18,.095,.337,{eye:true,tilt:.069})
 }
 
+// From the outer end toward J7: washroom, the one return stair, four
+// classrooms. Keep the cross passage from the two yellow links open.
+function wingPlan(w,bridge){
+ const side=bridge?-1:1,outer=w-(bridge?1.95:.34),wash=outer-washWidth
+ const half=2.04,stair=wash-.083-.15-half
+ const classroomEdge=stair-half-.15-.075,red=w-.335
+ const start=side<0?-classroomEdge:-red,end=side<0?red:classroomEdge
+ const at=i=>start+(end-start)*i/4
+ const rooms=Array.from({length:4},(_,i)=>[at(i),at(i+1)])
+ const number=i=>side<0?i+1:4-i
+ return {side,outer,wash,half,stair:side*stair,rooms,number}
+}
+
 // The long wall on the street, the bypass at the stair and the walkable
 // part of each floor are all derived from the same longitudinal section.
 export function teachingWing(draw,origin,id,w,d,h,n,a){
+ if(id==='J6')return laboratory(draw,origin,w,d,h,n,a,classroom)
  const f=draw.room(origin.x,origin.z,a)
  const {B,S,P,M,slab,solid,tag,stop,lamp,door}=f
- const long=id==='J5',lab=id==='J6',bridge=id==='J2'||id==='J3'
+ const long=id==='J5',bridge=id==='J2'||id==='J3'
  const wall=d-2.87, mid=(wall-d)/2, name=wingIDs[id]
- const centres=long?[-sideStair,sideStair]:[-20.45,20.45]
- const groups=long?wings.flatMap(row=>row.slice(1).map((r,i)=>[row[i],r])):[[-17.85,-5.95],[-5.95,5.95],[5.95,17.85]]
+ const plan=long?null:wingPlan(w,bridge)
+ const centres=long?[-sideStair,sideStair]:[plan.stair]
+ const groups=long?wings.flatMap(row=>row.slice(1).map((r,i)=>[row[i],r])):plan.rooms
  const offset=wingOffset(long)
  const deck=k=>long?(floors[k]??floors[n-1]+h)-streetRise:k?h*k+offset+.063:.095
  const label=k=>long?(k===n-1?'顶层':(k+2)+'F'):(k+1)+'F'
- const stairs=switchbacks(f,centres,w,d,h,n,long,{deck,label}),stairY=stairs.deck
- const flight=long?'long':lab?'lab':id.toLowerCase()
- if(!long)undercroft(f,id,w,d,h+offset,name,flight)
- if(id==='J2')reportBoard(f,h+offset)
+ const stairs=switchbacks(f,centres,w,d,h,n,long,{deck,label,half:plan?.half}),stairY=stairs.deck
+ const flight=long?'long':id.toLowerCase()
+ if(!long)groundSlab(f,id,w,d,h+offset,name,flight)
+ if(id==='J2'){
+  reportBoard(f,h+offset)
+  honourBoards(draw,f)
+ }
  function schoolLevel(u,v,y){
   if(u< -(bridge?w+1.04:w+.03)||u>w+.03||Math.abs(v)>d+.06)return
   const step=stairs.surface(u,v,y)
@@ -92,10 +111,16 @@ export function teachingWing(draw,origin,id,w,d,h,n,a){
  }
  f.zone(w+3,schoolLevel,(u,v,y)=>{
   const j=centres.findIndex(c=>Math.abs(c-u)<2.27&&v<1.53&&v> -5.06)
-  if(j>=0)return name+' · '+(j===0?'西侧':j===centres.length-1?'东侧':'中间')+'楼梯'
+  if(j>=0)return name+' · '+(centres[j]<0?'西侧':'东侧')+'楼梯'
   if(long&&Math.abs(u)>=toiletLine&&v<wall)return '临街教学楼 · '+(u<0?'西侧':'东侧')+'卫生间'
   if(!long&&y<.33)return name+' · 架空层'
   const k=Math.round((y-.063-offset)/h)
+  if(plan&&v<wall){
+   const outward=u*plan.side
+   if(outward>=plan.wash&&outward<plan.outer)return name+' · '+(k+1)+' 层卫生间'
+   const i=groups.findIndex(([l,r])=>u>l&&u<r)
+   if(i>=0)return name+' · '+((k+1)*100+plan.number(i))+' 教室'
+  }
   return name+' · '+(long&&k===n-1?'顶层':(k+(long?2:1))+' 层')
  })
  stairs.render()
@@ -115,7 +140,7 @@ export function teachingWing(draw,origin,id,w,d,h,n,a){
     slab(-25.35,v,1.19,3.18,y+2.75,h-2.98,blue)
     B(-25.48,v,1.28,3.12,y-.196,.196,0xbfc8cc)
     tag(-26.01,v,y+3.12,2.61,.49,pi/2,name,null,'#f7f1d3')
-   }else if((bridge&&t>0)||((lab||id==='J4')&&t<0)){
+   }else if((bridge&&t>0)||(id==='J4'&&t<0)){
     const entry=d-1.44
     slab(x,-1.335,.26,entry-1.23+d,y-.02,h,porcelain)
     slab(x,d-.105,.26,.21,y-.02,h,porcelain)
@@ -139,7 +164,9 @@ export function teachingWing(draw,origin,id,w,d,h,n,a){
    B(bay,-d,2*throat,.55,y-.22,.214,0xc0c9c7)
    tag(bay,-d+.203,y+3.18,2.04,.35,0,'中央连廊  ↑','#31615e','#ffffff')
   }
-  for(const [l,r] of long?[[-w,bay-2.04],[bay+2.04,w]]:[[-w,w]]){
+  // Leave a full opening off the No. 3 wing's first corridor bay.
+  const parapets=long?[[-w,bay-2.04],[bay+2.04,w]]:id==='J4'?[[-w,-24.55],[-21.46,w]]:[[-w,w]]
+  for(const [l,r] of parapets){
    slab((l+r)/2,d-.04,r-l,.245,y-.05,.98,porcelain)
    B((l+r)/2,d,r-l,.095,y+1.09,.08,alloy)
   }
@@ -152,18 +179,29 @@ export function teachingWing(draw,origin,id,w,d,h,n,a){
    if(!long||Math.abs(u-bay)>2.26)B(u,d-.14,.305,.61,y,3.78,tile)
    if(j===m)break
    for(let q=1;q<=3;q++)if(!inDoor(u+q*pitch/4))B(u+q*pitch/4,-d-.037,.06,.105,y+1,1.95,ink,false)
-   if(!long||Math.abs(u+pitch/2-bay)>2.12)B(u+pitch/2,d,.051,.06,y+.87,.27,alloy,false)
+   const stairMouth=id==='J4'&&j===0
+   if(!stairMouth&&(!long||Math.abs(u+pitch/2-bay)>2.12))B(u+pitch/2,d,.051,.06,y+.87,.27,alloy,false)
    if(j%2===1&&j<m-1&&!inDoor(u))for(const s of [-1,1]){
     B(u,-d-.38,.83,.66,y+1.68+s*.49,.67,0xdadcdc)
     B(u,-d-.73,.65,.059,y+1.78+s*.49,.44,0x879aa1,false)
    }
-   if(!long&&j%2===0){
+   if(!long&&!stairMouth&&j%2===0){
     B(u+pitch/2,d+.22,3,.45,y+.56,.33,tile)
     for(let i=-2;i<=2;i++)draw.add(draw.orbG,P(u+pitch/2+i*.52,d+.42)[0],y+.96,P(u+pitch/2+i*.52,d+.42)[1],.44,.28+.1*Math.cos(i+k),.24,[0x547738,0x678747,0x82a755][(i+2+j)%3],a,0,0,false)
    }
    if(j%2===0)lamp(u+1,wall+1.38,y+3.56)
   }
+  if(id==='J4')tag(-23,d-.39,y+3.09,2.06,.36,pi,'庭院旋梯  ↓','#31615e','#ffffff')
   if(long)endWashrooms(f,y,wall,d,h-.25,false)
+  else{
+   washroom(f,y,wall,d,h-.25,plan.side,plan.wash,true)
+   // Align the stair opening with the doors on either side. The flight
+   // itself is set back behind a full-width, walkable landing.
+   const clear=2*(plan.half+.15)
+   B(plan.stair,wall,clear,.202,y+2.63,h-2.87,porcelain)
+   B(plan.stair,wall,clear,.249,y+2.61,.074,alloy)
+   tag(plan.stair,wall+.134,y+2.97,1.64,.36,0,(k+1)+'F  ·  楼梯','#315764','#ffffff')
+  }
   for(const [i,[l,r]] of groups.entries()){
    const width=r-l,u=(r+l)/2
    if(long&&width<7){
@@ -188,8 +226,11 @@ export function teachingWing(draw,origin,id,w,d,h,n,a){
    B(u,wall,windows,.12,y+2.26,.069,ink)
    for(let j=-3;j<=3;j++)B(u+j*windows/6,wall,.084,.15,y+1,1.67,ink)
    B(u,wall+.081,windows,.16,y+.91,.109,0x758786)
-   if(k===1)tag(l+1.82,wall+.11,y+3.01,1.74,.42,0,lab?'实验室':'教　室','#21645c','#ffffff')
-   classroom(f,l,r,wall,d,y,lab,k+i,3.6)
+   if(plan){
+    const room=(k+1)*100+plan.number(i)
+    for(const x of [l+1.82,r-1.82])tag(x,wall+.123,y+2.989,1.54,.359,0,'教室  '+room,'#21645c','#ffffff')
+   }else if(k===1)tag(l+1.82,wall+.11,y+3.01,1.74,.42,0,'教　室','#21645c','#ffffff')
+   classroom(f,l,r,wall,d,y,false,k+i,3.6)
   }
   if(bridge){
    const v=id==='J2'?3.32:-3.65
@@ -204,12 +245,17 @@ export function teachingWing(draw,origin,id,w,d,h,n,a){
   for(const t of [-1,1])slab(-22.5,t*(d-.02),5.76,.3,0,h*n+offset+.43,blue)
  }
  if(long){centralStair(draw,origin,h,n,d);veranda(draw,f,d,wings)}
- const [l,r]=groups[long?7:0]
- stop(flight,long?'临街教学楼 · 课室':lab?'实验楼 · 实验室':name+' · 课室',lab?'实验台、水龙头和器材':'从课室穿过门口到外廊，楼梯可上下楼',r-1.48,mid+(lab?0:1.31),stairY(1),-pi/2,{floor:long?3:2,eye:true})
- for(const [index,c] of centres.entries()){
-  const side=index===0?'西侧':index===centres.length-1?'东侧':'中间'
-  const key=long?(index===0?'west':'east'):flight+(index===0?'-stairs':'-east')
+ const [l,r]=groups[long?7:plan.side<0?0:3]
+ stop(flight,long?'临街教学楼 · 课室':name+' · 课室','从课室穿过门口到外廊，楼梯可上下楼',r-1.48,mid+1.31,stairY(1),-pi/2,{floor:long?3:2,eye:true})
+ for(const c of centres){
+  const side=c<0?'西侧':'东侧'
+  const key=long?(c<0?'west':'east'):flight+(c<0?'-stairs':'-east')
   stop(key,(long?'临街教学楼':name)+' · '+side+'楼梯','上半层后在平台右转，沿另一段上楼',c-1.02,3.24,stairY(0),pi,{minor:true,eye:true,tilt:.073,stair:side})
+ }
+ if(plan){
+  const t=plan.side,doorX=t*(plan.wash+washEntry),lane=d-1.44
+  stop(flight+'-hall',name+' · 二楼外廊','从外端往红顶连廊走，依次经过卫生间、楼梯和四间教室',t*(w-.78),lane+.54,stairY(1),-t*(pi/2+(bridge?.237:.382)),{eye:true,tilt:bridge?-.057:-.133})
+  stop(flight+'-wc',name+' · 二楼卫生间','从外廊进入，隔壁是通往一楼的楼梯',doorX,lane+.146,stairY(1),pi,{eye:true,tilt:.046,minor:true})
  }
  if(bridge)stop(flight+'-bridge',name+' · 连廊','从黄色连廊走进教学楼',-27.72,id==='J2'?4.44:-3.9,stairY(1),id==='J2'?1.98:1.48,{minor:true})
  f.finish()
@@ -219,9 +265,10 @@ function classroom(f,left,right,wall,d,y,lab,index,ceiling=3.6){
  const {M,S,solid,lamp,tag}=f, center=(wall-d)/2
  const frame=0x727f82,wood=0xd8aa74,leg=0x627c78
  const bottom=ceiling<3?.506:.71
- M(left+.135,center,.11,6.47,y+bottom,1.76,0x634f42)
- f.board(left+.208,center,y+bottom+1.195)
- M(left+.242,center,.23,6.46,y+bottom-.035,.046,0xadaba3)
+ const scale=lab?Math.min(1,(ceiling-bottom-.093)/2.39):1
+ M(left+.135,center,.11,6.47*scale,y+bottom,1.76*scale,0x634f42)
+ f.board(left+.208,center,y+bottom+1.195*scale,scale)
+ M(left+.242,center,.23,6.46*scale,y+bottom-.035,.046,0xadaba3)
  M(left+.3,center+1.62,.116,.268,y+bottom+.021,.05,0xb36c54)
  // Short-throw projector with ceiling arm and a small lens.
  const mounting=y+ceiling
@@ -238,33 +285,35 @@ function classroom(f,left,right,wall,d,y,lab,index,ceiling=3.6){
  }
  M((left+right)/2,-d+.252,right-left-.21,.094,mounting-.235,.082,0xb2b8ae)
  for(const t of [-1,1]){
-  M(left+.21,center+t*3.56,.29,.29,y+2.38,.48,0x364043)
-  M(right-.145,center+t*1.9,.09,3.34,y+.98,1.35,0x637b69)
-  for(let j=-2;j<3;j++)M(right-.2,center+t*1.9+j*.56,.035,.47,y+1.22,.79,[0xe5d7b1,0xc4dbe2,0xe7d1bb][(j+2+index)%3])
+  M(left+.21,center+t*(lab?3.22:3.56),.29,.29,y+Math.min(2.38,ceiling-.51),.48,0x364043)
+  M(right-.145,center+t*(lab?1.62:1.9),.09,lab?2.99:3.34,y+.98,1.35,0x637b69)
+  for(let j=-2;j<3;j++)M(right-.2,center+t*(lab?1.62:1.9)+j*.56,.035,.47,y+1.22,.79,[0xe5d7b1,0xc4dbe2,0xe7d1bb][(j+2+index)%3])
  }
  M(left+1.04,center,1.81,6.69,y,.09,0x977954)
  solid(left+1.32,center,.68,1.44,y+.09,.83,0xa57349)
  M(left+1.32,center,.79,1.55,y+.92,.061,wood)
  for(let i=0;i<3;i++)for(let j=-1;j<=1;j++)lamp(left+(right-left)*(.18+.32*i),center+j*2.89,y+ceiling-.1,1.54,.22)
  for(let i=0;i<2;i++){
-  const x=left+(right-left)*(.32+.35*i)
-  M(x,center,.071,.071,y+ceiling-.49,.45,frame)
-  M(x,center,.25,.25,y+ceiling-.55,.16,leg)
-  for(let k=0;k<3;k++)M(x+.36*Math.cos(k*2.094),center+.36*Math.sin(k*2.094),.81,.12,y+ceiling-.52,.039,tile,k*2.094)
+  const x=left+(right-left)*(.32+.35*i),lift=lab&&ceiling<3?.216:0
+  M(x,center,.071,.071,y+ceiling-.49+lift,.45-lift,frame)
+  M(x,center,.25,.25,y+ceiling-.55+lift,.16,leg)
+  for(let k=0;k<3;k++)M(x+.36*Math.cos(k*2.094),center+.36*Math.sin(k*2.094),.81,.12,y+ceiling-.52+lift,.039,tile,k*2.094)
  }
  if(lab){
   for(let i=0;i<3;i++)for(const t of [-1,1]){
-   const x=left+3.36+i*2.77,z=center+t*2.43
-   solid(x,z,1.1,3.31,y,.78,0x72999a)
-   M(x,z,1.22,3.44,y+.78,.088,0x333f48)
-   M(x+.58,z,.06,3.24,y+.15,.42,0xd9e4df)
-   for(let j=-1;j<2;j++){
+   const x=(left+right)/2+(i-1)*2.78,z=center+t*1.61
+   solid(x,z,1.1,2.03,y,.78,0x72999a)
+   M(x,z,1.22,2.12,y+.78,.088,0x333f48)
+   M(x+.58,z,.06,1.94,y+.15,.42,0xd9e4df)
+   for(const j of [-.52,.52]){
     M(x+.61,z+j,.04,.76,y+.61,.05,0x374c52)
     M(x+.92,z+j,.32,.32,y+.42,.094,0x64868d)
     M(x+.92,z+j,.084,.084,y,.44,leg)
    }
-   M(x,z-.91,.061,.064,y+.86,.31,0xbccacd)
-   M(x+.09,z-.91,.221,.06,y+1.14,.052,0xbccacd)
+   M(x,z-.75,.061,.064,y+.86,.31,0xbccacd)
+   M(x+.22,z-.5,.396,.458,y+.866,.012,0x8b9da2)
+   M(x+.22,z-.5,.313,.371,y+.878,.009,0x435360)
+   M(x+.03,z-.625,.06,.295,y+1.14,.052,0xbccacd)
    M(x,z+.47,.43,.64,y+.86,.061,0xe7e4d5)
    for(let j=0;j<3;j++)M(x,z+.27+j*.18,.097,.11,y+.92,.26,[0x76999d,0xbc803c,0x91ab9f][j])
   }

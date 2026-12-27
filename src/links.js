@@ -28,7 +28,7 @@ export const inner=outer.map(([x,z],i)=>{
 })
 export const corridor=[...outer,...inner.slice().reverse()]
 export const core=[...arc.slice(0,13),...inner]
-// The garage and the four open ground floors share one grade. The street
+// The garage, the lab corridor and the open ground floors share one grade. The street
 // classrooms stand over the garage, level with the wings' second floor.
 // The fifth entry is the long wing's own top storey, above the gallery roof.
 export const streetRise=2.32,verandaHeight=.725,storey=3.9

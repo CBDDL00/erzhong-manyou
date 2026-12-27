@@ -1,20 +1,22 @@
 import * as T from 'three'
-import {gallerySpiral} from './gallery-spiral'
+import {gallerySpiral,courtyardSpiral} from './gallery-spiral'
 import {floors} from './links'
 const level=k=>floors[k-1]
 // The red roof spans the two courtyards. Coordinates are in the J7 frame.
 // Each opening is aligned to a wing's actual corridor, not its centre line.
 export const redDoors=[
  {side:-1,v:-18.096,name:'博学楼 1 号'},
- {side:1,v:-19.232,name:'实验楼'},
+ {side:1,v:-26.702,name:'实验楼'},
  {side:1,v:14.951,name:'博学楼 3 号'},
- {side:-1,v:18.396,name:'博学楼 2 号'}
+ {side:-1,v:18.396,name:'博学楼 2 号'},
+ {side:1,v:18.64,name:'庭院旋梯',stair:true}
 ]
 const start=-34.45,end=41.55
 const cream=0xf0f0e9,steel=0x638598,maroon=0x883c3e
 export function redGallery(draw,{x,z,a},H){
  const f=draw.room(x,z,a),{B,M,S,slab,tag,lamp,zone,stop}=f
  gallerySpiral(draw,f)
+ courtyardSpiral(draw,f)
  const stone=[0xa8a8a0,0xadaea9,0xaaa9a4,0xb1b1aa,0xa7a9a6]
  // The 00:43 passage has open parapets, a recessed stretch for the red
  // boards, grey pavers and transverse white ribs. Keep all junctions clear.
@@ -99,11 +101,11 @@ export function redGallery(draw,{x,z,a},H){
   }
   for(let t of [-1,1]){
    let last=start
-   for(const {side,v,name} of redDoors){
+   for(const {side,v,name,stair} of redDoors){
     if(side!==t)continue
     returnWall(t,last,v-1.25,y)
     last=v+1.25
-    plate(t*3.295,v,.81,2.45,y-.007)
+    if(!stair)plate(t*3.295,v,.81,2.45,y-.007)
     for(const s of [-1,1])slab(t*3.136,v+1.245*s,.553,.097,y,2.87,cream)
     B(t*2.854,v,.25,2.57,y+2.82,.821,cream)
     tag(t*2.711,v,y+3.073,2.19,.4,t*Math.PI/2,name,'#30645d','#ffffff')
@@ -117,7 +119,7 @@ export function redGallery(draw,{x,z,a},H){
   B(0,end-.077,5.92,.167,y+3.42,.23,cream)
   B(0,-34.46,5.91,.138,y+2.78,.85,cream)
   tag(0,-34.384,y+3.073,2.74,.45,0,(k+1)+' 层  ·  中央连廊','#345961','#ffffff')
-  for(const [v,txt] of [[-21.67,'←  实验楼      1 号楼  →'],[10.52,'←  3 号楼      2 号楼  →'],[25.28,'↑   4 号楼   ·   临街外廊']]){
+  for(const [v,txt] of [[-22.4,'←  实验楼      1 号楼  →'],[10.52,'←  3 号楼      2 号楼  →'],[25.28,'↑   4 号楼   ·   临街外廊']]){
    B(0,v,3.14,.094,y+2.722,.533,maroon)
    for(const s of [-1,1])B(s*1.19,v,.034,.039,y+3.25,k===4?H-y-3.24:.41,steel)
    tag(0,v-.052,y+2.987,3.1,.506,Math.PI,txt,'#883c3e','#ffffff')
@@ -125,7 +127,7 @@ export function redGallery(draw,{x,z,a},H){
   }
  }
  for(let t of [-1,1]){
-  for(const v of [-33.94,-25.4,-21.49,-15.45,-9.1,-1.6,5.96,12.36,20.84,25.5,31.58,36.83,40.98]){
+  for(const v of [-33.94,-24.9,-21.49,-15.45,-9.1,-1.6,5.96,12.36,20.84,25.5,31.58,36.83,40.98]){
    // Raise a post over the roadway at the two crossings.
    const b=(v> -10&&v<3||v>25&&v<33)?level(1)-.26:0
    slab(t*2.798,v,.379,.387,b,H-b,cream)
