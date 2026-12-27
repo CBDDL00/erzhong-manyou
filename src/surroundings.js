@@ -258,6 +258,24 @@ export function surroundings(parent){
  for(const [x,z,h] of [[204,194,10],[209,195,12],[214,195,9],[204,199,12.5],
   [209,202,11],[205,206,10],[210,209,12.4],[216,201,8.5],[208,216,11],
   [216,211,9],[212,221,10.6],[201,211,8.3]])tree(x,z,h)
+ // Western skyline framed by 518. Only the apparent heights and bearings
+ // relative to the observatory are known. Keep these outside the survey.
+ block(-95,101,21,18,23,.14)
+ block(-81,120,17,21,17,.14)
+ {
+  const house=local(-72,76,.14),roof=0x465464,wall=0xcac6b9
+  house(0,0,16,27,-.6,72,wall)
+  house(0,0,16.4,26.8,71.4,3.1,roof)
+  house(2,0,14,8.5,0,77.2,wall)
+  for(let i=0;i<5;i++)house(2,0,14-i*1.4,9-i,77.2+i,1.02,roof)
+  for(let i=0;i<24;i++)for(let j=-3;j<=3;j++)
+   house(Math.abs(j)<=1?9:8,j*3.85,.24,1.86,2+3*i,1.68,0x586777)
+  const tower=local(-68,18,.14),edge=0x536778
+  tower(0,0,13,12,-.6,79,0x638194)
+  for(const s of [-1,1])tower(0,s*5.76,13.4,.85,0,81.5,edge)
+  tower(0,0,13.4,12.4,80.23,1.27,edge)
+  for(const h of [24,49,74,78])tower(0,0,13.17,11.8,h,.71,edge)
+ }
  const material=new T.MeshLambertMaterial({flatShading:true})
  for(const {g,it} of bins.values()){
   let mesh=new T.InstancedMesh(g,material,it.length)

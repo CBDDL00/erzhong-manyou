@@ -1,6 +1,6 @@
 import {chromium} from 'playwright-core'
 import {strict as assert} from 'node:assert'
-import {mkdirSync} from 'node:fs'
+import {mkdirSync,readFileSync} from 'node:fs'
 import {serve} from '../scripts/serve.mjs'
 
 const target=process.argv.slice(2).find(a=>/^https?:/.test(a))
@@ -158,9 +158,19 @@ try {
       const downloading=p.waitForEvent('download')
       await press('#export')
       const file=await (await downloading).path()
+      const exported=JSON.parse(readFileSync(file,'utf8'))
+      assert.ok((await p.title()).endsWith(exported.model))
       await p.setInputFiles('#jsonFile',file)
       await p.waitForFunction(()=>document.getElementById('feedback').textContent.includes('重复'))
       assert.equal(await p.textContent('#count'),'1')
+      // Import both a previous release's notes and points on the new lowered road.
+      async function importMarker(model,marker,count){
+        const data={...exported,model,markers:[{...exported.markers[0],...marker}]}
+        await p.setInputFiles('#jsonFile',{name:'review.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))})
+        await p.waitForFunction(n=>document.getElementById('count').textContent===String(n),count)
+      }
+      await importMarker('V3.9.6',{note:'Earlier campus review'},2)
+      await importMarker(exported.model,{position:{x:331.42,y:-2.905,z:104.63},note:'Lower road'},3)
       assert.deepEqual(errors,[])
       console.log(name,'PASS: campus, walk, jump, visit, flight, review roundtrip','and avatar + outfits')
     }catch(e){

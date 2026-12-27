@@ -185,6 +185,14 @@ export function teachingWing(draw,origin,id,w,d,h,n,a){
     B(u,-d-.38,.83,.66,y+1.68+s*.49,.67,0xdadcdc)
     B(u,-d-.73,.65,.059,y+1.78+s*.49,.44,0x879aa1,false)
    }
+   if(long&&u>12&&u<45){
+    B(u+pitch/2,d+.171,pitch-.3,.296,y+.72,.226,porcelain)
+    for(let i=1;i<=7;i++){
+     const [x,z]=P(u+i*pitch/8,d+.284),t=i*2.4+j+k*3
+     draw.add(draw.orbG,x,y+.948,z,.33,.12+.046*Math.cos(t),.21,Math.sin(t)>0?0x728d43:0x53743d,t,0,0,false)
+     if(Math.cos(t)>.04)draw.add(draw.orbG,x,y+.763,z+.103,.087,.224+.11*Math.cos(t),.095,0x608240,t,0,.21,false)
+    }
+   }
    if(!long&&!stairMouth&&j%2===0){
     B(u+pitch/2,d+.22,3,.45,y+.56,.33,tile)
     for(let i=-2;i<=2;i++)draw.add(draw.orbG,P(u+pitch/2+i*.52,d+.42)[0],y+.96,P(u+pitch/2+i*.52,d+.42)[1],.44,.28+.1*Math.cos(i+k),.24,[0x547738,0x678747,0x82a755][(i+2+j)%3],a,0,0,false)
@@ -510,6 +518,10 @@ function veranda(draw,f,d,wings){
   S(m,v-.18,r-l,.15,y+.43,y+1.14)
   for(let u=l+.15;u<r;u+=.48){
    const [x,z]=P(u,v-.17)
+   if(u>18&&u<40&&Math.sin(4.6*u)>.19){
+    const [px,pz]=P(u,v+.12)
+    draw.add(draw.orbG,px,y+.42,pz,.125,.21+.13*Math.sin(2*u),.106,0x638042)
+   }
    draw.add(draw.ballG,x,y+.564,z,.28,.12+.053*Math.sin(u*8),.18,0x67863f)
    if(Math.sin(u*12)>.43)draw.add(draw.orbG,x,y+.69,z,.06,.046,.06,0xd5778f)
   }
@@ -585,9 +597,21 @@ export function streetDetails(draw){
   }
  }
  dormSlope(draw,f)
+ // The taller planting follows the retaining wall opposite the ramp.
+ // Keep the low kerb and the approach to the return stair clear.
+ for(let i=0;i<36;i++){
+  const u=39.8+i*.857,[x,z]=P(u,2.14)
+  draw.add(draw.ballG,x,.84+.22*Math.sin(i),z,.89,.7,.66,0x395b32,i)
+  if(i%5!==0)continue
+  for(let j=-1;j<=1;j++){
+   const h=5.1+1.16*Math.cos(i+j),[px,pz]=P(u+.28*j,2.18)
+   draw.tube(px,pz,.084,.32,h,0x534934)
+   for(let k=0;k<3;k++)draw.add(draw.orbG,px+.97*Math.sin(i+k+j),h+.43+k*.69,pz+.65*Math.cos(k*3),1.7,1.54,1.32,[0x294933,0x365735,0x486333][k],i+j)
+  }
+ }
  // Lower landscaping and uneven tree silhouettes, keeping both camera rays open.
  for(let i=30;i<69;i+=.57){
-  if(openingInHedge(i)||Math.abs(i-40.64)<2.08||Math.abs(i-65.95)<1.97)continue
+  if(i>53.7&&i<67.6||openingInHedge(i)||Math.abs(i-40.64)<2.08||Math.abs(i-65.95)<1.97)continue
   const [x,z]=P(i,-9.64)
   draw.add(draw.orbG,x,.255,z,.47,.236,.43,Math.cos(i)<0?0x44603d:0x5b6734)
   if(Math.sin(7*i)>.26)draw.add(draw.orbG,x,.464,z,.118,.12,.108,0xc56982)

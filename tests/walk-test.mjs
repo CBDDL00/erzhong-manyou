@@ -14,13 +14,14 @@ const result=await build({stdin:{contents:`
  import {bay,wings,photoDoor,eastDoor,outsideSteps} from './long-plan'
  import {stoneWay} from './stone-lane'
  import {nearHistoryNote} from './school-history'
- import {updateDoors} from './interiors'
+ import {canSwipe,swipeCard} from './bowen-dorm'
+ import {updateDoors,updateRooms} from './interiors'
  import {galleryStep,courtyardStep} from './gallery-spiral'
  import {gardenPaths} from './north-garden'
  import {spiralPoint} from './art-stair'
  import {gymPath} from './gym'
  import {locator} from './locator'
- import {backLane} from './east-road'
+ import {backLane,atTower} from './east-road'
  import {drop,lab,roadZ,hallRoute,hallRoad} from './lower-road'
  import {campus,boundary,solids,inside,steps} from './world'
  import {ground,resolve} from './player'
@@ -36,7 +37,7 @@ const result=await build({stdin:{contents:`
   const hit=ray.intersectObject(surface,false)[0]
   return new Color().fromBufferAttribute(surface.geometry.attributes.color,hit.face.a)
  }
- export {drop,lab,roadZ,surfaceColor,hallRoad,hallRoute,gardenPaths,galleryStep,courtyardStep,boundary,bay,wings,photoDoor,eastDoor,outsideSteps,nearHistoryNote,updateDoors,spiralPoint,stoneWay,gymPath,locator,backLane,s,ground,resolve,stops,insideLevel,solids,inside,steps}
+ export {canSwipe,swipeCard,updateRooms,atTower,drop,lab,roadZ,surfaceColor,hallRoad,hallRoute,gardenPaths,galleryStep,courtyardStep,boundary,bay,wings,photoDoor,eastDoor,outsideSteps,nearHistoryNote,updateDoors,spiralPoint,stoneWay,gymPath,locator,backLane,s,ground,resolve,stops,insideLevel,solids,inside,steps}
 `,resolveDir:process.cwd()+'/src'},platform:'node',bundle:true,format:'cjs',write:false,loader:{'.glb':'binary'}})
 const out={}
 new Function('module','require',result.outputFiles[0].text)(out,createRequire(import.meta.url))
@@ -51,6 +52,10 @@ for(const p of stops.values()){
  loc.update()
  const name=ui.get('place').textContent
  assert(name,'missing map label for '+p.id)
+ if(p.id==='boai-lane')assert.match(name,/博爱楼与礼堂之间/)
+ if(p.id==='boai-side'||p.id==='boai-arcade')assert.match(name,/博爱楼/)
+ if(p.id==='dorm')assert.match(name,/518 宿舍/)
+ if(p.id==='window'||p.id==='dorm-balcony')assert.match(name,/518 阳台/)
  if(p.id==='lab-ground')assert.match(name,/实验楼 · 一楼大走廊/)
  if(p.id==='lab-link')assert.match(name,/实验楼 · 二楼大走廊/)
  if(p.id==='lab-store')assert.match(name,/地下杂物间/)
@@ -377,6 +382,31 @@ gap=connect('return down gap',gap,roadPt(81.6,2.04))
 check('ramp returns to road',Math.abs(gap.y-2.415)<.03,gap)
 }
 console.log('residence lane, two-turn stair and gated dorm slope, both ways')
+// Cross the pond, enter Boya, turn into the arcade, then come back
+// through the same moving leaves. The history museum remains separate.
+const boyaDoor=stops.get('boya-door')
+const boyaRoute=[[181.17,133.4],[170.88,129],[169.48,129.72],[164.1,129.72],[164.1,138],[164.1,144]]
+let boya={x:181.17,z:133.4,y:.095}
+for(const pt of boyaRoute.slice(1))boya=connect('north bridge to Boya arcade',boya,pt)
+for(const pt of boyaRoute.slice(0,-1).reverse())boya=connect('Boya arcade to north bridge',boya,pt)
+const foyer=walk('Boya entrance from visit menu',boyaDoor,7.7)
+assert.match(insideLevel(foyer.x,foyer.z,foyer.y)?.name,/博雅楼/)
+walk('leave Boya foyer',foyer,-7.7)
+{
+ const base=stops.get('boai-side'),landing=stops.get('boai-arcade')
+ for(const side of [-1.85,0,1.85]){
+  const dx=side*Math.cos(base.turn),dz=-side*Math.sin(base.turn)
+  const start={...base,x:base.x+dx,z:base.z+dz}
+  const top=walk('Boai central steps '+side,start,8.36)
+  check('Boai central landing',Math.hypot(top.x-landing.x-dx,top.z-landing.z-dz,top.y-1.5)<.04,top)
+  const street=walk('Boai descent '+side,top,-8.36)
+  check('Boai street',Math.hypot(street.x-start.x,street.z-start.z,street.y-start.y)<.04,street)
+ }
+ const start=stops.get('boai-lane')
+ const rear=connect('south drive to rear lane',start,out.exports.hallRoad[2])
+ check('southern approach grade',Math.abs(rear.y-(.095-out.exports.drop))<.02,rear)
+ connect('back to southern approach',rear,[start.x,start.z])
+}
 const museum=stops.get('history'),nearNote=out.exports.nearHistoryNote
 assert.ok(!nearNote(museum))
 const noteSpot=walk('approach inscription',museum,2.8)
@@ -708,6 +738,7 @@ check('bottom of slope',Math.abs(rampUser.y-2.415)<.02,rampUser)
 const streetPoint=(u,v)=>{const [x,z]=j5Point(u,v);return {x,z,y:2.415}}
 for(const v of [8.4,9.16])connect('ramp edge',streetPoint(31.18,v),j5Point(41.52,v))
 connect('access to stone table',streetPoint(37.14,14.95),j5Point(37.14,13.12))
+for(const v of [16.8,18.55,20.3])connect('Shuren lane past paired trees',streetPoint(47,v),j5Point(23,v))
 connect('table sidewalk',streetPoint(22,14.95),j5Point(54,14.95))
 for(const u of [56.3,58.45,60.49])connect('room between buildings',streetPoint(u,6.5),j5Point(u,-6.25))
 let lunch=stops.get('food-lane')
@@ -794,32 +825,124 @@ for(const bays of wings){
 console.log('classroom and office doorways in both directions',openings)
 walk('classroom to photo viewpoint',stops.get('street-class'),7.45,Math.PI/2,true)
 walk('ground floor aisle',stops.get('street-class'),5.06)
-for(const [id,len] of [['bowen-door',21.22],['seminar-door',13.5],['dorm-door',10.82]]){
+for(const [id,len] of [['bowen-door',21.22],['seminar-door',12.8],['dorm-door',8.32]]){
  const start=stops.get(id)
  const dest=walk(id,start,len,0,true)
  walk(id+' return',dest,-len)
 }
-const entry=walk('bowen lobby',stops.get('bowen-door'),23.26)
-const backHall=walk('bowen to stair aisle',entry,-12.07,-Math.PI/2)
-const startBowen=walk('bowen to bottom step',backHall,2.33)
-let bw=stops.get('bowen-stairs')
-check('stair joins dining room',Math.hypot(startBowen.x-bw.x,startBowen.z-bw.z)<.09,bw)
+// The 3.9.7 east wall closes the old inclined link on the second floor.
+{
+ const a=.137,x=325.59+24.79*Math.cos(a)-5.12*Math.sin(a),z=160.01+24.79*Math.sin(a)+5.12*Math.cos(a)
+ const [xx,zz]=resolve(x,z,3.045)
+ check('J4 east wall',Math.hypot(xx-x,zz-z)>.035,{x,y:3.045,z})
+}
+check('no pillar through wash trough',!solids.some(b=>b.hi>5.83&&inside(359.4,192.58,b.pts)),{x:359.4,y:5.836,z:192.58})
 const lobby=walk('porch to central stairs',onPorch(bay+1.02),1.36)
 check('porch joins teaching stairs',Math.hypot(lobby.x-stops.get('long-stairs').x,lobby.z-stops.get('long-stairs').z)<.09,lobby)
 
-for(let floor=1;floor<=4;floor++){
- bw=walk('bowen up '+floor,bw,10.41,0,true)
- check('bowen floor '+floor,Math.abs(bw.y-[0,3.69,6.91,10.437,13.965][floor])<.024,bw)
- if(floor<4){
-  bw=walk('bowen turn',bw,2.32,-Math.PI/2)
-  bw=walk('bowen bypass',bw,-10.41)
-  bw=walk('bowen flight',bw,-2.32,-Math.PI/2)
+const tower=out.exports.atTower
+let bw=stops.get('dorm-entry')
+const go=(u,v)=>{bw=connect('residence '+u+','+v,bw,tower(u,v))}
+go(-6.2,18.21)
+out.exports.updateDoors(bw,.1)
+function blockedAt(label,u,v,y){
+ const [x,z]=tower(u,v),[xx,zz]=resolve(x,z,y)
+ check(label,Math.hypot(xx-x,zz-z)>.035,{x,y,z})
+}
+blockedAt('closed west window above the canteen',-15.04,-11.07,3.69)
+blockedAt('left gate closed',-7.8,17.59,2.415)
+blockedAt('right gate closed',-6.2,17.59,2.415)
+blockedAt('wall facing left gate',-7.8,14.51,2.415)
+blockedAt('closed canteen return',-5,4.03,.65)
+blockedAt('blind second landing',-5.16,15.35,4.63)
+for(const v of [-9,-5,-2]){
+ const [x,z]=tower(4.27,v)
+ check('no dining stairs',ground(x,z,.65)===.65&&ground(x,z,3.69)===3.69,{x,z,y:.65})
+}
+check('reader',out.exports.canSwipe()&&out.exports.swipeCard(),bw)
+out.exports.updateDoors(bw,.25)
+go(-6.2,15.68)
+out.exports.updateDoors(null,5)
+blockedAt('gate relocks',-6.2,17.59,2.415)
+go(-6,15.35)
+go(-6,9.64);go(-8,9.64);go(-8,15.35)
+check('blind landing height',Math.abs(bw.y-4.63)<.02,bw)
+go(-6,15.35);go(-6,7.35)
+for(let i=2;i<=4;i++){
+ check('upper landing '+i,Math.abs(bw.y-[0,4.63,6.91,10.437,13.965][i])<.024,bw)
+ if(i<4){go(-8,7.35);go(-8,13.07);go(-6,13.07);go(-6,7.35)}
+}
+const dormMid=1.68
+go(0,7.35);go(0,dormMid)
+const roomFloor=bw.y
+const roomGo=(x,d)=>go(-2.2-d,dormMid-x)
+const fixture=(name,x,d)=>blockedAt(name,-2.2-d,dormMid-x,roomFloor)
+blockedAt('previous central bay now closed',-2.06,-4.64,roomFloor)
+blockedAt('fourth floor stays closed',-2.06,dormMid,10.437)
+assert(!s.getObjectByName('518 宿舍'),'518 detail loaded before first visit')
+out.exports.updateRooms(bw,false)
+const dormLeaf=s.getObjectByName('518 左铰链金属门')
+assert(dormLeaf&&s.getObjectByName('518 洗手台镜面')?.isReflector)
+for(const side of ['左','右']){
+ const sash=s.getObjectByName('518 '+side+'外开窗')
+ assert(sash?.isMesh&&sash.position.z< -9.05,'casement beyond the sill')
+ assert(side==='左'?sash.rotation.y>0:sash.rotation.y<0)
+}
+out.exports.updateDoors(null,1)
+assert.equal(dormLeaf.rotation.y,0)
+fixture('closed 518 leaf',0,-.12)
+const direct=walk('518 direct to balcony',stops.get('dorm'),6.17)
+check('through left slider',insideLevel(direct.x,direct.z,direct.y)?.name.includes('518 阳台'),direct)
+roomGo(0,.75)
+assert.equal(dormLeaf.rotation.y,pi/2)
+fixture('inward leaf on the left',-.46,.64)
+fixture('phone shelf',-1.03,.47)
+roomGo(0,3.8)
+roomGo(-.5,3.8);roomGo(-.5,1.12);roomGo(-.904,1.12)
+assert.equal(dormLeaf.rotation.y,0)
+roomGo(-.5,1.12);roomGo(-.5,3.8);roomGo(0,3.8)
+for(const side of [-1,1]){
+ fixture('four-door locker',side*1.3,1.13)
+ fixture('lower bunk',side*.92,2.5)
+ roomGo(side*1.514,3.8)
+ check('climbed shared steps',Math.abs(bw.y-roomFloor-1.68)<.01,bw)
+ for(const d of [2.53,5.07]){
+  roomGo(side*1.514,d)
+  check('upper bunk',Math.abs(bw.y-roomFloor-1.68)<.01,bw)
+  roomGo(side*1.514,3.8)
+ }
+ roomGo(0,3.8)
+ check('back in aisle',Math.abs(bw.y-roomFloor)<.01,bw)
+}
+fixture('solid white pier',-1.32,6.12)
+fixture('stacked sliding panels',.43,6.12)
+fixture('window parapet',1.52,6.12)
+roomGo(0,5.51);roomGo(-.46,5.51);roomGo(-.46,6.83)
+for(const d of [6.83,7.97]){
+ roomGo(-.46,d);roomGo(-1.78,d);roomGo(-.46,d)
+}
+fixture('shower partition',-1.77,7.25)
+fixture('double basin',1.19,7.37)
+fixture('stone sill',-.2,8.31)
+roomGo(-.46,7.62);roomGo(.46,7.62)
+check('bowen window',Math.hypot(bw.x-stops.get('window').x,bw.z-stops.get('window').z)<.12,bw)
+roomGo(-.46,7.34);roomGo(-.46,5.5);roomGo(0,5.5);go(0,dormMid);go(0,-4.64)
+out.exports.updateRooms(stops.get('north-gate'),false)
+assert(!s.getObjectByName('518 宿舍').visible)
+for(let i=4;i>=2;i--){
+  // Cross the shared floor and the recessed end on every residential level.
+  const floorY=bw.y
+  go(5.52,-4.64);go(0,7.35);go(5.52,-15.5)
+  blockedAt('east room wall',6.18,-4.64,floorY)
+  for(const v of [7.28,8.2])blockedAt('washer',7.56,v,floorY)
+  go(-9.08,-10.35);go(-9.08,-15.5)
+  check('open residence '+(i+1),Math.abs(bw.y-floorY)<.02,bw)
+  go(7.05,-15.5);go(5.52,-15.5);go(5.52,7.74);go(7,7.74);go(-1.13,8.55);go(0,7.35);go(-6,7.35)
+ if(i>2){
+  go(-6,13.07);go(-8,13.07);go(-8,7.35);go(0,7.35);go(0,-4.64)
  }
 }
-bw=walk('bowen to corridor',bw,-4.54,Math.PI/2)
-bw=walk('bowen to room door',bw,-4.45)
-bw=walk('bowen to fifth floor window',bw,-9.9,Math.PI/2,true)
-bw=walk('bowen panorama',bw,3.12)
-check('bowen window',Math.hypot(bw.x-stops.get('window').x,bw.z-stops.get('window').z)<.44,bw)
+go(-6,15.35);go(-8,15.35);go(-8,9.64);go(-6,9.64);go(-6,15.35)
+go(-7.8,15.5);go(-7.8,22)
 console.log('spawns',stops.size,'failures',failed)
 assert.equal(failed,0)

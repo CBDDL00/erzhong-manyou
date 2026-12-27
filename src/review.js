@@ -1,8 +1,12 @@
 import {Raycaster,Vector2,Vector3} from 'three'
+import {version} from '../package.json'
+import {drop} from './lower-road'
 
 const $=id=>document.getElementById(id)
 const schema='zh2-campus-review/v1'
 const key='zh2.review.v1'
+// The road behind the auditorium and the lab garage are below campus zero.
+const lowestGround=-drop
 const rounded=n=>Math.round(n*1000)/1000
 const vector=({x,y,z})=>({x:rounded(x),y:rounded(y),z:rounded(z)})
 const vec=v=>new Vector3(v.x,v.y,v.z)
@@ -16,7 +20,7 @@ function decode(raw){
  const result=data.markers.map(m=>{
   if(!Number.isSafeInteger(m.id)||m.id<1||m.id>10000000||!valid(m.position)||!valid(m.view?.eye)||!valid(m.view.direction)
     ||!Number.isFinite(m.view.fov)||m.view.fov<20||m.view.fov>95||typeof m.note!=='string'||!m.note.trim()||m.note.length>2000
-    ||m.position.x<0||m.position.x>440||m.position.z<0||m.position.z>311||m.position.y<-.1||m.position.y>100
+    ||m.position.x<0||m.position.x>440||m.position.z<0||m.position.z>311||m.position.y<lowestGround-.1||m.position.y>100
     ||vec(m.view.direction).length()<.9||vec(m.view.direction).length()>1.1)throw Error()
   const date=s=>typeof s==='string'&&s.length<40&&Number.isFinite(Date.parse(s))?s:time()
   return {id:m.id,location:String(m.location||'校园').slice(0,40),position:vector(m.position),note:m.note,
@@ -32,7 +36,7 @@ export function reviews({canvas,camera,targets,map,toast,stop,redraw,goTo,render
  const ray=new Raycaster(),projected=new Vector3()
  let items=[],pins=[],visible=true,armed=false,hot=0,next=1,draft=null,returnList=false,stored=true
  function serialize(){
-  return JSON.stringify({format:schema,campus:'珠海市第二中学 · 人民东路校区',model:'V3.9.6',base:'V3.9',
+  return JSON.stringify({format:schema,campus:'珠海市第二中学 · 人民东路校区',model:'V'+version,base:'V3.9',
    coordinates:'模型坐标，米。X 向东，Y 为高度，Z 向南。position 是所点表面，view.eye 是相机位置，view.direction 为视线方向。location 为附近地名。',exportedAt:time(),markers:items},null,2)
  }
  try{
@@ -106,7 +110,7 @@ export function reviews({canvas,camera,targets,map,toast,stop,redraw,goTo,render
   ray.setFromCamera(new Vector2(x*2-1,1-y*2),camera)
   ray.near=camera.near;ray.far=camera.far
   // Exclude the background, lights and character, including invisible sky geometry.
-  const hit=ray.intersectObjects(targets.filter(t=>t.visible),true).find(h=>h.object.visible&&h.point.y>=-.05&&projected.copy(h.point).project(camera).z>=-1)
+  const hit=ray.intersectObjects(targets.filter(t=>t.visible),true).find(h=>h.object.visible&&h.point.y>=lowestGround-.05&&projected.copy(h.point).project(camera).z>=-1)
   if(!hit){toast('没有点到校园，请点建筑或地面');return}
   const position=vector(hit.point)
   draft={id:draft?.id??next,location:map.area(position.x,position.z,position.y),position,note:draft?.note??'',

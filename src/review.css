@@ -134,3 +134,6 @@ body:has(#historyNote:not([hidden])) #hint{visibility:hidden}
 #historyNote:not([hidden]){animation:noteIn .2s ease-out}
 @keyframes noteIn{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){#historyNote:not([hidden]){animation:none}}
+
+#dormCard{position:fixed;left:50%;bottom:24%;transform:translateX(-50%);z-index:7;padding:12px 23px;border:1px solid #98e4d1;border-radius:24px;color:white;background:#105b55;box-shadow:0 3px 16px #10262755;font-weight:600;cursor:pointer}
+#dormCard[hidden]{display:none}

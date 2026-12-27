@@ -1,3 +1,4 @@
+import {canSwipe,swipeCard} from './bowen-dorm'
 import {landscapeControls} from './landscape'
 import {nearHistoryNote} from './school-history'
 import {stops,updateRooms,updateDoors} from './interiors'
@@ -430,6 +431,7 @@ addEventListener('keydown',e=>{
  if(e.code==='KeyG'&&!e.repeat){visitGallery();return}
  if(!walk&&!flying)return
  if(['ArrowUp','ArrowDown','ArrowRight','ArrowLeft','Space'].includes(e.code))e.preventDefault()
+ if(e.code==='KeyE'&&!flying&&!e.repeat&&canSwipe()){useCard();return}
  if(e.code==='Space'&&!e.repeat&&!flying)player.jump()
  if(e.code==='KeyR'){if(flying){setProjection(58,.09);air.reset()}else {player.reset();syncMode()}}
  player.keys.add(e.code)
@@ -507,13 +509,14 @@ const groups=[
  ['教学楼连廊与中梯',['red','red-spiral','red-turn','court-spiral','court-turn','red-boards','book-shelf','palm-court','red-west','red-south','long-link','clock','long-stairs','down-garage','garage-stairs']],
  ['临街教学楼的两面',['ramp','stone','food-lane','high-side','garage','garage-in','garage-slope']],
  ['学生公寓与宿舍高台',['houde-lane','houde','houde-deck-stairs','dorm-brick','dorm-bend','dorm-rise','houde-in','edg','terrace','under-dorm','market','dorm-court']],
- ['艺术楼与旋梯',['arts-name','art','history','art-gate','art-gallery','art-return']],
+ ['艺术楼与旋梯',['arts-name','boya-door','art','history','art-gate','art-gallery','art-return']],
  ['运动场与体育馆',['track-corner','bank-steps','mural','north-arc','north-seats','west-stand','gym-open','gym-end','tower-door','tower-up','tower-desk','gym','gym-second','gym-top','hockey','gym-path']],
  ['实验楼与立身路',['lab-ground','lab-first','lab-link','lab','lab-down','lab-store','lab-window','lab-entry','lab-garage','red-foot','hall-lane']],
  ['博闻楼后方道路',['rear-bend','rear-road','rear-annex']],
  ['博学楼 1 至 3 号',['j2-hall','j2','j3-hall','j3','j4-hall','j4']],
  ['树人路与教学区',['j2-ground','honours','north-garden','street-corner','street','street-east','street-class','office','long']],
- ['博闻楼',['bowen-front','new-view','bowen','seminar','dorm','window']],
+ ['博闻楼',['bowen-front','new-view','bowen','seminar','dorm-entry','dorm-3f','dorm-4f','dorm-5f','dorm-door','dorm','dorm-balcony','window']],
+ ['博爱楼与礼堂之间',['boai-lane','boai-side','boai-arcade']],
  ['礼堂与地下排练室',['hall-foyer','hall','hall-side','hall-up','hall-balcony','stage','hall-hidden','hall-cellar','studio']],
  ['校园公共空间',['library','volley','volley-steps']]
 ]
@@ -556,6 +559,11 @@ for(const [title,ids] of groups){
   $('choices').append(row)
  }
 }
+const cardButton=$('dormCard')
+function useCard(){
+ if(swipeCard()){cardButton.hidden=true;toast('学生卡验证通过 · 请通行')}
+}
+cardButton.onclick=useCard
 const historyNote=$('historyNote')
 function tick(now){
  let dt=Math.min(.095,(now-last)*.001);last=now
@@ -589,6 +597,7 @@ function tick(now){
  camera.updateMatrixWorld();if(!walk&&!flying)locate()
  galleryUI()
  updateDoors(walk&&!flying?player.p:null,dt)
+ if(cardButton.hidden===canSwipe())cardButton.hidden=!canSwipe()
  const nearNote=nearHistoryNote(flying?air.p:walk?player.p:null,!historyNote.hidden)
  if(historyNote.hidden===nearNote)historyNote.hidden=!nearNote
  if(mobile&&(!mono||walk||flying))updateSigns(camera.position,hd)

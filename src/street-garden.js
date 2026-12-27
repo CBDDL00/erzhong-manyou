@@ -63,6 +63,48 @@ function stoneSets(draw,f){
  }
 }
 
+// Photo from the east end of Shuren Road: the table sits between the
+// tree bed and the short steps. Keep the low landing open on the west.
+function rampGarden(draw,f){
+ const {B,S,P}=f
+ const {add,ballG,orbG,tube}=draw
+ const kerb=0xbbb8a7
+ B(33.96,12.06,3.34,3.86,.068,.178,0x62543a)
+ S(33.96,12.06,3.34,3.86,.04,.32)
+ for(const t of [-1,1]){
+  B(33.96+t*1.67,12.06,.15,4.02,.051,.263,kerb)
+  B(33.96,12.06+t*1.94,3.34,.15,.051,.263,kerb)
+ }
+ for(let j=0;j<19;j++){
+  const [x,z]=P(32.48+j*.163,13.63+.063*Math.sin(j))
+  add(orbG,x,.38,z,.24,.18+.056*Math.cos(j),.29,[0x967136,0x956139,0x787138][j%3],j)
+ }
+ // Tall trunks with high forks keep the windows visible below the canopy.
+ for(const [u,v,r,h] of [[33.07,12.94,.36,11.93],[34.76,12.16,.41,12.73]]){
+  const [x,z]=P(u,v)
+  tube(x,z,r,.21,h-.17,0x564331)
+  for(let j=0;j<6;j++){
+   const a=j*1.047
+   add(orbG,x+r*Math.cos(a),.38,z+r*Math.sin(a),.25,.67,.17,0x59472f,a,0,.39)
+  }
+  for(let i=0;i<9;i++){
+   const a=i*2.4+u,dx=Math.cos(a),dz=Math.sin(a),l=1.5+i*.26
+   const y=h+.78*Math.sin(i*1.8)
+   add(rod,x+.5*l*dx,y-1.17,z+.5*l*dz,.101,Math.hypot(l,2.46),.101,0x524431,a,0,-Math.atan2(l,2.46))
+   add(ballG,x+l*dx,y,z+l*dz,2.13,1.58+.5*Math.cos(a),1.98,[0x436333,0x345532,0x55703d,0x456140][i%4],a)
+   add(orbG,x+(l+1.4)*dx,y-.51,z+(l+1.4)*dz,1.12,.91,1.19,0x53733d,a)
+  }
+ }
+ // Paved approaches to the steps and the seating recess.
+ B(42,12.06,6.88,4.81,.043,.042,0x82847e,false)
+ B(40.36,12.95,2.42,1.64,.085,.006,0xb2a16f,false)
+ for(let j=0;j<11;j++)B(39.28+.215*j,12.95,.019,1.61,.091,.003,0x867957,false)
+ B(43.9,14.2,3.18,.32,.086,.006,0x6d756f,false)
+ // White sidelines and a shallow segmented speed hump beside the tree bed.
+ for(const v of [16.28,20.87])B(32.2,v,27.4,.093,.083,.009,0xe7e2cb,false)
+ for(let i=0;i<21;i++)B(36.42,16.41+i*.216,.32,.212,.082,.035,i%2?0x414442:0xd7a445,false)
+}
+
 function accessSign(draw,f,u,v){
  const [x,z]=f.P(u,v)
  const canvas=document.createElement('canvas');canvas.width=canvas.height=256
@@ -122,6 +164,14 @@ export function gardenAccess(draw,f,edge,high,eastStep){
    draw.tube(...P(u,v),.024,h+.092,.918,stainless)
    draw.tube(...P(u,v),.056,h+.102,.034,slate)
   }
+  // Vertical infill panels below the continuous polished handrail.
+  strip(l,r,v-.021,.042,.18,.037,slate)
+  strip(l,r,v-.021,.042,.86,.037,slate)
+  for(let i=1;i<n*8;i++){
+   if(i%8===0)continue
+   const u=l+(r-l)*i/(n*8)
+   B(u,v,.024,.024,level(u)+.21,.66,0x647071,false)
+  }
   const [x,z]=P((l+r)/2,v),angle=Math.atan2(dy,r-l)
   for(const b of [.711,1.012]){
    const radius=b>.9?.034:.026
@@ -144,6 +194,7 @@ export function gardenAccess(draw,f,edge,high,eastStep){
    const r=t>.9?.034:.026
    draw.add(rod,x,h+t,z,r,b-a,r,stainless,f.a+pi/2,0,-pi/2)
   }
+  for(let j=1;j<12;j++)if(j!==6)B(u,a+(b-a)*j/12,.024,.024,h+.1,.9,slate,false)
   for(const v of [a,mid,b])draw.tube(...P(u,v),.024,h+.1,.91,stainless)
  }
  accessSign(draw,f,low+.075,b+.015)
@@ -152,6 +203,7 @@ export function gardenAccess(draw,f,edge,high,eastStep){
   if(u>=low&&u<=end&&v>=edge&&v<=outer)return level(u)
   if(Math.abs(u-entry)<1&&v>outer&&v<14.16)return foot
  },()=> '树人路 · 无障碍坡道')
+ rampGarden(draw,f)
  stoneSets(draw,f)
  stop('ramp','无障碍坡道','沿扶手直走到平台，左转进教学楼二楼外廊',entry,mid,foot,pi/2,{eye:true,tilt:.065})
  stop('ramp-door','树人路 · 坡道入口','从树人路走进花坛缺口，在蓝色标志旁右转',entry,14.97,foot,pi,{eye:true,tilt:.123,minor:true})

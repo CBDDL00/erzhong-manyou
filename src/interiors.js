@@ -167,7 +167,17 @@ export function indoorKit(draw){
     draw.add(draw.ballG,p[0]+.2*k*Math.sin(b),y+k*(.64+.07*(j%4)),p[1]+.2*k*Math.cos(b),.13*k,(j%3?.36:.49)*k,.123*k,[0x699349,0x377451,0x4b8549][j%3],b,.42)
    }
   }
-  return {x,z,a,base,P,B,S,M:inRoom,finish,slab,solid,stop,zone,lamp,tag,door,plant,glass,rail,board}
+  // Build a detailed room only when the camera approaches it. Its surfaces
+  // and collisions are registered separately, even on a direct visit.
+  function detail(u,v,y,r,build){
+   const [px,pz]=P(u,v)
+   batches.push({p:new T.Vector3(px,base+y,pz),r,create(){
+    const group=build()
+    details.add(group)
+    return group
+   }})
+  }
+  return {x,z,a,base,P,B,S,M:inRoom,finish,slab,solid,stop,zone,lamp,tag,door,plant,glass,rail,board,detail}
  }
  const api={...draw,room,onWalk:fn=>walkUpdates.push(fn)}
  return {

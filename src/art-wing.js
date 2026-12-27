@@ -1,3 +1,4 @@
+import {boyaEntrance} from './boya'
 import {historyEntrance} from './school-history'
 import {artStair,spiral} from './art-stair'
 const {x:cx,z:cz,deck,front,opening}=spiral
@@ -34,8 +35,7 @@ export function artsArcade(draw,west){
  const levels=[deck,7.13,10.56]
  poly(core,deck,14-deck,0xe8e9e6)
  obstacle(core,deck-.02,14.45)
- poly(wing,0,deck,porcelain)
- obstacle(wing,.007,deck)
+ boyaEntrance(draw,wing,deck)
  const {left,corner}=historyEntrance(draw,west)
  // Tile paving continues out to the hard floor under the gym. Leave the
  // existing transverse bridge inlays visible above the main approach.
@@ -98,7 +98,7 @@ export function artsArcade(draw,west){
   if(i<north)bay(p,q,0,false)
   for(const y of levels)bay(p,q,y,i%3===0)
  }
- for(const [p,q] of [[back[north],west[3]],[west[3],west[2]],[west[2],west[1]],[west[10],corner],[corner,left],[west[11],west[10]],[west[12],west[11]]])bay(p,q,0,true)
+ for(const [p,q] of [[west[10],corner],[corner,left],[west[11],west[10]],[west[12],west[11]]])bay(p,q,0,true)
  // White ceramic parapets with a narrow dark inner coping. No glass or
  // solid collider spans the air gap between the coping and the beam above.
  function frontEdge(p,q,y){

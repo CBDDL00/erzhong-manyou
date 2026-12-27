@@ -32,11 +32,13 @@ export function aerialParts(draw){
   for(let j=-11;j<=11;j++)B(-18.821,2+j*.382,.015,.01,4.081,.514,0x763837,false)
   // Keep both returns against the podium wall, clear of the drive rising
   // beside the classroom block and its turn toward Shuren Road.
-  for(let v of [9.86,14.61]){
+  // End before the wash trough, its taps and the wall-mounted noticeboard.
+  const ends=[7.62,12.37]
+  for(let v of ends){
    B(shoulder-.52,v,.5,.5,0,8.15,ivory);S(shoulder-.52,v,.51,.51,0,8.15)
    for(let y of [3.92,7.78])B(shoulder-.11,v,1.49,.49,y,.41,ivory)
   }
-  for(let y of [3.92,7.78])B(shoulder-.52,12.24,.48,5.19,y,.42,ivory)
+  for(let y of [3.92,7.78])B(shoulder-.52,(ends[0]+ends[1])/2,.48,ends[1]-ends[0]+.44,y,.42,ivory)
 
   for(let s of [-1,1]){
    let x=front+(s===1?w:0)
@@ -54,6 +56,7 @@ export function aerialParts(draw){
     for(let j=-3;j<=2;j++){
      let v=.98+j*2.81
      if(s<0&&k<3&&j<0)continue
+     if(s<0&&k===2&&j<=1)continue // 518: actual bay window and solid shower return
      B(x+s*.24,v,.18,2.24,y+.72,1.89,ivory)
      B(x+s*.34,v,.069,1.98,y+.87,1.57,(j+k)%3?win:0x546e7d,false)
      B(x+s*.39,v,.068,.07,y+.85,1.62,edge,false)

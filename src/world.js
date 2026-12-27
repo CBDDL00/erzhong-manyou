@@ -178,7 +178,9 @@ function sign(POS,w,h,a,text,bg,fg){
 }
 function makeSign(p,w,h,a,text,bg,fg){
  let canvas=document.createElement('canvas');canvas.width=w<1.5?256:768;canvas.height=Math.round(canvas.width*h/w)
- let ctx=canvas.getContext('2d');if(bg){ctx.fillStyle=bg;ctx.fillRect(0,0,canvas.width,canvas.height)}
+ let ctx=canvas.getContext('2d')
+ if(typeof bg==='function')bg(ctx,canvas.width,canvas.height)
+ else if(bg){ctx.fillStyle=bg;ctx.fillRect(0,0,canvas.width,canvas.height)}
  ctx.fillStyle=fg;ctx.font='bold '+Math.floor(Math.min(canvas.height*.76,canvas.width*.94/text.length))+'px "Microsoft YaHei",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,canvas.width*.5,canvas.height*.51)
  let tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4
  let m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex,alphaTest:bg?0:.47}));m.position.copy(p);m.rotation.y=-a;details.add(m);return m
@@ -230,7 +232,7 @@ function teachingLinks(){
   }
  }
 }
-const rooms=indoorKit({box,boxG,mergePaint,inscription,sign,level,details,local,frame,edges,obstacle,poly,tube,add,orbG,ballG,line,inside,steps})
+const rooms=indoorKit({box,boxG,roundG,mergePaint,inscription,sign,level,details,local,frame,edges,obstacle,poly,tube,add,orbG,ballG,line,inside,steps})
 const aerial=aerialParts({rooms,details,inscription,box,tube,post,add,boxG,ballG,orbG,poly,roof,line,frame,edges,local,obstacle,sign,along,canopy})
 function makeSchool(b){
  let {id,name,height:H,floors:n,footprint:pts}=b
@@ -408,6 +410,10 @@ function makeSchool(b){
 function outerGallery(){
  const stone=0xf1f1e9,steel=0x55727d
  const end=outer.length-1
+ // Recess the soffit in the two bays over the nine-step flight. Its top
+ // tread is at 1.50 m, just 1.545 m below the first gallery surface.
+ const rim=i=>along(outer[i],inner[i],.18)
+ const soffit=[...outer,...inner.slice(7).reverse(),rim(7),rim(6),rim(5),...inner.slice(0,6).reverse()]
  for(let i=0;i<=end;i++){
   const [x,z]=outer[i]
   if(i&&i<end&&(atMouth(i-1)&&atMouth(i)||frame(outer[i-1],outer[i]).w<1.55&&!atMouth(i)))continue
@@ -430,9 +436,11 @@ function outerGallery(){
  }
  for(let [k,y] of floors.entries()){
   const ceiling=k===4?23:floors[k+1]-.27
-  poly(corridor,y-.27,.25,stone)
-  poly(corridor,y-.02,.02,0xd6d3c5)
-  obstacle(corridor,y-.27,y)
+  const slab=k?corridor:soffit,finish=k?.02:.004
+  poly(slab,y-.27,.27-finish,stone)
+  poly(corridor,y-finish,finish,0xd6d3c5)
+  obstacle(slab,y-.27,y)
+  if(!k)obstacle(corridor,y-finish,y)
   for(let i=0;i<end;i++){
    const f=frame(outer[i],outer[i+1]),wall=frame(inner[i],inner[i+1])
    if(!atMouth(i)||k===4)rail(outer[i],outer[i+1],y)
@@ -738,7 +746,13 @@ function landmarks(){
   let [x,z]=P(0,-3.38)
   steps.push({x,z,a,hw:w/2+.74,hd:3.52,y:1.5})
   B(0,-3.4,w+1.34,6.89,0,1.44,0xdcdad2)
-  if(i===6)staircase(P(0,-10.72),P(0,-6.66),w-.53,.09,1.5,9)
+  if(i===6){
+   staircase(P(0,-10.72),P(0,-6.66),w-.53,.09,1.5,9)
+   // Keep both tour links on the surviving central flight and its landing.
+   const view=rooms.room(0,0)
+   view.stop('boai-side','博爱楼 · 弧面中梯','沿九级台阶走上架空层',...P(0,-11.74),.095,-a,{eye:true,tilt:-.14})
+   view.stop('boai-arcade','博爱楼 · 架空层','从中梯平台沿弧形柱廊向前走',...P(0,-3.38),1.5,PI/2-a,{eye:true,tilt:-.062})
+  }
 
  }
  if(i<13||i%2===0)post(...p,.36,0,i<13?4.72:3.7,0xf6f6f1)
@@ -803,9 +817,44 @@ function landmarks(){
   f.B(0,0,f.w+.12,.43,3.22,.058,0x879c99)
  }
  roof(west,14,0x59686b)
+ // Recessed ground-floor windows beside the north entrance. Keep the
+ // central two bays clear for the path from the south bridge to the gym.
+ for(const i of [3,4]){
+  const g=frame(west[i],west[i+1]),step=g.w/4
+  g.B(0,.13,g.w+.09,.29,.07,3.27,edgeWhite)
+  g.S(0,.13,g.w,.28,0,3.34)
+  for(let j=0;j<4;j++){
+   const u=(j-1.5)*step
+   g.B(u,-.046,step-.17,.1,.94,2.17,0x303941)
+   for(const t of [-1,1]){
+    g.B(u+t*.221*step,-.11,step*.42-.04,.037,1,2.03,0xbab8ad)
+    for(let k=-1;k<=1;k++)g.B(u+t*.221*step+k*.12,-.137,.029,.022,1.04,1.95,0x918e85,false)
+   }
+   g.B(u,-.16,step-.19,.062,2.52,.063,0x3f474b)
+   g.B(u,-.073,step-.21,.127,.18,.58,0x384347)
+   for(let k=0;k<5;k++)g.B(u,-.149,step-.26,.041,.24+k*.107,.035,0x5b6669,false)
+  }
+  g.B(.38,-.37,1.06,.51,.13,.72,edgeWhite)
+  for(let j=0;j<9;j++)g.B(.38,-.636,.92,.04,.22+j*.062,.031,0x7a8182,false)
+ }
+ // Pond-facing lettering follows the arc from the south bridge to the north.
+ const motto='现代化开放式高质量有特色'
+ const spans=west.slice(3,10).map((p,i)=>frame(west[i+4],p)).reverse()
+ const length=spans.reduce((n,g)=>n+g.w,0)
+ for(let i=0;i<motto.length;i++){
+  let t=length/2+(i-5.5)*1.42+(Math.floor(i/3)-1.5)*1.19
+  for(const g of spans){
+   if(t<=g.w){
+    const [x,z]=g.P(t-g.w/2,.74)
+    sign([x,7.76,z],1.46,1.4,g.a,motto[i],null,'#9c2026')
+    break
+   }
+   t-=g.w
+  }
+ }
  // The plaza elevation faces -v. The glass bays are staggered around
  // the curve. Solid spandrels alternate with the darker lower panes.
- for(let i=1;i<12;i++){
+ for(let i=3;i<12;i++){
  let p=west[i],q=west[i+1],f=frame(p,q)
  const bays=Math.max(2,Math.round(f.w/1.57)),pitch=f.w/bays
  const ivory=0xe9ece9
@@ -816,7 +865,7 @@ function landmarks(){
    const base=3.79+k*3.41
    f.B(u,-.405,pitch-.19,.09,base+.12,3.02,0x31434b,false)
    f.B(u,-.464,pitch-.28,.05,base+.18,.58,0x4a5961,false)
-   f.B(u,-.464,pitch-.28,.05,base+1.09,1.97,(i+j+k)%3?0x95acb4:0xb3c4c8,false)
+   f.B(u,-.464,pitch-.28,.05,base+1.09,1.97,(i+j+k)%3?0x61737b:0x819198,false)
    f.B(u,-.477,pitch-.17,.095,base+.77,.27,ivory,false)
    f.B(u,-.491,.041,.055,base+1.04,2.08,0x374952,false)
    for(let y of [1.64,2.72])f.B(u,-.491,pitch-.23,.053,base+y,.051,0x354853,false)
@@ -858,7 +907,7 @@ function landmarks(){
    f.B(t*.66,6.56+.3*si(i),.86,.66,14.31,.29,0x56616c,false)
   }
  }
- f.B(0,-.32,f.w+.14,.57,13.83,.59,ivory)
+ f.B(0,-.51,f.w+.14,1.11,13.83,.59,ivory)
  }
  // The rear line of small objects sits along the outer parapet.
  for(let i=14;i<west.length;i++){
@@ -872,14 +921,14 @@ function landmarks(){
   g.B(0,1.12,g.w+.3,.066,14.24,.06,0xa8b2b3,false)
  }
  box(190,163,11,5,0,15,white)
- box(190,160.31,9.86,.45,1.4,12.18,0x354958)
- for(let i=0;i<10;i++)for(let j=0;j<8;j++){
-  const x=185.64+i*.964,y=1.64+j*1.474
-  box(x,160.047,.921,.086,y,1.406,(j===5&&i%4===1)?0x314552:[0x9dbdcb,0x8dabbc,0x9bb7bf][(i+2*j)%3],0,false)
+ box(190,160.31,9.86,.45,3.49,10.09,0x354958)
+ for(let i=0;i<10;i++)for(let j=0;j<7;j++){
+  const x=185.64+i*.964,y=3.54+j*1.42
+  box(x,160.047,.921,.086,y,1.35,(j===5&&i%4===1)?0x314552:[0x9dbdcb,0x8dabbc,0x9bb7bf][(i+2*j)%3],0,false)
   if(j%2===0)box(x,159.99,.941,.045,y+.582,.035,0x4b6273,0,false)
  }
- for(let i=0;i<=10;i++)box(185.158+i*.964,160.06,.057,.22,1.47,12.28,0x324655)
- for(let j=0;j<=8;j++)box(190,160.06,9.72,.217,1.58+j*1.474,.08,0x273a49)
+ for(let i=0;i<=10;i++)box(185.158+i*.964,160.06,.057,.22,3.46,10.08,0x324655)
+ for(let j=0;j<=7;j++)box(190,160.06,9.72,.217,3.5+j*1.42,.08,0x273a49)
  local(190,163).S(0,0,11,5.65,0,15)
  streetFaces(west)
  rooms.room(0,0).stop('arts-name','体育艺术中心','抬头看博雅楼端部竖塔、转角窗和弧形挑檐',182.86,111.01,.095,-.745,{eye:true,tilt:-.32})
@@ -1559,17 +1608,18 @@ function treeRoad(){
   }
  }
  // Curb, planted strip, parking bays and bollards beside the galleries.
- B(15,-4.5,104,2.93,.026,.038,0x767a7d,false)
+ B(1,-4.5,76,2.93,.026,.038,0x767a7d,false)
+ B(53,-4.52,28,3.07,.025,.045,0x656c75,false)
  B(15,-5.99,104,.16,.052,.105,white,false)
- for(let j=-35;j<67;j+=5.9)B(j,-4.52,.104,2.87,.065,.01,white,false)
+ for(let j=-35;j<39;j+=5.9)B(j,-4.52,.104,2.87,.065,.01,white,false)
  for(let j=-31;j<-9;j+=3.08){
   let [x,z]=P(j,-.55)
   post(x,z,.232,0,.55,0xbcb7ad)
   tube(x,z,.235,.43,.041,0x646668)
  }
  // Broken centre markings end short of the two junctions.
- for(let j=-23;j<60;j+=5.8)B(j,0,1.67,.119,.082,.012,0xd5b966,false)
- for(let j of [-17,23,52])arrow(f,j,1.49,j<0)
+ for(let j=-23;j<39;j+=5.8)B(j,0,1.67,.119,.082,.012,0xd5b966,false)
+ for(let j of [-17,23])arrow(f,j,1.49,j<0)
  for(let j=-33;j<66;j+=2.04){
   if(j>-24&&j<68)continue
   if(j<-6&&j>-14||Math.abs(j-40.6)<2.72||Math.abs(j-65.91)<2.72)continue
@@ -1662,6 +1712,7 @@ function hallLane(){
  poly(hallAsphalt,.065,.017,asphalt)
  segments(hallRoad,(p,q,i)=>roads.push([p,q,i===2?4.36:5.3]))
  const f=local(197,79,-.423)
+ rooms.room(0,0).stop('boai-lane','博爱楼与礼堂之间','从立德路沿礼堂南侧车道下坡，前往停车棚',...along(hallRoad[3],hallRoad[2],.16),.095,PI/2-f.a,{eye:true,tilt:.09})
  for(const v of [-19.25,19.86]){
   for(let u=-19;u<18;u+=4.6)f.B(u,v,2.22,.155,.083,.007,roadYellow,false)
  }
@@ -2119,7 +2170,7 @@ function plaza(){
  }
  label('孔子德广场',cx,7.5,cz,0)
  // Raised coping, green water, rockery and planting along the actual pond polygon.
- poly(pond,.022,.086,0x448477)
+ poly(pond,.022,.086,0x335e45)
  pondBridge()
  for(let i=0;i<178;i++){
   let x=171+rand()*23,z=117+rand()*45
@@ -2413,9 +2464,34 @@ function onNewPaving(x,z){
  const v=(z-194.015)*co(.137)-(x-296.82)*si(.137)
  return Math.abs(u)<59.09&&v>=-16.39&&v<=1.2
 }
+// The tall tree below 518 rises past the roofline of the link. Branch
+// from the planted trunk, leaving the dome visible to its right. No
+// random draws here, so the rest of the courtyard keeps its layout.
+function upperCrown(x,z,h){
+ const bark=0x614b36,leaf=[0x476b39,0x385e42,0x5b8042,0x628644]
+ tube(x,z,.152,h,15.6-h,bark)
+ for(let i=0;i<17;i++){
+  const a=i*2.4+.35,t=i/16,dy=3.65+.6*si(i*2),r=3.91+.65*co(4*i)-2.99*t*t
+  const y=8.87+9.89*t,dx=r*co(a),dz=r*si(a),w=.115-.074*t
+  add(tubeG,x+dx/2,y-dy/2,z+dz/2,w,Math.hypot(r,dy),w,bark,a,0,-Math.atan2(r,dy))
+  const size=1.96-1.6*t
+  add(orbG,x+dx,y,z+dz,size,size*.88,size,leaf[i%4],a)
+  for(const k of [-1,1]){
+   const b=a+k*(.76+.4*si(i)),l=1.45+.42*co(i*3+k),rise=1.07+.42*si(i+k)
+   const u=l*co(b),v=l*si(b)
+   add(boxG,x+dx+u/2,y+rise/2,z+dz+v/2,.063,Math.hypot(l,rise),.063,bark,b,0,-Math.atan2(l,rise))
+   for(let j=0;j<4;j++){
+    const f=.52+j*.17,s=size*(.31+.11*si(i+j*2))
+    add(orbG,x+dx+u*f+s*.76*si(j*4),y+rise*f+s*.55*co(j*3),z+dz+v*f,s*1.46,s,s,leaf[(i+j)%4],b)
+   }
+  }
+ }
+}
 const treeShadows=[]
 function vegetation(){
  let placed=[]
+ const street=local(296.82,194.015,.137)
+ for(const [u,v] of [[33.07,12.94],[34.76,12.16]])treeShadows.push([...street.P(u,v),4.3])
  function tree(x,z,size,palm=false){
   if(x>198&&x<213&&z>180&&z<189)return
   if(x>286&&x<296&&z>196&&z<210)return
@@ -2454,13 +2530,18 @@ function vegetation(){
   // Draw the same amount of randomness when replacing a blocked planting.
   const alongWing=(x-296.82)*co(.137)+(z-194.015)*si(.137)
   const acrossWing=(z-194.015)*co(.137)-(x-296.82)*si(.137)
-  if(Math.hypot(stairU(x,z)-courtStair.cx,stairV(x,z)-courtStair.cz)<6.3||
+  const rampBed=alongWing>30&&alongWing<45&&acrossWing>10&&acrossWing<14
+  if(rampBed||Math.hypot(stairU(x,z)-courtStair.cx,stairV(x,z)-courtStair.cz)<6.3||
     (Math.abs(labU(x,z))<25.8&&labV(x,z)<-8.5)||
     (stairU(x,z)>-12&&stairU(x,z)<4&&stairV(x,z)<stairEnd+.5)||clearStoneWalk(x,z,.36)||(Math.abs(alongWing-stairAxis)<5.34&&acrossWing>7.5&&acrossWing<14.6)){
    // Keep the same sequence and spacings in the rest of the grounds.
    for(let j=0;j<(palm&&!upgraded?10:4);j++)rand()
    placed.push([x,z])
    return
+  }
+  if(alongWing>18&&alongWing<49&&acrossWing>10&&acrossWing<14){
+   h+=3.4
+   size*=.81
   }
   treeShadows.push([x,z,palm?3.68:size*.47])
   post(x,z,.22,0,h+.36,0x715640)
@@ -2482,6 +2563,7 @@ function vegetation(){
    }
    tube(x,z,.228,0,.76,0xd3d3be,false,false)
    tube(x,z,.233,.76,.072,0x955338,false,false)
+   if(Math.hypot(x-334,z-179.43)<1)upperCrown(x,z,h)
   }
   placed.push([x,z])
  }

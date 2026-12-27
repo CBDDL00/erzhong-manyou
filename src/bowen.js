@@ -1,5 +1,7 @@
 // The supplied field notes identify the dining room, multi-purpose classroom
 // and the fifth-floor view. The section and furnishings are for the tour.
+import {dormAccess} from './bowen-dorm'
+import {room518} from './room518'
 import * as T from 'three'
 import {apron,shoulder,foodN,foodS,foodFront} from './east-road'
 const pi=Math.PI, enamel=0xe9edea, iron=0x435a63, jade=0x446e68, oak=0xc39d72, alloy=0x97a6a6
@@ -7,24 +9,29 @@ export function bowen(draw,origin,pts,foot,pitch,H){
  const f=draw.room(origin.x,origin.z,origin.a)
  const {B,S,M,slab,stop,tag,P,zone}=f
  const yf=[.65,3.69,foot+.11,foot+pitch+.11,foot+2*pitch+.11]
- const north=foodN,south=foodS,hall=4.27,lo=-9.48,hi=-1.37,half=1.16
+ const north=foodN,south=foodS
  const top=foot+pitch*3
  function block(l,r,b,t,y,z){
   slab((l+r)/2,(b+t)/2,r-l,t-b,y,z-y,enamel)
  }
- // Retain all unvisited volumes of the podium. The visitor can walk from
- // the west canopy to the dining hall, stair and four landings above it.
+ // The dining floors and the residence have separate entrances.
  block(shoulder,10.28,-24.3,north,0,foot)
- block(shoulder,16.6,south,20.17,0,foot)
+ block(9.9,16.6,south,20.17,0,foot)
+ block(shoulder,9.9,south,south+.17,0,foot)
+ block(shoulder,9.9,south,20.17,0,2.26)
  // Close the upper sides of the dining room where it projects.
  for(const z of [north,south])slab((foodFront+shoulder)/2,z,shoulder-foodFront,.18,0,foot,enamel)
  block(9.9,16.6,-1.09,south,0,foot)
  block(9.9,10.28,north,-1.09,0,foot)
- block(-10.9,9.9,-20,north,foot,top)
- block(-10.9,9.9,south,20,foot,top)
+ block(-10.9,9.9,-20,-17.6,foot,top)
+ block(-10.9,-10.65,-17.6,north,foot,top)
+ block(9.68,9.9,-17.6,north,foot,top)
+ // The back wall of the dormitory also closes the stair landing.
+ block(-10.9,-2.4,south,south+.17,foot,top)
+ block(9.73,9.9,south,20,foot,top)
  block(-10.9,9.9,-20,20,top,H)
  draw.poly(apron,0,.08,enamel)
- for(const [l,r,b,t] of [[foodFront,-10.9,north,south],[shoulder,10.28,-24.3,-20],[shoulder,-10.9,-20,north],[shoulder,-10.9,south,20],[shoulder,16.6,20,20.17],[9.9,16.6,-1,20],[9.9,10.28,-20,-1]]){
+ for(const [l,r,b,t] of [[foodFront,-10.9,north,south],[shoulder,10.28,-24.3,-20],[shoulder,-10.9,-20,north],[9.9,16.6,20,20.17],[9.9,16.6,-1,20],[9.9,10.28,-20,-1]]){
   B((l+r)/2,(b+t)/2,r-l,t-b,foot,.16,0x949ea7)
  }
  // Keep the photographed high windows along the return at the canteen.
@@ -32,7 +39,7 @@ export function bowen(draw,origin,pts,foot,pitch,H){
   const edge=draw.frame(p,q),m=Math.round(edge.w/2.1)
   for(let j=0;j<m;j++){
    const u=edge.w*((j+.5)/m-.5)
-   if(i===2)continue // Enterable facade with separate doors and windows
+   if(i===2||i===5&&Math.abs(u+9.78)<2.87)continue // Enterable facade with separate doors and windows
    if(i===4&&edge.P(u,0)[1]>P(shoulder,13.02)[1])continue
    edge.B(u,.062,edge.w/m-.24,.16,.86,5.25,0x344956)
    edge.B(u,.15,edge.w/m-.29,.092,3.91,1.99,0x6b8593)
@@ -47,31 +54,25 @@ export function bowen(draw,origin,pts,foot,pitch,H){
   }
  })
  outside(f,draw)
- const levels=['博闻楼 · 一层食堂','博闻楼 · 二层综合教室','博闻楼 · 三层','博闻楼 · 四层','博闻楼 · 五层']
+ const levels=['博闻楼 · 一层食堂','博闻楼 · 二层老教师食堂','博闻楼 · 三层','博闻楼 · 四层','博闻楼 · 五层']
  function ground(u,v,feet){
-  if(u< -19.1||u>9.91||v<north||v>south||feet>=top-.08)return
-  if(u< -15.18){
+  if(u< -19.1||u>9.91||v<(feet>=yf[2]-.26?-17.6:north)||v>south||feet>=top-.08)return
+  if(u<foodFront){
    if(v<-.34||v>3.28||feet>2.3)return
    if(u<-18.64)return
    return u< -17.44?.461:u< -16.24?.551:.65
-  }
-  const t=(v-lo)/(hi-lo)
-  if(t>=0&&t<=1&&Math.abs(u-hall)<=half+.02){
-   for(let i=3;i>=0;i--){
-    const y=yf[i]+Math.ceil(t*22)*(yf[i+1]-yf[i])/22
-    if(feet>=y-.26)return y
-   }
   }
   for(let i=4;i>=0;i--)if(feet>=yf[i]-.26){
    if(i>1&&u< -10.9)return
    return yf[i]
   }
  }
- zone(24,ground,(u,v,y)=>{
-  if(y>yf[4]-.12&&u< -2.2&&v<-.43)return u<-9.18?'博闻楼 · 五层窗边':'博闻楼 · 八人宿舍示意'
-  if(Math.abs(u-hall)<half+.01&&v>lo&&v<hi)return '博闻楼 · 楼梯'
-  return levels[yf.findLastIndex(b=>b<=y+.15)]||levels[0]
- })
+ // The last bay before the stair core is on the left facing the court.
+ // Keep the centre of the older, two-room window band separate.
+ const mid=-4.64,dormMid=1.68
+ // Register the upper bunks before the general five-storey floor lookup.
+ room518(draw,f,yf[4],dormMid,top-yf[4])
+ zone(24,ground,(u,v,y)=>levels[yf.findLastIndex(b=>b<=y+.15)]||levels[0])
  for(let i=0;i<5;i++){
   const y=yf[i],next=yf[i+1]??top,L=i<2?-15.18:-10.9
   function plate(l,r,b,t){
@@ -80,45 +81,33 @@ export function bowen(draw,origin,pts,foot,pitch,H){
    M(u,v,r-l,t-b,y-.007,.008,0xe0d9cd)
    S(u,v,r-l,t-b,i?y-.21:0,y-.002).deck=true
   }
-  if(!i)plate(L,9.9,north,south)
-  else{
-   plate(L,hall-half,north,south);plate(hall+half,9.9,north,south)
-   plate(hall-half,hall+half,north,lo);plate(hall-half,hall+half,hi,south)
-  }
+  plate(L,9.9,i>1?-17.6:north,south)
+  if(i>1)plate(-2.4,9.9,south,14.3)
   slab(9.86,-4.2,.21,south-north,y,next-y,enamel)
-  tag(hall+2.07,.24,y+1.61,.98,.66,pi/2,(i+1)+' F','#2c6972','#ffffff')
-  B(hall+2.14,.24,.097,1.02,y+1.23,.76,iron)
-  if(i===4){
-   slab(hall,lo,half*2,.103,y,1.14,alloy)
-   for(const s of [-1,1])B(hall+s*half,(lo+hi)/2,.086,hi-lo,y+.98,.096,oak)
-  }else{
-   const steps=22
-   for(let j=1;j<=steps;j++){
-    const v=lo+(hi-lo)*(j-.5)/steps,h=y+(next-y)*j/steps
-    B(hall,v,half*2,(hi-lo)/steps+.004,h-.23,.23,0xb3b5b2)
-    M(hall,v-.123,half*2,.055,h,.007,0x656966)
-    if(i)S(hall,v,half*2,(hi-lo)/steps,h-.23,h-.002).riser=true
-    for(const s of [-1,1])if(j%2===1)B(hall+s*half,v,.041,.062,h,1.06,alloy)
-   }
-   for(const s of [-1,1]){
-    S(hall+s*half,(lo+hi)/2,.086,hi-lo,y,next+1.13)
-    M(hall+s*half,(lo+hi)/2,Math.hypot(hi-lo,next-y),.086,(next+y)/2+1,.085,0x866449,pi/2,false,Math.atan2(next-y,hi-lo))
-   }
-  }
-  for(const v of [2,-4,-10.79])for(const u of [1.51,7.56])f.lamp(u,v,next-.26,1.64)
+  if(i<2)for(const v of [2,-4,-10.79])for(const u of [1.51,7.56])f.lamp(u,v,next-.26,1.64)
   if(i<2){
-   // Window bands flank the actual opening, with a solid low sill.
+   // The former inclined bridge has no landing at this window.
    for(const [l,r] of (i?[[north,south]]:[[north,-.34],[3.28,south]])){
     slab(L,(l+r)/2,.24,r-l,y-.11,1.05)
-    slab(L,(l+r)/2,.24,r-l,y+2.36,next-y-2.34)
+    // Stop the ground-floor lintel at the underside of the second floor.
+    slab(L,(l+r)/2,.24,r-l,y+2.36,next-y-(i?2.34:2.57))
     S(L,(l+r)/2,.15,r-l,y+.93,y+2.48)
     B(L,(l+r)/2,.19,r-l,y+1.98,.064,iron)
     for(let z=l;z<r;z+=1.32)B(L,z,.29,.078,y+.92,1.5,iron)
    }
   }else{
-   slab(L,1.908,.36,4.7,y,next-y)
+   if(i===4){
+    // Leave the recess clear for the glazed return beside the showers.
+    slab(L,1.9,.29,4.68,y,.83)
+    slab(L,1.9,.31,4.68,y+2.63,next-y-2.63)
+    slab(L,3.48,.3,1.52,y+.83,1.8)
+    B(L-.31,1.9,.88,4.68,y+.754,.107,enamel)
+    B(L-.43,1.9,.91,4.68,y+2.68,.16,enamel)
+   }else{
+    slab(L,1.908,.36,4.7,y,next-y)
+    for(let j=-2;j<=2;j++)B(-11.1,1.89+j*.87,.11,.64,y+.86,1.58,0x465f69)
+   }
    slab(L,-10.72,.36,3.84,y,next-y)
-   const mid=-4.64
    // Deep sill and window frames on the teaching side, the dormitory view.
    slab(L,mid,.28,8.43,y,.83)
    slab(L,mid,.31,8.43,y+2.63,next-y-2.62)
@@ -128,19 +117,19 @@ export function bowen(draw,origin,pts,foot,pitch,H){
    B(L,mid,.15,8.44,y+2.26,.071,iron)
    B(L-.43,mid,.91,8.42,y+2.68,.16,enamel)
    for(let t of [-1,1])slab(-6.49,mid+t*4.21,8.8,.16,y,next-y)
-   if(i===4)dorm(f,y,mid)
-   else{
-    slab(-2.2,mid,.17,8.46,y,next-y)
+   slab(-2.2,mid,.17,8.46,y,next-y)
+   if(i===4){
+    M(-2.08,dormMid,.045,.66,y+2.605,.306,iron)
+    tag(-2.053,dormMid,y+2.758,.64,.286,-pi/2,'518',brushedPlate,'#172934')
+   }else{
     B(-2.08,mid,.12,1.5,y,2.42,0x577681)
     B(-1.98,mid,.09,1.2,y+1.23,.8,0x395460)
    }
-   for(let j=-2;j<=2;j++)B(-11.1,1.89+j*.87,.11,.64,y+.86,1.58,0x465f69)
   }
  }
  dining(f,yf[0])
- seminar(f,yf[1])
- stop('bowen-stairs','博闻楼 · 楼梯','沿楼梯上二楼，绕到下一段楼梯可继续上楼',hall,lo-1.12,yf[0],0,{minor:true,eye:true})
- stop('window','五楼看教学区','从博闻楼五楼朝教学区看',-10.23,-1.53,yf[4],-1.48,{eye:true,tilt:.088})
+ staffDining(f,yf[1])
+ dormAccess(draw,f,yf,top)
  f.finish()
 }
 
@@ -256,79 +245,50 @@ function dining(f,y){
   }
   lamp(u,v,3.36,1.8)
  }
- tag(2.5,-10.76,2.83,2.22,.44,0,'楼梯  ↑','#305859','#ecf6eb')
- stop('bowen','博闻楼 · 一楼食堂','进门后左侧有取餐窗口，向里走可到楼梯',-5.32,1.52,y,pi,{eye:true})
+ stop('bowen','博闻楼 · 一楼食堂','进门后左侧有取餐窗口，宿舍从楼外后门进入',-5.32,1.52,y,pi,{eye:true})
 }
-function seminar(f,y){
+function staffDining(f,y){
  const {M,slab,solid,stop,tag,lamp}=f
- for(const [l,r] of [[-12.64,-6.44],[-4.04,4.24]])slab(-1.52,(l+r)/2,.22,r-l,y,3.03)
- slab(-1.52,-5.24,.22,2.4,y+2.53,.51)
- tag(-1.37,-5.24,y+2.77,2.17,.42,-pi/2,'综合教室','#26645e','#ffffff')
- M(-14.94,-5.24,.14,8.63,y+.74,1.82,0x285858)
- M(-14.828,-5.24,.094,4.05,y+.8,1.72,0x29444b)
- M(-14.762,-5.24,.039,3.86,y+.914,1.49,0xd2e0d4)
- solid(-13.41,-3.47,1.1,1.32,y,.95,oak)
- for(const t of [-1,1])for(let j=0;j<3;j++)for(let k=0;k<5;k++){
-  const u=-11.42+k*1.83,v=-5.24+t*(2.03+1.93*j)
-  solid(u,v,.64,1.74,y,.78,0x779594)
-  M(u,v,.72,1.85,y+.78,.063,0xd5b084)
-  for(let b of [-1,1]){
-   M(u+.49,v+b*.437,.41,.58,y+.41,.074,0x746c62)
-   M(u+.68,v+b*.437,.08,.59,y,.92,0x536563)
+ for(const [l,r] of [[-15.18,-12.76],[-10.24,9.9]])slab((l+r)/2,-9.46,r-l,.18,y,3.02)
+ slab(-11.5,-9.46,2.52,.18,y+2.4,.62)
+ tag(-11.5,-9.57,y+2.66,2.08,.4,pi,'老教师食堂','#26645e','#ffffff')
+ for(let i=0;i<5;i++){
+  const u=-8.3+i*3.44
+  solid(u,3.35,3.32,1.41,y,1,alloy)
+  M(u,2.63,3.21,.09,y+1.02,1.21,iron)
+  tag(u,2.55,y+2.4,1.82,.33,pi,'取餐窗口','#21665e','#fff')
+  for(const v of [-6.8,-3.1,.58]){
+   solid(u,v,2.12,.94,y,.79,oak)
+   M(u,v,2.21,1.04,y+.79,.058,enamel)
+   for(const t of [-1,1])for(const side of [-1,1]){
+    solid(u+side*.56,v+t*.85,.46,.44,y,.45,jade)
+    M(u+side*.56,v+t*1.05,.46,.056,y+.44,.39,alloy)
+   }
+   lamp(u,v,y+2.88)
   }
-  if(k%2===0)lamp(u,v,6.66,1.28)
  }
- stop('seminar','博闻楼 · 二楼综合教室','沿中间通道走到讲台',-2.48,-5.24,y,-pi/2,{eye:true})
- stop('seminar-door','二楼综合教室门外','穿过楼梯旁的走廊',.61,-5.24,y,-pi/2,{eye:true,minor:true})
+ stop('seminar','博闻楼 · 二楼老教师食堂','穿过餐桌间的走道，前方是取餐窗口',-11.5,-8,y,.38,{eye:true})
+ stop('seminar-door','二楼食堂门外','沿二楼内走廊进入老教师食堂',-11.5,-11.07,y,0,{eye:true,minor:true})
 }
 
-function dorm(f,y,v){
- const {S,M,slab,solid,tag,lamp,stop}=f
- // This is a furnished, unoccupied example, not a particular student's room.
- for(let s of [-1,1]){
-  slab(-2.2,v+s*2.56,.2,3.29,y,3.42)
-  slab(-9.18,v+s*2.6,.14,3.2,y,.84)
-  S(-9.18,v+s*2.6,.12,3.21,y+.81,y+2.54)
-  for(let j=0;j<5;j++)M(-9.18,v+s*(1+.78*j),.088,.082,y+.82,1.76,iron)
-  M(-9.18,v+s*2.6,.13,3.2,y+2.47,.9,enamel)
-  M(-2.2,v+s*.94,.27,.11,y,2.62,iron)
-  M(-2.84,v+s*.94,1.36,.071,y,2.58,0x648a91)
-  for(let j=0;j<2;j++){
-   const u=-4.52-2.63*j,z=v+s*2.23
-   S(u,z,2.14,1.14,y,y+2.33)
-   for(let t of [-1,1])for(let b of [-1,1])M(u+t*1.024,z+b*.514,.058,.061,y,2.25,iron)
-   for(const h of [.42,1.71]){
-    M(u,z,2.09,1.11,y+h,.092,0x46616d)
-    M(u,z,2,1.04,y+h+.093,.105,0xdfedee)
-    M(u-.32,z,1.34,.983,y+h+.202,.076,j?0x7896b1:0x829dab)
-    M(u-.746,z,.441,.943,y+h+.28,.13,0x577583)
-    M(u+.707,z,.375,.772,y+h+.21,.109,0xf0eee7)
-   }
-   for(let r=0;r<6;r++)M(u+.63,z-s*.58,.43,.053,y+.25+r*.28,.041,alloy)
-   for(let t of [-1,1])M(u+.63+t*.218,z-s*.58,.042,.069,y,1.86,iron)
-   for(let h of [1.995,2.201])M(u-.382,z-s*.52,1.36,.055,y+h,.059,iron)
-   for(let t of [-1,1])M(u-.382+t*.659,z-s*.52,.04,.049,y+1.78,.46,iron)
-  }
-  solid(-5.89,v+s*3.77,4.92,.61,y,2.01,0xa9b9b7)
-  for(let j=0;j<4;j++){
-   const x=-7.69+j*1.21
-   M(x,v+s*3.437,1.17,.037,y+.08,1.87,0xdce2d7)
-   M(x+.43,v+s*3.39,.064,.088,y+.76,.28,iron)
-  }
-  const sink=v-2.61+s*.667
-  solid(-10.36,sink,.79,1.14,y,.82,0xa6bfc2)
-  M(-10.36,sink,.91,1.24,y+.82,.07,enamel)
-  M(-10.36,sink,.64,.86,y+.89,.05,0x80999d)
-  M(-10.72,sink,.064,.064,y+.91,.271,alloy)
-  M(-10.59,sink,.291,.061,y+1.17,.057,alloy)
-  M(-5.04,v+s*3.92,1.56,.43,y+2.47,.57,enamel)
-  M(-5.04,v+s*3.68,1.4,.055,y+2.52,.11,iron)
-  lamp(-5.96,v+s*1.81,y+3.14)
+function brushedPlate(ctx,w,h){
+ const metal=ctx.createLinearGradient(0,0,w,h*.6)
+ for(const [at,color] of [[0,'#8999a3'],[.23,'#f6fafb'],[.57,'#a4b3bc'],[.81,'#e2e9eb'],[1,'#89979e']])metal.addColorStop(at,color)
+ ctx.fillStyle=metal
+ ctx.fillRect(0,0,w,h)
+ for(let i=0;i<h;i++){
+  ctx.fillStyle='rgba(38,55,64,'+(.064+.06*Math.sin(i*29.7))+')'
+  ctx.fillRect(0,i,w,1)
  }
- M(-5.93,v,.06,.06,y+2.71,.52,alloy)
- for(let i=0;i<3;i++)M(-5.93+.43*Math.cos(i*2.094),v+.43*Math.sin(i*2.094),.934,.134,y+2.71,.061,0x5e7d81,2.094*i)
- slab(-2.2,v,.2,2,y+2.56,.89)
- M(-9.18,v,.16,2.26,y+2.47,.92,enamel)
- stop('dorm','博闻楼 · 五楼宿舍示意','八个床位，沿中央过道到窗边看教学区',-2.58,v,y,-pi/2,{eye:true})
- stop('dorm-door','博闻楼 · 五楼走廊','从走廊走进宿舍示意间',.64,v,y,-pi/2,{minor:true,eye:true})
+ ctx.strokeStyle='#687881'
+ ctx.lineWidth=2
+ ctx.strokeRect(4,4,w-8,h-8)
+ for(const x of [18,w-18]){
+  ctx.beginPath()
+  ctx.arc(x,h/2,5,0,2*pi)
+  ctx.fillStyle='#53636b'
+  ctx.fill()
+  ctx.fillStyle='#eef4f6'
+  ctx.fillRect(x-3,h/2-1,6,2)
+ }
 }
