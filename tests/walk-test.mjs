@@ -65,6 +65,11 @@ for(const p of stops.values()){
  if(p.id==='student-cabinet')assert.match(name,/学生售卖柜/)
  if(p.id==='canteen-sinks')assert.match(name,/洗手槽/)
  if(p.id==='canteen-lane')assert.match(name,/食堂路/)
+ if(p.id==='dining-entry')assert.match(name,/学生食堂 · 白墙侧入口/)
+ if(p.id==='dining-front')assert.match(name,/餐饮中心/)
+ if(p.id==='dining-inner')assert.match(name,/室内楼梯/)
+ if(p.id==='dining-outer')assert.match(name,/贴墙弧梯/)
+ if(p.id==='milk-tea')assert.match(name,/梯下奶茶店/)
  if(p.id==='window'||p.id==='dorm-balcony')assert.match(name,/518 阳台/)
  if(p.id==='lab-ground')assert.match(name,/实验楼 · 一楼大走廊/)
  if(p.id==='lab-link')assert.match(name,/实验楼 · 二楼大走廊/)
@@ -189,6 +194,57 @@ function connect(label,p,[x,z]){
  const q=walk(label,{...p,turn:Math.atan2(x-p.x,z-p.z)},len)
  check(label+' endpoint',Math.hypot(q.x-x,q.z-z)<.2,q)
  return q
+}
+{
+ // Walk a circuit without teleporting. Visit both doors on both upper floors
+ // and take each staircase in both directions, including the shop approach.
+ const point=({x,z,turn},u,v)=>[x-u*Math.cos(turn)+v*Math.sin(turn),z+u*Math.sin(turn)+v*Math.cos(turn)]
+ const main=stops.get('dining'),shop=stops.get('milk-tea'),door=stops.get('dining-door')
+ const hall=(u,v)=>point(main,u,v)
+ const inner=(u,v)=>point(stops.get('dining-inner'),3.29-v,1.91-u)
+ const entry=stops.get('dining-entry')
+ const arrivalLane=stops.get('dining-front')
+ const turnIn=connect('along curved dining frontage',arrivalLane,[259.24,246.47])
+ connect('right turn at white wall',turnIn,[entry.x,entry.z])
+ const landing=[249.74,251.71],side=[249.74,253.83],foot=[251.12,249.62]
+ const counter=[shop.x,shop.z]
+ const arrival=connect('side steps',entry,[251.12,250.41])
+ assert(Math.abs(arrival.y-entry.y-.4)<.01)
+ const tea=connect('tea shop',arrival,counter)
+ const smallDoor=connect('side door',tea,side)
+ connect('side door to tables',smallDoor,hall(0,0))
+ const arc=Array.from({length:17},(_,i)=>{
+  const a=(75+67*i/16)*Math.PI/180
+  return [248.9+4.57*Math.cos(a),253.64-4.57*Math.sin(a)]
+ })
+ const curved=[foot,...arc,[244.79,251.62],[245.86,252.12],landing]
+ const stairs=[inner(1.16,3.3),inner(-4.64,3.3),inner(-4.64,1.21),inner(1.16,1.21)]
+ const cross=[stairs.at(-1),side,landing]
+ const path=[[door.x,door.z],hall(0,0),hall(4.7,.1)]
+ for(let k=0;k<2;k++){
+  path.push(...stairs,...cross.slice(1))
+  if(!k)path.push(...cross.slice(0,-1).reverse())
+ }
+ for(let k=0;k<2;k++){
+  path.push(...curved.slice(0,-1).reverse())
+  if(!k)path.push([251.12,251.3],landing)
+ }
+ path.push([251.12,251.3],counter,[251.12,250.41],[entry.x,entry.z],[door.x,door.z])
+ for(const way of [path,path.slice().reverse()]){
+  let p=door
+  const visited=new Set()
+  for(const target of way.slice(1)){
+   p=connect('dining circuit',p,target)
+   const label=insideLevel(p.x,p.z,p.y)?.name
+   visited.add(label)
+   if(label==='学生食堂 · 二层'||label==='学生食堂 · 三层'){
+    assert(Math.abs(p.y-stops.get(label.endsWith('二层')?'dining-2':'dining-3').y)<.01)
+   }
+  }
+  for(const place of ['一层','二层','三层','梯下奶茶店'])assert(visited.has('学生食堂 · '+place),place)
+  assert(Math.abs(p.y-door.y)<.01)
+ }
+ console.log('Three dining floors, both stairways, tea shop and reverse circuit passed')
 }
 {
  const H=(u,v)=>[197+Math.cos(.423)*u+Math.sin(.423)*v,79+Math.cos(.423)*v-Math.sin(.423)*u]

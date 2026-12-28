@@ -3,6 +3,7 @@ import {redDoors} from './red-gallery'
 import {gardenPaths,gardenWalk} from './north-garden'
 import {gardenLawn,stairLine} from './boai-garden'
 import {stoneWay} from './stone-lane'
+import {diningArc,diningOutline} from './dining-arc'
 import {backLane,apron,courtyardLine,northLink} from './east-road'
 import {gymPath,ice,volleySteps} from './gym'
 import {bay,towerHalf} from './long-plan'
@@ -82,7 +83,7 @@ export function locator(player){
  path([[149.82,22.57],[158.11,40.81]],null,'#c9c9bc',5.2)
  path(backLane,null,'#899aa7',4)
  path(stoneWay,null,'#f1e2bb',3.24)
- for(let b of blocks)if(b.id!=='X2')path(b.id==='S1'?apron:b.footprint,'#6c8995','#f9faf9',1.2)
+ for(let b of blocks)if(b.id!=='X2')path(b.id==='S1'?apron:b.id==='S6'?diningOutline(b.footprint):b.footprint,'#6c8995','#f9faf9',1.2)
  const teach=(x,z)=>(u,v)=>[x+u*Math.cos(.137)-v*Math.sin(.137),z+u*Math.sin(.137)+v*Math.cos(.137)]
  const school=teach(296.82,194.015),spine=teach(299.29,146.46)
  path([school(bay-towerHalf,5.84),school(bay+towerHalf,5.84),school(bay+towerHalf,14.22),school(bay-towerHalf,14.22)],'#587580','#fff',.68)
@@ -98,6 +99,8 @@ export function locator(player){
  path([mingde(-47.8,-4.95),mingde(-41.57,-4.95),mingde(-41.57,5.51),mingde(-32.23,5.51)],null,'#fff5da',2.55)
  path([mingde(-44.16,8.61),mingde(-44.16,12.11)],null,'#346561',1.38)
  path([mingde(-51.21,1.56),mingde(-51.21,9.1)],null,'#579bae',1.3)
+ path(Array.from({length:15},(_,i)=>diningArc(i/14)),null,'#fff2d6',1.13)
+ path([[246.5,249.98],[246.5,251.59]],null,'#ffc76c',1.27)
  const dormLine=[[359.42,209.79],[356.99,228.68],[353.39,255.72]]
  path(dormLine,null,'#335d9f',3.8)
  path(dormLine,null,'#89b9da',1.2)

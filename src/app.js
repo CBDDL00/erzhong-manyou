@@ -512,7 +512,7 @@ $('eye').onclick=()=>{player.switchEye();syncMode()}
 const groups=[
  ['人民东路校门',['north-gate','gate-right','avenue','rain','gate-stone','gate-path']],
  ['女生宿舍与食堂路',['canteen-lane','girls-steps','girls-court','student-cabinet','canteen-sinks']],
- ['学生食堂与围墙',['smoking-club','stone-wall','dining']],
+ ['学生食堂',['dining-front','dining-entry','milk-tea','dining-outer','dining','dining-inner','dining-2','dining-3','smoking-club','stone-wall']],
  ['教学楼连廊与中梯',['red','red-spiral','red-turn','court-spiral','court-turn','red-boards','book-shelf','palm-court','red-west','red-south','long-link','clock','long-stairs','down-garage','garage-stairs']],
  ['临街教学楼的两面',['ramp','stone','food-lane','high-side','garage','garage-in','garage-slope']],
  ['学生公寓与宿舍高台',['houde-lane','houde','houde-deck-stairs','dorm-brick','dorm-bend','dorm-rise','houde-in','edg','terrace','under-dorm','market','dorm-court']],

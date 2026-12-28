@@ -1,4 +1,5 @@
 import {hallLobbies} from './hall-foyer'
+import {studentDining} from './student-dining'
 const pi=Math.PI, linen=0xeee9df,white=0xf8f6ef,steel=0x6d8286,wood=0xb4774a,oak=0xdab073,walnut=0x753b2b,red=0xa32834,deep=0x282534
 
 // Northern entrance opposite the ball courts. The curved balcony, seat
@@ -151,34 +152,33 @@ export function auditorium(draw){
  f.finish()
 }
 
-// Keep the original surveyed polygon on the upper floors. The first floor
-// follows the same perimeter except at the open entrance below the canopy.
 export function curvedRooms(draw,id,pts,H,n){
- const lib=id==='S8',height=H/n,face=lib?draw.frame(pts[18],pts[1]):draw.frame(pts[20],pts[21])
+ if(id==='S6')return studentDining(draw,pts,H,n)
+ const height=H/n,face=draw.frame(pts[18],pts[1])
  const f=draw.room(face.x,face.z,face.a),{P,B,M,slab,S,solid,tag,zone,stop,door,plant,lamp}=f
- const skip=lib?[18,19,0]:[20]
- draw.poly(pts,height-.25,H-height+.25,lib?0x182933:0xe3e4df)
+ const skip=[18,19,0]
+ draw.poly(pts,height-.25,H-height+.25,0x182933)
  draw.obstacle(pts,height-.25,H+.62)
  draw.poly(pts,.036,.069,0xdcd5c7)
  draw.edges(pts,(p,q,i)=>{
   if(skip.includes(i))return
   const g=draw.frame(p,q)
-  g.B(0,0,g.w+.038,.138,.061,height-.28,lib?0x385665:linen)
+  g.B(0,0,g.w+.038,.138,.061,height-.28,0x385665)
   g.S(0,0,g.w+.038,.177,.05,height-.23)
   g.B(0,-.102,g.w+.06,.127,.093,.36,wood)
-  if(lib)g.B(0,-.115,.091,.17,.14,height-.33,oak)
+  g.B(0,-.115,.091,.17,.14,height-.33,oak)
  })
- const half=lib?1.67:1.33
+ const half=1.67
  for(const t of [-1,1]){
   const len=face.w/2-half
-  slab((len/2+half)*t,0,len+.035,.205,0,height-.25,lib?0x3a5c6b:linen)
+  slab((len/2+half)*t,0,len+.035,.205,0,height-.25,0x3a5c6b)
   for(let j=0;j<len;j+=.83)B((half+j)*t,.158,.087,.13,.1,2.89,steel)
   plant(t*(half+.87),-1.14,.106,1.13)
  }
  slab(0,0,half*2,.226,2.94,height-3.12,0x375966)
  door(0,0,.102,2*half,2.83)
- zone(34,(u,v)=>v<.02&&draw.inside(...P(u,v),pts)?.105:undefined,()=>lib?'图书馆 · 阅览区':'食堂 · 一层')
- if(lib){
+ zone(34,(u,v)=>v<.02&&draw.inside(...P(u,v),pts)?.105:undefined,()=>'图书馆 · 阅览区')
+ {
   for(let i=-2;i<=2;i++){
    M(i*4.2,-6.73,4.16,8.16,3.455,.037,0xc4c2b6)
    M(i*4.2,-6.73,.13,8.18,3.394,.06,0x8a6a54)
@@ -217,46 +217,8 @@ export function curvedRooms(draw,id,pts,H,n){
   tag(0,-12.13,2.04,3.82,.72,0,'静 心 阅 读','#355b54','#faf5df')
   M(0,-12.18,3.99,.08,1.58,.91,wood)
   stop('library','图书馆','从雨棚下进门，穿过书架到阅览桌',0,-2.48,.105,pi,{eye:true})
- }else{
-  tag(0,.164,3.38,3.99,.61,0,'学生食堂','#305b54','#f7f1df')
-  B(0,.109,4.1,.13,3.01,.741,0x243f48)
-  B(0,1.04,5.04,2.14,3.83,.153,0xced8d6)
-  const names=['面　点','汤　粉','套餐一','套餐二','汤　饭']
-  for(let i=0;i<5;i++){
-   const u=-12+i*3.71
-   solid(u,-14.9,3.68,3.3,.102,3.76,0xdddad1)
-   M(u,-13.19,3.44,.18,1,1.54,0x394543)
-   M(u,-13,3.66,.48,.95,.1,0xb9c5bc)
-   M(u,-13.08,3.35,.088,1.92,.063,steel)
-   tag(u,-13.09,2.94,3.37,.69,0,names[i],i<2?'#216356':'#a74131','#fff5dc')
-   for(let j=-2;j<=2;j++){
-    M(u+j*.58,-12.85,.51,.31,1.055,.069,steel)
-    M(u+j*.58,-12.85,.458,.289,1.123,.049,[0xbf7538,0x678143,0xe5c16b][(j+2+i)%3])
-   }
-  }
-  for(let i=0;i<5;i++)for(let j=0;j<3;j++){
-   const u=-11.41+i*3.85,z=-9.98+j*2.87
-   if(i===3||i===0&&j>0||i===1&&j===2)continue
-   M(u,z,2.6,1.97,.1,.011,0x796e63)
-   S(u,z,2.28,1.98,.102,.89)
-   M(u,z,2.37,.795,.83,.066,0xe6d7b5)
-   for(const t of [-1,1]){
-    M(u+t*.84,z,.08,.096,.1,.76,steel)
-    M(u+t*.84,z,.08,1.78,.11,.064,steel)
-    for(let k=-1;k<=1;k++){
-     M(u+k*.746,z+t*.78,.46,.406,.49,.106,j%2?0x7b9c85:0xb86749)
-     M(u+k*.746,z+t*.78,.082,.072,.124,.39,steel)
-    }
-   }
-  }
-  for(let i=-3;i<=2;i++)for(let j=0;j<3;j++)lamp(i*3.34,-5.4-3.21*j,3.89,1.64)
-  for(let i=-2;i<=2;i++){
-   M(i*3.91,-8.56,.062,.06,3.28,.58,steel)
-   for(let k=0;k<3;k++)M(i*3.91+.43*Math.cos(k*2.094),-8.56+.43*Math.sin(k*2.094),.93,.134,3.25,.07,steel,2.094*k)
-  }
-  stop('dining','食堂一层','沿中间过道走到取餐窗',0,-2.36,.105,pi,{eye:true})
  }
- stop((lib?'library':'dining')+'-door',lib?'图书馆门外':'食堂门外','沿入口直走即可进入',0,lib?5.69:3.27,.095,pi,{minor:true})
+ stop('library-door','图书馆门外','沿入口直走即可进入',0,5.69,.095,pi,{minor:true})
  f.finish()
 }
 function chair(f,u,v,t,color){

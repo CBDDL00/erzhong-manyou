@@ -49,12 +49,15 @@ export function canteenLane(draw,f){
   if(h>street+1.85||u< -52.81||u> -40.12||v< -18.25||v>14.18||v< -11.6&&u> -44.92)return
   return street
  },(u,v)=>{
+  if(v>11.58&&u< -46.02)return '学生食堂 · 白墙侧入口'
+  if(u>=-48.3&&u< -46&&v>=-1.5&&v<.86)return '食堂路 · 远望餐饮中心'
   if(u> -43.55&&v> -6.85&&v< -4.15)return '女生宿舍 · 门前楼梯'
   if(u> -47.11&&v>7.74&&v<12.74)return '食堂路 · 学生售卖柜'
   if(u< -48.3&&v> -2.96&&v<9.81)return '食堂路 · 洗手槽'
   return '食堂路'
  })
  stop('canteen-lane','食堂路 · 树人路转角','沿路向前，左手是女生宿舍楼梯和售卖柜，右手是洗手槽',-47.62,-15.7,street,-.012,{eye:true,tilt:-.037})
+ stop('dining-front','从食堂路看餐饮中心','前方是弧形窗，沿右侧白墙走到洗手槽尽头再右转',-47.68,-.86,street,-.19,{eye:true,tilt:-.145,portraitTilt:-.16})
  stop('student-cabinet','食堂路 · 学生售卖柜','宿舍楼梯往前，绿植上方是学生摆放小物的格子柜',-46.74,8.44,street,pi/2-.53,{eye:true,tilt:.112})
  stop('canteen-sinks','食堂路 · 洗手槽','沿右侧洗手槽往前看，路口是弧形的学生食堂',-48.75,-2.67,street,-.308,{eye:true,tilt:-.064})
 }

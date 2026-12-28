@@ -1,5 +1,6 @@
 // Exterior refinements from the two supplied aerial recordings. Metres use
 // the existing site frame, not an orthophoto. b.footprint stays untouched.
+import {diningOutline} from './dining-arc'
 import {shoulder} from './east-road'
 import {fanBanner} from './fan-banner'
 import {residenceEntrance} from './dorm-entry'
@@ -349,10 +350,11 @@ export function aerialParts(draw){
    }
    cap([[237.76,238.99],[241.32,239.43],[241.39,242.19],[243.17,242.5],[242.94,244.19],[237.26,243.36]],H-.27,1.41)
    cap([[253,229.06],[256.93,229.23],[254.67,245.43],[251.14,244.9],[251.73,240.84],[253.09,240.71]],H-.44,1.68)
-   const link=[[239.74,241.5],[254.29,243.64],[253.45,253.18],[249.12,250.14],[244.86,250.07],[241.17,252.03],[238.6,251.43]]
+   // The covered link ends beside the S6 stairwell. Keep the side entry clear.
+   const link=[[239.74,241.5],[242.34,241.88],[242.34,249.07],[244.86,250.07],[241.17,252.03],[238.6,251.43]]
    poly(link,H-.56,.49,0x636873)
    edges(link,(p,q,j)=>{
-    if(j===0||j===1||j===6)line(p,q,.213,H-.13,.68,0xe3e5e0)
+    if(j===0||j===1||j===5)line(p,q,.213,H-.13,.68,0xe3e5e0)
    })
    // The space below this connector remains open to pedestrians.
    obstacle(link,H-.56,H+.55)
@@ -369,6 +371,7 @@ export function aerialParts(draw){
     }
    });return
   }
+  if(cafe)pts=diningOutline(pts)
   draw.rooms.curve(id,pts,H,n);roof(pts,H,lib?0x464d5a:0x515660)
   // Cut strips against the actual curved roof. Small tone changes
   // reflect visible surface wear without inventing extra storeys.
@@ -396,11 +399,11 @@ export function aerialParts(draw){
   if(cafe){
    // The signs face the path beside Mingde, just around the curve from the door.
    const fascia=frame(pts[21],pts[23])
-   fascia.B(0,.47,fascia.w+.37,.5,3.88,1.62,0xf4efe8)
-   fascia.B(0,.745,fascia.w+.28,.1,4.02,.732,0xf4c538)
-   sign(xyz(fascia.P(0,.736),5.118),4.1,.801,fascia.a,'餐 饮 中 心',null,'#bc8330')
+   fascia.B(-.5,.55,6.65,.806,3.72,1.54,ivory)
+   fascia.B(-.5,.39,6.76,1.32,3.59,.14,ivory)
+   sign(xyz(fascia.P(-.5,.972),4.88),5.1,.754,fascia.a,'餐 饮 中 心',null,'#be914c')
    for(const side of [-1,1]){
-    sign(xyz(fascia.P(side*1.47,.804),4.38),2.91,.69,fascia.a,side<0?'第一食堂':'第二食堂','#ffdb48','#b63221')
+    sign(xyz(fascia.P(-.5+side*1.635,.972),4.11),3.19,.672,fascia.a,side<0?'第一食堂':'第二食堂','#ffdb48','#b63221')
    }
    const p=[235.9,266.03],q=[255.21,259.35]
    line(p,q,.37,H+.215,.069,0x303945)
@@ -443,23 +446,27 @@ export function aerialParts(draw){
    }else{
     for(let k=0;k<n;k++){
      let y=k*H/n
-     if(k===0&&i===20)continue
+     if(k===0&&i===20||i>=23||i===0)continue
      const solid=i>=9&&i<=14&&k===0, dark=k===n-1
-     f.B(0,0,f.w+.034,.236,y+(dark?.73:1.14),dark?2.93:2.41,solid?0xd7dedb:dark?0x253745:0x546d7b)
-     const streetSide=i>=18&&i<=25
+     if(solid)f.B(0,0,f.w+.034,.236,y+1.14,2.41,0xd7dedb)
+     const streetSide=i>=18
      if(!solid)for(let j=0;j<nn;j++)f.B((j/nn-.5)*f.w,0,.115,.32,y+(dark?.71:1.08),dark?2.96:2.56,streetSide?0x263338:edge,false)
      if(streetSide){
       for(const height of [1.16,2.94,3.49])f.B(0,.123,f.w+.064,.066,y+height,.069,0x28363c,false)
       if(k===1||dark)f.B(0,.25,f.w+.19,.71,y+.43,.24,ivory)
+      if(k>0&&i>=20&&i<=23){
+       for(const dy of [1.26,1.39,1.95])f.B(0,.207,f.w+.094,.046,y+dy,.042,0x28363c,false)
+       for(let j=0;j<nn;j++)f.B((j/nn-.5)*f.w,.207,.042,.048,y+1.16,.81,0x28363c,false)
+      }
      }
      f.B(0,0,f.w+.145,dark?1.24:.68,y+3.62,dark?.27:.42,ivory)
      if(dark&&!streetSide)f.B(0,.38,f.w+.18,.66,y+.44,.24,0x667481)
     }
     f.B(0,0,f.w+.21,.84,H-.17,.28,slate)
-    f.B(0,.41,f.w+.26,.27,H-3.91,.24,0x24313e)
+    if(i<23&&i!==0)f.B(0,.41,f.w+.26,.27,H-3.91,.24,i>=19&&i<=23?ivory:0x24313e)
     f.B(0,.38,f.w+.26,.34,H-.71,.17,0xb3b8bc)
     if(i>=7&&i<=16)f.B(0,.38,f.w+.16,.33,1.24,1.04,0x40648a,false)
-    if(i%4===0&&i!==20)f.B(0,0,.51,.76,0,H,ivory)
+    if(i%4===0&&i!==20&&i>0&&i<23)f.B(0,0,.51,.76,0,H,ivory)
    }
   })
   if(lib){

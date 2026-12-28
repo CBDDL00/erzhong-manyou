@@ -7,6 +7,7 @@ import {hallRoad,hallParking,hallAsphalt,drop,labU,labV,stairEnd,stairU,stairV} 
 import {bay as stairAxis} from './long-plan'
 import {hallCut} from './rehearsal'
 import {gymPath,volleySteps} from './gym'
+import {plinth as diningPlinth} from './dining-arc'
 import {indoorKit} from './interiors'
 import {paintedWall,southFlight} from './sports-wall'
 import * as T from 'three'
@@ -2858,7 +2859,7 @@ function* campusStages(scene,mobile=false,low=false){
  yield* landscape();yield;field();yield
  datum=-drop;labGarage({rooms,add,local,poly});yield
  for(const b of blocks){
-  datum=b.id==='J5'?streetRise:['J6','J7','S1','X1'].includes(b.id)?0:grade(...centered(b.footprint))+(b.id==='S2'?2.42:0)
+  datum=b.id==='J5'?streetRise:['J6','J7','S1','X1'].includes(b.id)?0:grade(...centered(b.footprint))+(b.id==='S2'?2.42:b.id==='S6'?diningPlinth:0)
   makeSchool(b);yield
  }
  datum=0;volleyStairs();landmarks()
