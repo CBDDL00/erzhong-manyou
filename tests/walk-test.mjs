@@ -201,7 +201,7 @@ function connect(label,p,[x,z]){
  const point=({x,z,turn},u,v)=>[x-u*Math.cos(turn)+v*Math.sin(turn),z+u*Math.sin(turn)+v*Math.cos(turn)]
  const main=stops.get('dining'),shop=stops.get('milk-tea'),door=stops.get('dining-door')
  const hall=(u,v)=>point(main,u,v)
- const inner=(u,v)=>hall(-4.7-v,3.39-u)
+ const inner=(u,v)=>hall(-15.05-v,9.79-u)
  const lobby=stops.get('dining-inner')
  const entry=stops.get('dining-entry')
  const arrivalLane=stops.get('dining-front')
@@ -221,9 +221,10 @@ function connect(label,p,[x,z]){
  const curved=[foot,...arc,[244.79,251.62],[245.86,252.12],landing]
  const stairs=[inner(1.16,3.3),inner(-4.64,3.3),inner(-4.64,1.21),inner(1.16,1.21)]
  const lateral=([x,z])=>(z-main.z)*Math.sin(main.turn)-(x-main.x)*Math.cos(main.turn)
- assert(stairs.every(p=>lateral(p)<0)&&lateral(foot)>0,'indoor stairs left and curved stairs right from the main door')
- const cross=[stairs.at(-1),hall(0,0),side,landing]
- const path=[[door.x,door.z],hall(0,0),[lobby.x,lobby.z]]
+ assert(stairs.every(p=>lateral(p)<-13.84)&&lateral(foot)>0,'inner stairs beyond the leftmost food counter, curved stairs on the right')
+ const approach=[lobby.x,lobby.z]
+ const cross=[stairs.at(-1),approach,hall(0,0),side,landing]
+ const path=[[door.x,door.z],hall(0,0),approach]
  for(let k=0;k<2;k++){
   path.push(...stairs,...cross.slice(1))
   if(!k)path.push(...cross.slice(0,-1).reverse())

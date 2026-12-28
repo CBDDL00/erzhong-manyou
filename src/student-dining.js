@@ -57,7 +57,7 @@ export function studentDining(draw,pts,H,n){
  M(0,-.16,3.06,.065,3.04,.51,0x305b54)
  tag(0,-.204,3.3,3,.48,pi,'出 口    ·    弧梯及奶茶店','#305b54','#fff8d8')
  stop('dining-door','食堂门外','正门进一层，弧形窗右侧是奶茶店和弧梯',0,3.27,street,pi,{minor:true})
- stop('dining','学生食堂 · 一层','直行取餐，进门左转可走内梯上楼',0,-2.36,base,pi,{eye:true})
+ stop('dining','学生食堂 · 一层','直行取餐，内梯在面点档口左边的长窗尽头',0,-2.36,base,pi,{eye:true})
  stop('dining-2','学生食堂 · 二层','面向取餐窗口，左边是内梯，右边是弧梯',.09,-2.67,h+base,pi+.21,{eye:true})
  stop('dining-3','学生食堂 · 三层','沿餐桌前的横向通道可回内梯或弧梯',-4.16,-2.88,2*h+base,pi-.46,{eye:true})
  for(const f of [inner,room])f.finish()
@@ -181,7 +181,8 @@ function diningRoom(f,k,y,h){
  for(const u of [-11.41,-3.05,3.7,7.06])table(u,-9.98,alt)
  for(const u of [-3.05,3.7])table(u,-7.11,seat)
  for(let i=0;i<4;i++)table(-14.34+3.79*i,-19.04,i%2?seat:alt)
- for(const z of [-12.77,-15.95])table(-16.84,z,seat)
+ for(const z of [-7.46,-10.14])table(-6.88,z,seat)
+ lamp(-15.85,-10.16,y+h-.18,1.72)
  for(const u of [-10.6,-3.14,0,3.14,6.28])for(let j=0;j<3;j++)lamp(u,-5.4-3.21*j,y+h-.18,1.64)
  for(let i=-1;i<=1;i++){
   M(i*3.91,-8.56,.062,.06,y+3.28,h-3.43,steel)

@@ -3,8 +3,8 @@
 const pi=Math.PI,steps=12,pitch=.31,run=steps*pitch,back=run+1.93
 const left=.18,mid=2.26,right=4.34
 const steel=0x728487,trim=0xc0c9c6,edge=0x495e5d,base=.105
-// Negative room X is left when entering from the main dining door.
-export const innerX=-4.7,innerZ=-5.75
+// At the end of the long windows, beyond the left edge of the service counter.
+export const innerX=-15.05,innerZ=-12.15
 export const well=[innerX-right,innerX-left,innerZ-back,innerZ]
 export function diningStairs(f,h,n){
  const half=h/2,rise=half/steps,top=base+(n-1)*h
@@ -22,7 +22,7 @@ export function diningStairs(f,h,n){
  S(-back/2,right,back,.09,base,top+1)
  S(-back,mid,.1,right-left,base,top+1)
  S(-run/2,mid,run,.082,base,top+1)
- S(0,(left+mid)/2,.085,mid-left,base,base+2.17)
+ S(0,(left+mid)/2,.16,mid-left,base,base+1.05)
  fence(0,(mid+right)/2,0,right-mid,top)
  for(let k=0;k<n-1;k++){
   const y=base+k*h
@@ -53,9 +53,12 @@ export function diningStairs(f,h,n){
   M(.02,(mid+right)/2,2.07,.07,y+2.88,.5,color,pi/2)
   tag(.062,(mid+right)/2,y+3.13,2.05,.48,-pi/2,'楼梯  ↑  '+(k+2)+'F','#315568','#ffffff')
  }
- M(.01,(mid+left)/2,.16,mid-left,base,2.57,0xf0ebe1)
- M(.114,(mid+left)/2,.075,mid-left,.17,.92,0x608080)
- tag(.102,1.21,1.96,1.61,.49,-pi/2,'学生食堂  1F','#315568','#ffffff')
+ // Keep the ascending flight visible along the window aisle.
+ M(.01,(mid+left)/2,.16,mid-left,base,1.05,0xf0ebe1)
+ M(.01,(mid+left)/2,.23,mid-left,base+1.05,.06,edge)
+ M(.095,1.21,.044,1.69,.42,.51,color)
+ tag(.124,1.21,.675,1.61,.49,-pi/2,'学生食堂  1F','#315568','#ffffff')
+ M(0,mid,.09,.09,base,n*h-base,steel)
  for(const v of [left,right])for(const u of [-back,0]){
   B(u,v,.18,.18,.06,n*h-.06,0xe5e5dc)
  }
@@ -74,8 +77,8 @@ export function diningStairs(f,h,n){
   const offset=u< -run?half:v>mid?j*rise:h-(j-1)*rise
   return base+offset+h*clamp(Math.round((y-base-offset)/h),n-2)
  },(u,v,y)=>'学生食堂 · 室内楼梯 '+(Math.floor((y-base+.01)/h)+1)+'F')
- zone(8,(u,v,y)=>u>=0&&u<3.6&&v>left&&v<right&&y<1.91?base:undefined,
+ zone(8,(u,v,y)=>u>=0&&u<4.5&&v> -1.3&&v<right&&y<1.91?base:undefined,
   ()=>'学生食堂 · 室内楼梯口')
- f.stop('dining-inner','学生食堂 · 室内楼梯','正门进来左转，沿楼梯上行，在平台折返到上一层',
-  3.39,.67,base,-pi/2+.57,{eye:true,tilt:-.17})
+ f.stop('dining-inner','学生食堂 · 室内楼梯','沿长窗走到面点档口左侧，楼梯在尽头的墙角',
+  4.15,-.97,base,-pi/2+.72,{eye:true,tilt:-.095})
 }
