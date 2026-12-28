@@ -57,8 +57,8 @@ export function studentDining(draw,pts,H,n){
  M(0,-.16,3.06,.065,3.04,.51,0x305b54)
  tag(0,-.204,3.3,3,.48,pi,'出 口    ·    弧梯及奶茶店','#305b54','#fff8d8')
  stop('dining-door','食堂门外','正门进一层，弧形窗右侧是奶茶店和弧梯',0,3.27,street,pi,{minor:true})
- stop('dining','学生食堂 · 一层','直行取餐，进门右转可走内梯上楼',0,-2.36,base,pi,{eye:true})
- stop('dining-2','学生食堂 · 二层','蓝色用餐区，靠窗一侧有内梯和弧梯',.09,-2.67,h+base,pi+.21,{eye:true})
+ stop('dining','学生食堂 · 一层','直行取餐，进门左转可走内梯上楼',0,-2.36,base,pi,{eye:true})
+ stop('dining-2','学生食堂 · 二层','面向取餐窗口，左边是内梯，右边是弧梯',.09,-2.67,h+base,pi+.21,{eye:true})
  stop('dining-3','学生食堂 · 三层','沿餐桌前的横向通道可回内梯或弧梯',-4.16,-2.88,2*h+base,pi-.46,{eye:true})
  for(const f of [inner,room])f.finish()
 }
@@ -177,21 +177,20 @@ function diningRoom(f,k,y,h){
   M(u,z,.224,.131,y+.895,.144,accent)
   M(u,z,.122,.024,y+1.039,.041,0xfaf6e6)
  }
- for(let i=0;i<3;i++)for(let j=0;j<3;j++){
-  if(i===0&&j>0||i===1&&j===2)continue
-  table(-11.41+i*3.85,-9.98+j*2.87,j%2?seat:alt)
- }
+ // Keep a clear cross aisle between the left stairs and the right side door.
+ for(const u of [-11.41,-3.05,3.7,7.06])table(u,-9.98,alt)
+ for(const u of [-3.05,3.7])table(u,-7.11,seat)
  for(let i=0;i<4;i++)table(-14.34+3.79*i,-19.04,i%2?seat:alt)
  for(const z of [-12.77,-15.95])table(-16.84,z,seat)
- for(let i=-3;i<=1;i++)for(let j=0;j<3;j++)lamp(i*3.14,-5.4-3.21*j,y+h-.18,1.64)
- for(let i=-2;i<=0;i++){
+ for(const u of [-10.6,-3.14,0,3.14,6.28])for(let j=0;j<3;j++)lamp(u,-5.4-3.21*j,y+h-.18,1.64)
+ for(let i=-1;i<=1;i++){
   M(i*3.91,-8.56,.062,.06,y+3.28,h-3.43,steel)
   for(let j=0;j<3;j++)M(i*3.91+.43*Math.cos(j*2.094),-8.56+.43*Math.sin(j*2.094),.93,.134,y+3.25,.07,steel,2.094*j)
  }
  for(const u of [-13,-8,-3])lamp(u,-18.66,y+h-.18,2)
- const sign=k?(k+1)+'F     弧梯  ↗     内梯  →':'出口  ↓     1F     室内楼梯  →'
- M(.12,-4.11,3.68,.083,y+2.96,.512,accent)
- for(const u of [-1.37,1.61])M(u,-4.11,.029,.027,y+3.47,h-3.62,steel)
- tag(.12,-4.06,y+3.22,3.66,.49,0,sign,sign1,'#fff9dc')
- tag(.12,-4.16,y+3.22,3.66,.49,pi,k?'←  内梯    ↖  弧梯     '+(k+1)+'F':'←  内梯    1F    正门  ↑',sign1,'#fff9dc')
+ const level=(k+1)+'F'
+ M(.12,-6.21,3.68,.083,y+2.96,.512,accent)
+ for(const u of [-1.37,1.61])M(u,-6.21,.029,.027,y+3.47,h-3.62,steel)
+ tag(.12,-6.16,y+3.22,3.66,.49,0,'←  内梯     '+level+'     弧梯  →',sign1,'#fff9dc')
+ tag(.12,-6.26,y+3.22,3.66,.49,pi,'←  弧梯    '+(k?level:'正门 ↑')+'    内梯  →',sign1,'#fff9dc')
 }

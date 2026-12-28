@@ -3,7 +3,8 @@
 const pi=Math.PI,steps=12,pitch=.31,run=steps*pitch,back=run+1.93
 const left=.18,mid=2.26,right=4.34
 const steel=0x728487,trim=0xc0c9c6,edge=0x495e5d,base=.105
-export const innerX=8.08,innerZ=-7.1
+// Negative room X is left when entering from the main dining door.
+export const innerX=-4.7,innerZ=-5.75
 export const well=[innerX-right,innerX-left,innerZ-back,innerZ]
 export function diningStairs(f,h,n){
  const half=h/2,rise=half/steps,top=base+(n-1)*h
@@ -73,8 +74,8 @@ export function diningStairs(f,h,n){
   const offset=u< -run?half:v>mid?j*rise:h-(j-1)*rise
   return base+offset+h*clamp(Math.round((y-base-offset)/h),n-2)
  },(u,v,y)=>'学生食堂 · 室内楼梯 '+(Math.floor((y-base+.01)/h)+1)+'F')
- zone(8,(u,v,y)=>u>=0&&u<2.35&&v>mid&&v<right&&y<1.91?base:undefined,
+ zone(8,(u,v,y)=>u>=0&&u<3.6&&v>left&&v<right&&y<1.91?base:undefined,
   ()=>'学生食堂 · 室内楼梯口')
- f.stop('dining-inner','学生食堂 · 室内楼梯','从右侧楼梯上行，在平台折返到上一层',
-  1.91,3.29,base,-pi/2,{eye:true,tilt:-.36})
+ f.stop('dining-inner','学生食堂 · 室内楼梯','正门进来左转，沿楼梯上行，在平台折返到上一层',
+  3.39,.67,base,-pi/2+.57,{eye:true,tilt:-.17})
 }
