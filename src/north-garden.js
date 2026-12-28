@@ -1,10 +1,14 @@
 import * as T from 'three'
 import {graniteSets} from './street-garden'
+import {hallPoint} from './lower-road'
 
-// Individual slabs run up the grass from the shoulder of Lishen Road.
-// The two spurs land on level ground, clear of the elevated yellow link.
+// The path from the top of the new steps skirts the blue stair tower.
+// Past the bend, separate stone slabs lead to the tables and yellow link.
+export const gardenWalk=[[1.75,25.14],[2.94,25],[3.84,23.96],[4.76,23.18],[7.62,23.12],
+ [9.31,23.76],[11.46,25.13],[13.51,26.22],[15.8,27.7],[17.9,29.17]].map(hallPoint)
 export const gardenPaths=[
- [[232.57,96.42],[234.9,98.84],[238.41,100.42],[240.93,102.77],
+ [gardenWalk.at(-1),hallPoint([18.6,31.57]),[229.21,101.62],[231.83,102.85],
+  [234.69,102.16],[237.83,101.76],[240.21,103.07],
   [241.38,105.85],[240.98,108.82],[241.52,111.84],[243.3,115.82],[244.11,119.9],[244.14,123.76]],
  [[240.04,107.28],[238.24,107.97],[237.14,109.28],[237.73,111.91],[239.52,114.46],[242.22,115.88]],
  [[242.45,111.02],[243.58,110.35],[244.76,110.11]]
@@ -111,7 +115,11 @@ export function northGarden(draw,wing){
  const {add,ballG,orbG,local,rooms,stepping}=draw
  for(const path of gardenPaths)stepping(path,.78,-.011,.064)
  graniteSets(draw,local(0,0),tables)
- for(const [x,z] of tables)draw.treeShadows.push([x,z,1.09])
+ for(const [x,z] of tables){
+  draw.treeShadows.push([x,z,1.09])
+  draw.tube(x,z,1.559,.013,.058,0x89908d,true,false)
+  draw.tube(x,z,1.465,.069,.013,0xb9b8ac,true,false)
+ }
  const greens=[0x2f5941,0x447241,0x49764d,0x65844a,0x375f3e,0x557e43]
  function shrub(x,z,r,h,i,bloom=false){
   const a=i*2.4
@@ -147,5 +155,5 @@ export function northGarden(draw,wing){
   [296.49,112.68,.82,.91],[297.58,112.74,.86,.78],[298.3,112.42,.63,.58]
  ]
  beds.forEach(([x,z,r,h],i)=>shrub(x,z,r,h,i+5,i%4===2))
- rooms.room(241.56,111.27).stop('north-garden','立身路 · 坡地小园','沿石板路下坡到立身路，两侧草地上有石桌椅',0,0,.095,PI+.93,{eye:true,tilt:.29})
+ rooms.room(241.56,111.27).stop('north-garden','博爱楼后花园 · 石桌','沿弯曲的石板路走到博爱楼背面，绕过楼角可下到礼堂侧路',0,0,.095,PI+.69,{eye:true,tilt:.227})
 }

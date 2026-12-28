@@ -1,5 +1,6 @@
 import {eastLane,backLane,northLink,courtyardLine,atTower,shoulder} from './east-road'
 import {northGarden} from './north-garden'
+import {boaiGarden,gardenLawn} from './boai-garden'
 import {corner as courtStair} from './gallery-spiral'
 import {labGarage} from './lab-garage'
 import {hallRoad,hallParking,hallAsphalt,drop,labU,labV,stairEnd,stairU,stairV} from './lower-road'
@@ -1712,7 +1713,7 @@ function hallLane(){
  poly(hallAsphalt,.065,.017,asphalt)
  segments(hallRoad,(p,q,i)=>roads.push([p,q,i===2?4.36:5.3]))
  const f=local(197,79,-.423)
- rooms.room(0,0).stop('boai-lane','博爱楼与礼堂之间','从立德路沿礼堂南侧车道下坡，前往停车棚',...along(hallRoad[3],hallRoad[2],.16),.095,PI/2-f.a,{eye:true,tilt:.09})
+ rooms.room(0,0).stop('boai-lane','博爱楼与礼堂之间','从立德路沿礼堂侧路下坡，中途右边上小梯去后花园，直走到停车棚',...along(hallRoad[3],hallRoad[2],.16),.095,PI/2-f.a,{eye:true,tilt:.09})
  for(const v of [-19.25,19.86]){
   for(let u=-19;u<18;u+=4.6)f.B(u,v,2.22,.155,.083,.007,roadYellow,false)
  }
@@ -2018,6 +2019,7 @@ function stepping(pts,gap=.78,b=.07,h=.065){
 }
 function plaza(){
  const wing=local(...centered(blocks.find(b=>b.id==='J2').footprint),.137)
+ poly(gardenLawn,.003,.011,0x6a9053)
  northGarden({add,ballG,orbG,local,rooms,stepping,tube,obstacle,treeShadows},wing)
  // The two nested arcs are independent of the pool and of the circular road.
  const cx=194.93,cz=139.29,stone=0xe4d6c0
@@ -2531,7 +2533,7 @@ function vegetation(){
   const alongWing=(x-296.82)*co(.137)+(z-194.015)*si(.137)
   const acrossWing=(z-194.015)*co(.137)-(x-296.82)*si(.137)
   const rampBed=alongWing>30&&alongWing<45&&acrossWing>10&&acrossWing<14
-  if(rampBed||Math.hypot(stairU(x,z)-courtStair.cx,stairV(x,z)-courtStair.cz)<6.3||
+  if(rampBed||inside(x,z,gardenLawn)||Math.hypot(stairU(x,z)-courtStair.cx,stairV(x,z)-courtStair.cz)<6.3||
     (Math.abs(labU(x,z))<25.8&&labV(x,z)<-8.5)||
     (stairU(x,z)>-12&&stairU(x,z)<4&&stairV(x,z)<stairEnd+.5)||clearStoneWalk(x,z,.36)||(Math.abs(alongWing-stairAxis)<5.34&&acrossWing>7.5&&acrossWing<14.6)){
    // Keep the same sequence and spacings in the rest of the grounds.
@@ -2859,7 +2861,9 @@ function* campusStages(scene,mobile=false,low=false){
   datum=b.id==='J5'?streetRise:['J6','J7','S1','X1'].includes(b.id)?0:grade(...centered(b.footprint))+(b.id==='S2'?2.42:0)
   makeSchool(b);yield
  }
- datum=0;volleyStairs();landmarks();yield;teachingLinks();yield;rooms.garage();datum=2.32;rooms.road();datum=null
+ datum=0;volleyStairs();landmarks()
+ boaiGarden({rooms,frame,local,boxG,ballG,orbG,add,tube,poly,treeShadows})
+ yield;teachingLinks();yield;rooms.garage();datum=2.32;rooms.road();datum=null
  // Independent tree seed keeps the garden layout reproducible as features change.
  yield;seed=52713;vegetation();yield
  const surface=vertexColors=>mobile?new T.MeshLambertMaterial({vertexColors}):new T.MeshStandardMaterial({vertexColors,roughness:.91})

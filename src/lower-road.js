@@ -14,7 +14,7 @@ export const stairU=(x,z)=>labU(x,z)+28.717
 export const stairV=(x,z)=>labV(x,z)-26.702
 // The two drives start on Lide Road and meet behind the auditorium.
 // Offsets let the walking checks exercise the sides as well as the centre.
-const hallPoint=([u,v])=>[197+hc*u+hs*v,79-hs*u+hc*v]
+export const hallPoint=([u,v])=>[197+hc*u+hs*v,79-hs*u+hc*v]
 export const hallRoute=(offset=0)=>[
  [-27,-19.25-offset],[22.08+offset,-19.25-offset],[22.08+offset,19.86+offset],[-27,19.86+offset]
 ].map(hallPoint)
@@ -32,16 +32,40 @@ const hallU=(x,z)=>(x-197)*hc-(z-79)*hs
 const hallV=(x,z)=>(x-197)*hs+(z-79)*hc
 const behind=(x,z)=>(hallU(x,z)-19.62)/.24
 
+// The south drive falls away from the level garden at the back of Boai.
+// Follow the kerb, turn the corner, then run parallel to Lishen Road.
+// The height field and the visible coping use the same three lines.
+export const gardenEdge=22.8,gardenBend=16.2,bankOffset=4.04
+export const gardenStair={u:1.75,half:1.1,foot:22.56,first:22.97,count:5,tread:.31}
+const stair=gardenStair
+export const gardenRise=drop*(stair.u+4)/23
+const kerb=(x,z)=>(gardenEdge-hallV(x,z))/.19
+const diagonal=(x,z)=>(gardenEdge+hallU(x,z)-gardenBend-hallV(x,z))/.26
+const bank=(x,z)=>(bankOffset-cross(x,z))/.19
+const driveSlope=(x,z)=>(hallU(x,z)+4)/23
+const southStart=(x,z)=>(hallV(x,z)-16.19)/.27
+const turn=u=>hallPoint([u,gardenEdge+u-gardenBend])
+const endU=gardenBend+(bankOffset-cross(...turn(gardenBend)))/(cross(...turn(gardenBend+1))-cross(...turn(gardenBend)))
+export const gardenWall=[hallPoint([-8.4,gardenEdge]),hallPoint([gardenBend,gardenEdge]),turn(endU),
+ ...[237.6,247.45].map(x=>[x,roadZ(x)+bankOffset])]
+
 // Each convex patch is the minimum of its ramps, clamped to [0,1].
 // Overlap takes the deeper cut. Narrow returns are inside retaining walls.
 const patches=[
- [behind,(x,z)=>(3.62-cross(x,z))/.36],
- ...[-1,1].map(side=>[(x,z)=>(hallU(x,z)+4)/23,
-   (x,z)=>(side*hallV(x,z)-16.19)/.27,(x,z)=>(29-hallV(x,z))/5.8]),
- // The bank meets the road shoulder at 3.2 m and the teaching wing at
- // 13 m. Ease the slope near the top and toe, including the lawn at the bend.
+ [behind,(x,z)=>(3.62-cross(x,z))/.36,diagonal],
+ [driveSlope,(x,z)=>(-hallV(x,z)-16.19)/.27,(x,z)=>(29+hallV(x,z))/5.8],
+ [driveSlope,southStart,kerb],
+ [driveSlope,southStart,diagonal,bank,x=>(247.45-x)/.65],
+ // Cut a pocket under the little flight. The road stays on its own
+ // longitudinal slope, with the change to level treads at the apron.
+ [()=>gardenRise/drop,(x,z)=>(hallU(x,z)-stair.u+stair.half+.1)/.1,
+  (x,z)=>(stair.u+stair.half+.1-hallU(x,z))/.1,
+  (x,z)=>(hallV(x,z)-stair.foot+.03)/.11,
+  (x,z)=>(stair.first+stair.count*stair.tread-hallV(x,z))/.13],
+ // Beyond the garden the wall tapers into the existing sloping lawn
+ // in front of the honour boards. Keep the original lab approach.
  ...[(x,z)=>(13-cross(x,z))/15,(x,z)=>(11.86-cross(x,z))/7.32].map(slope=>[
-  (x,z)=>(x-222-(z-100))/6.35,(x,z)=>(hallV(x,z)-20.7)/2.4,
+  (x,z)=>(x-237.6-.7*(cross(x,z)-bankOffset))/9.85,(x,z)=>(hallV(x,z)-20.7)/2.4,
   (x,z)=>(301.62-x)/4.1,slope,(x,z)=>(18.2-cross(x,z))/15]),
  // Wrap the lawn around the end of the spiral's paved landing. The sharp
  // vertical cut only remains inside the wall supporting the upper gallery.

@@ -18,7 +18,9 @@ const result=await build({stdin:{contents:`
  import {nearTV} from './dorm-tv'
  import {updateDoors,updateRooms} from './interiors'
  import {galleryStep,courtyardStep} from './gallery-spiral'
- import {gardenPaths} from './north-garden'
+ import {gardenPaths,gardenWalk} from './north-garden'
+ import {gardenStair,hallPoint} from './lower-road'
+ export {gardenWalk,gardenStair,hallPoint}
  import {spiralPoint} from './art-stair'
  import {gymPath} from './gym'
  import {locator} from './locator'
@@ -54,13 +56,19 @@ for(const p of stops.values()){
  const name=ui.get('place').textContent
  assert(name,'missing map label for '+p.id)
  if(p.id==='boai-lane')assert.match(name,/博爱楼与礼堂之间/)
+ if(p.id==='boai-garden-steps')assert.match(name,/博爱楼与礼堂之间/)
+ if(p.id==='boai-garden'||p.id==='north-garden')assert.match(name,/博爱楼 · 后花园/)
  if(p.id==='boai-side'||p.id==='boai-arcade')assert.match(name,/博爱楼/)
  if(p.id==='dorm')assert.match(name,/518 宿舍/)
+ if(p.id==='girls-court')assert.match(name,/女生宿舍内院/)
+ if(p.id==='girls-steps')assert.match(name,/女生宿舍 · 门前楼梯/)
+ if(p.id==='student-cabinet')assert.match(name,/学生售卖柜/)
+ if(p.id==='canteen-sinks')assert.match(name,/洗手槽/)
+ if(p.id==='canteen-lane')assert.match(name,/食堂路/)
  if(p.id==='window'||p.id==='dorm-balcony')assert.match(name,/518 阳台/)
  if(p.id==='lab-ground')assert.match(name,/实验楼 · 一楼大走廊/)
  if(p.id==='lab-link')assert.match(name,/实验楼 · 二楼大走廊/)
  if(p.id==='lab-store')assert.match(name,/地下杂物间/)
- if(p.id==='north-garden')assert.match(name,/坡地小园/)
  if(p.id==='honours')assert.match(name,/博学楼 1 号 · 架空层/)
  if(p.id==='food-lane')assert.match(name,/教学楼东端/)
  if(p.id==='rear-road')assert.match(name,/博闻楼后方/)
@@ -488,13 +496,36 @@ connect('street corner to rear road',stops.get('street-corner'),lane[0])
   const {r,g,b}=surfaceColor(...q)
   assert.ok(g>r&&g>b,'expected grass behind building 1 at '+q)
  }
- // The lawn drops continuously to the road. There is no step, retaining
- // wall or residual collision across the former garden crossing.
+ // Walk from the middle of the south drive to the raised garden, past
+ // the stair tower, to the tables and the yellow link. Return the same way.
+ const {gardenWalk,gardenStair:stair,hallPoint:pt}=out.exports
+ const street=stops.get('boai-garden-steps')
  const [trail,...spurs]=out.exports.gardenPaths
- traverse('stone path from Lishen Road',[[232.57,94],...trail],low)
+ traverse('Boai garden from hall',[[street.x,street.z],...gardenWalk,...trail.slice(1)],street.y)
+ for(const du of [-.59,0,.59]){
+  const x=stair.u+du,point=v=>pt([x,v])
+  const bottom=ground(...point(19.86),.095)
+  traverse('garden stairs '+du,[point(19.86),point(25.05)],bottom)
+  let y=ground(...point(stair.first-.005),bottom)
+  for(let i=0;i<stair.count;i++){
+   const next=ground(...point(stair.first+stair.tread*(i+.5)),y)
+   assert(Math.abs(next-y-.15)<.005,'small garden riser')
+   y=next
+  }
+  assert(Math.abs(y-.095)<.01&&y-bottom>.6)
+ }
+ for(const u of [5.6,11.5,15.5]){
+  const street=ground(...pt([u,20]),0),garden=ground(...pt([u,23.88]),0)
+  assert(garden-street>1.15&&Math.abs(garden-.095)<.01,'garden above the drive')
+  const [x,z]=pt([u,22.5]),[a,b]=resolve(x,z,street)
+  assert(Math.hypot(a-x,b-z)>.11,'retaining wall blocks walking through the bank')
+ }
+ console.log('Boai garden, five risers, level path and return passed')
  for(const spur of spurs)traverse('garden seating',spur,.095)
- for(const pt of [[235.1,113.7],[241.27,111.4],[243.8,118.51]])assert.equal(ground(...pt,.095),.095)
- for(let x=230;x<298;x++){
+ for(const pt of [[213.17,98.14],[231.83,102.85],[235.1,113.7],[241.27,111.4],[243.8,118.51]])assert.equal(ground(...pt,.095),.095)
+ // East of the tapered end of the new wall the lawn still drops
+ // continuously to Lishen Road without crossing the laboratory driveway.
+ for(let x=248;x<298;x++){
   let y=low
   for(let d=3;d<=14;d+=.125){
    const next=ground(x,roadZ(x)+d,y)
@@ -766,6 +797,39 @@ check('raised supermarket',Math.abs(shop.y-4.74)<.03,shop)
 walk('leave supermarket',shop,-8.93)
 walk('whole arcade',stops.get('under-dorm'),54)
 walk('under dorm to court',stops.get('dorm-court'),15.18)
+// Approach the dorm from Shuren Road, take both stair runs, turn left
+// into the courtyard and leave via the same door before going to lunch.
+{
+ const c=Math.cos(.137),sine=Math.sin(.137)
+ const pt=(u,v)=>[308.175+c*u-sine*v,241.39+sine*u+c*v]
+ const stop=id=>{const {x,z}=stops.get(id);return [x,z]}
+ const gate=pt(-39.64,5.51)
+ const atGate=()=>Math.hypot(...resolve(...gate,4.74).map((x,i)=>x-gate[i]))
+ out.exports.updateDoors(null,1)
+ assert(atGate()>.3,'Mingde gate closes')
+ let p=stops.get('terrace')
+ const to=(x,z)=>{p=connect('canteen approach '+x+','+z,p,[x,z])}
+ to(...pt(-47.49,-23.93));to(...stop('canteen-lane'))
+ to(...pt(-47.71,-5.46));to(...stop('girls-steps'))
+ for(const v of [-3.28,.21,3.65,5.51])to(...pt(-41.57,v))
+ assert(Math.abs(p.y-4.74)<.01,'Mingde west landing')
+ to(...gate)
+ assert(atGate()<.02,'Mingde gate opens')
+ to(...pt(-30.86,5.51));to(...stop('girls-court'))
+ assert(Math.abs(p.y-4.5)<.01&&atGate()>.3,'lower court and gate relock')
+ to(...pt(-30.86,5.51));to(...gate);to(...pt(-41.57,5.51))
+ to(...stop('girls-steps'))
+ assert(Math.abs(p.y-2.415)<.01,'descend to canteen lane')
+ to(...pt(-47.71,-5.46));to(...stop('canteen-sinks'));to(...pt(-49.79,5.33))
+ to(...stop('student-cabinet'));to(...pt(-47.92,12.3));to(...stop('dining-door'))
+ to(...stop('dining'))
+ assert(insideLevel(p.x,p.z,p.y)?.name.includes('食堂'))
+ for(const [u,v] of [[-44.58,10.36],[-50.51,4],[-39.65,1.61]]){
+  const q=pt(u,v),r=resolve(...q,u>-40?4.74:2.415)
+  assert(Math.hypot(q[0]-r[0],q[1]-r[1])>.18,'Mingde cabinet, trough and grille are solid')
+ }
+ console.log('Mingde entry, court and return to dining lane passed')
+}
 const fromRoad=(u,v,y,rot=0)=>({x:272.3+u*Math.cos(.1363)-v*Math.sin(.1363),z:212.28+u*Math.sin(.1363)+v*Math.cos(.1363),turn:rot-.1363,y:y+2.32})
 // The western route wraps the end of the island at street grade and
 // reaches the shop by the existing continuous slope on the dorm side.

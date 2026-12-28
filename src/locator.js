@@ -1,6 +1,7 @@
 import {corner as courtStair} from './gallery-spiral'
 import {redDoors} from './red-gallery'
-import {gardenPaths} from './north-garden'
+import {gardenPaths,gardenWalk} from './north-garden'
+import {gardenLawn,stairLine} from './boai-garden'
 import {stoneWay} from './stone-lane'
 import {backLane,apron,courtyardLine,northLink} from './east-road'
 import {gymPath,ice,volleySteps} from './gym'
@@ -62,7 +63,8 @@ export function locator(player){
   if(l.area)path(l.id===1215058091?libraryGarden(l.pts):l.pts,fill)
   else if(l.kind!=='park')path(l.pts,null,l.kind==='road'?'#8d9da7':l.kind==='bridge'?'#c28b48':'#fff',l.kind==='road'?6:3.8)
  }
- for(const points of gardenPaths)path(points,null,'#e6dfc9',1.3)
+ path(gardenLawn,'#85b478','#63889a',.55)
+ for(const points of [gardenWalk,...gardenPaths])path(points,null,'#fff6d6',1.42)
  path(volleySteps,null,'#908776',2.6)
  path([[199.82,150.4],[211.78,176.82]],null,'#8d9da7',8.85)
  path([[201.77,154.74],[209.98,172.84]],null,'#e9e1cb',2.86)
@@ -92,7 +94,10 @@ export function locator(player){
  // local frame as the elevation model, preserving the source footprints.
  const mingde=(u,v)=>[308.175+u*Math.cos(.137)-v*Math.sin(.137),241.39+u*Math.sin(.137)+v*Math.cos(.137)]
  const court=[mingde(-32.88,-.7),mingde(-11.12,-.7),mingde(-11.12,6.88),mingde(-32.88,6.88)]
- path(court,'#dceacb','#fbfaf1',.94)
+ path(court,'#bd7969','#fbfaf1',.94)
+ path([mingde(-47.8,-4.95),mingde(-41.57,-4.95),mingde(-41.57,5.51),mingde(-32.23,5.51)],null,'#fff5da',2.55)
+ path([mingde(-44.16,8.61),mingde(-44.16,12.11)],null,'#346561',1.38)
+ path([mingde(-51.21,1.56),mingde(-51.21,9.1)],null,'#579bae',1.3)
  const dormLine=[[359.42,209.79],[356.99,228.68],[353.39,255.72]]
  path(dormLine,null,'#335d9f',3.8)
  path(dormLine,null,'#89b9da',1.2)
@@ -102,6 +107,8 @@ export function locator(player){
  path(centerline,null,'#ffedac',2.5)
  path(gateLink,null,'#8d9da7',5.1)
  path(hallAsphalt,'#545e69')
+ path(stairLine,null,'#547362',3.55)
+ path(stairLine,null,'#fff1cd',1.91)
  path([[161.5,48],[169.8,64]],null,'#548442',3.7)
  path([[357.8,105.9],[365.8,106.7]],null,'#9f5126',2.4)
  for(const segment of [crossing,passage,covered,openCourt,northBridge,corner]){
@@ -134,7 +141,7 @@ export function locator(player){
   for(const l of links)if(inside(x,z,l.pts))return l.name+'下'
   if(!high&&betweenBuildings(x,z))return '教学楼东端 · 食堂前路口'
   if(!high&&x>345&&z<220&&backLane.some((q,i)=>i>0&&Math.hypot(...distEdge(x,z,backLane[i-1],q))<2.61))return z<155?'东侧附楼后路':z>198?'博闻楼与厚德楼之间':'博闻楼后方道路'
-  if(inside(x,z,court))return '明德楼内院'
+  if(inside(x,z,court))return '明德楼 · 女生宿舍内院'
   if(high&&x>343)return '空中连廊'
   if(d(361.7,106)<10)return '立身路侧门'
   if(inside(x,z,hallParking))return '礼堂后停车棚'
@@ -151,7 +158,7 @@ export function locator(player){
   if(x>=151&&x<174&&z>=141&&z<159.8)return '池畔架空层'
   if(x>128&&x<142&&Math.min(d(135,134),d(135,171))<13)return '架空篮球场'
   if(x<201&&z>110&&z<167&&water.some((p,i)=>Math.hypot(...distEdge(x,z,p,water[(i+1)%water.length]))<5.4))return '望月池'
-  if(x>231&&x<249&&z>97&&z<118)return '立身路 · 坡地小园'
+  if(!high&&inside(x,z,gardenLawn))return '博爱楼 · 后花园'
   if(!high&&d(240,137.4)<3.65)return '博爱楼 · 弧面中梯'
   if(x>221&&x<241&&z>109&&z<154)return '博爱楼'
   if(Math.hypot(...distEdge(x,z,[201.77,154.74],[209.98,172.84]))<4.35)return '广场南坡 · 绿岛'
@@ -177,7 +184,7 @@ export function locator(player){
   if(!inside(x,z,boundary))return '校园外沿'
   if(betweenBuildings(x,z))return '教学楼东端 · 食堂前路口'
   if(x>345&&z<220&&y<6&&backLane.some((q,i)=>i>0&&Math.hypot(...distEdge(x,z,backLane[i-1],q))<2.61))return z<155?'东侧附楼后路':z>198?'博闻楼与厚德楼之间':'博闻楼后方道路'
-  if(inside(x,z,court))return '明德楼内院'
+  if(inside(x,z,court))return '明德楼 · 女生宿舍内院'
   if(y<0){
    const room=insideLevel(x,z,y)
    if(room)return room.name

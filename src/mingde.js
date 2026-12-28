@@ -1,19 +1,27 @@
+import {courtHeight,westGallery} from './mingde-court'
+import {canteenLane} from './canteen-lane'
 // The shop and open arcade share the elevation of the upper lane.
 // No sleeping rooms or opaque balcony fronts occupy the ground arcade.
 const tile=0xe8ebe4,blue=0x32658b,edge=0x87a09d
-export function dormPodium(draw,x,z,a,h){
+export function dormPodium(draw,x,z,a,h,levels){
  const f=draw.room(x,z,a),{P,B,S,slab,M,zone,tag,lamp,stop}=f
- function base(l,r,b,t){
-  B((l+r)/2,(b+t)/2,r-l,t-b,-2.44,2.434,0xbdbdb1)
-  M((l+r)/2,(b+t)/2,r-l,t-b,-.01,.015,0xd6d6cd)
-  S((l+r)/2,(b+t)/2,r-l,t-b,-2.43,-.008).deck=true
+ function base(l,r,b,t,top=0){
+  B((l+r)/2,(b+t)/2,r-l,t-b,-2.44,2.434+top,0xbdbdb1)
+  M((l+r)/2,(b+t)/2,r-l,t-b,top-.01,.015,top?0xa4584b:0xd6d6cd)
+  S((l+r)/2,(b+t)/2,r-l,t-b,-2.43,top-.008).deck=true
  }
- base(-40.12,40,-11.58,.12)
- base(-40.12,-3.38,.12,16.23)
+ base(-40.12,40,-11.58,-.38)
+ base(-40.12,-32.55,-.38,6.56)
+ base(-32.55,-11.45,-.38,6.56,-.24)
+ base(-11.45,40,-.38,.12)
+ base(-11.45,-3.38,.12,6.56)
+ base(-40.12,-3.38,6.56,16.23)
+ westGallery(draw,f,h,levels)
+ canteenLane(draw,f)
  zone(43,(u,v,y)=>{
   if(y>2.84||u< -40.16||v< -11.61||v>16.25||u>(v>.12?-3.375:40.03))return
-  return 0
- },(u,v)=>u>1.9&&u<17.9&&v> -7.17?'校内超市':v>.12&&v<6.9?'明德楼 · 内院':'明德楼 · 架空层')
+  return courtHeight(u,v)
+ },(u,v)=>u>1.9&&u<17.9&&v> -7.17?'校内超市':v>-.7&&v<6.9&&u< -11?'明德楼 · 女生宿舍内院':'明德楼 · 架空层')
  function guard(p,q){
   const f=draw.frame(P(...p),P(...q))
   f.B(0,0,f.w,.19,0,.21,tile)
@@ -23,11 +31,16 @@ export function dormPodium(draw,x,z,a,h){
   for(let i=0;i<=count;i++)f.B((i/count-.5)*f.w,0,.036,.041,.195,.884,edge,false)
  }
  const outline=[[-26.13,-11.5],[-39.99,-11.5],[-39.99,16.14],[-3.51,16.14],[-3.51,.01],[39.9,.01],[39.9,-11.5],[15.19,-11.5]]
- for(let i=1;i<outline.length;i++)guard(outline[i-1],outline[i])
+ for(let i=1;i<outline.length;i++){
+  if(i===2){
+   guard(outline[1],[-39.99,-.7])
+   guard([-39.99,6.88],outline[2])
+  }else guard(outline[i-1],outline[i])
+ }
  // Flush fillet between road frame and the surveyed building orientation.
  B(-5.45,-11.536,41.4,.174,-.052,.045,0xc5c8bb)
  zone(28,(u,v)=>v>=-11.66&&v<=-11.53&&u>=-26.3&&u<=15.4?0:undefined,()=> '明德楼 · 前廊')
- for(const [l,r,b,t,n] of [[-39.5,39.5,-10.3,-.7,12],[-39.5,-4.5,6.88,15.42,6],[-39.48,-32.88,-.7,6.88,1],[-11.12,-4.52,-.7,6.88,1]]){
+ for(const [l,r,b,t,n] of [[-39.5,39.5,-10.3,-.7,12],[-39.5,-4.5,6.88,15.42,6],[-11.12,-4.52,-.7,6.88,1]]){
   const mid=(b+t)/2
   B((l+r)/2,mid,r-l,t-b,h-.22,.236,tile)
   M((l+r)/2,mid,r-l,t-b,h-.247,.033,0xf2f2eb)
@@ -107,6 +120,6 @@ export function dormPodium(draw,x,z,a,h){
  stop('market','明德楼 · 校内超市','门前是架空层，沿中间货架走到底可看冷柜',center,-6.164,0,.11,{eye:true,tilt:.086})
  stop('market-door','校内超市门外','从高台走过柱廊进超市',center,-11.06,0,0,{eye:true,minor:true})
  stop('under-dorm','明德楼 · 一层架空层','沿柱廊向前走，右手边是超市和内院',-16.91,-8.268,0,Math.PI/2,{eye:true})
- stop('dorm-court','架空层后方 · 内院','从内院穿过柱廊到树人路高台',-21.61,3.14,0,Math.PI,{eye:true})
+ stop('dorm-court','架空层后方 · 内院','从内院穿过柱廊到树人路高台',-21.61,3.14,courtHeight(-21.61,3.14),Math.PI,{eye:true})
  f.finish()
 }

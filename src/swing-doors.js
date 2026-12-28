@@ -7,7 +7,7 @@ export function doubleDoor(draw,f,u,v,angle,width,height,style=false,floor=.101)
  const glass=style==='glass',wood=style===true
  const [x,z]=f.P(u,v),a=f.a+angle,base=f.base+floor
  const g=draw.local(x,z,a),half=width/2
- const frame=glass?0x392f29:wood?0x523021:0x283d43,metal=wood?0xe0b466:0xb7c4c5
+ const frame=glass?0x392f29:wood?0x523021:style==='grille'?0x869290:0x283d43,metal=wood?0xe0b466:0xb7c4c5
  const pair=[],unit=new T.BoxGeometry(),mat=new T.MeshStandardMaterial({roughness:.55,metalness:wood?.06:.36})
  const glazing=glass&&new T.MeshStandardMaterial({color:0x466571,roughness:.24,transparent:true,opacity:.62,depthWrite:false,side:T.DoubleSide})
  const collision=g.S(0,0,width,.105,floor-.012,floor+height+.029)
@@ -59,7 +59,7 @@ export function doubleDoor(draw,f,u,v,angle,width,height,style=false,floor=.101)
    pane.position.set(-side*half/2,height/2,0)
    leaf.add(pane)
   }
-  leaf.name=(style==='fire'?'宿舍防火门':glass?'博雅楼玻璃门':wood?'礼堂木门':'钟楼铁门')+(side===1?'右扇':'左扇')
+  leaf.name=(style==='fire'?'宿舍防火门':style==='grille'?'明德楼铁门':glass?'博雅楼玻璃门':wood?'礼堂木门':'钟楼铁门')+(side===1?'右扇':'左扇')
   leaf.position.set(pos[0],base,pos[1]);leaf.rotation.y=-a
   leaf.castShadow=true;leaf.receiveShadow=true
   pair.push([leaf,side]);draw.details.add(leaf)

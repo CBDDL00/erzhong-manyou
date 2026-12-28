@@ -146,6 +146,7 @@ export function aerialParts(draw){
    B(u,v,w,d,H,.24,slate)
    for(let s of [-1,1]){
     const face=v+s*(d/2-1.11),rim=v+s*d/2
+    const inward=isM&&(v<0?s>0:s<0)
     B(u+s*(w/2-.305),v,.61,d,foot,H+.72-foot,ivory)
     B(u,rim,w,.26,H,.64,ivory)
     const num=Math.round(w/3.34),pitch=w/num
@@ -153,17 +154,21 @@ export function aerialParts(draw){
      const y=k*dh, rail=right&&s<0?blue:ivory
      B(u,face,w-.69,.13,y+.17,dh-.43,win)
      B(u,rim-s*.54,w,1.28,y,.225,ivory)
-     B(u,rim,w,.21,y+.2,s<0&&isM?.169:s<0?.6:.82,rail)
-     if(isM&&s<0){
-      for(let i=0;i<5;i++)B(u,rim-.07,w,.068,y+.367+i*.164,.048,0xb9c1bd,false)
-      B(u,rim-.08,w,.085,y+2.51,.052,0x4e5050,false)
-     }
+     if(isM&&(s<0||inward)){
+      // On the long wing the courtyard stops at the east return.
+      const span=s<0?w:35,mid=u-(w-span)/2
+      if(w>span)B(u+span/2,rim,w-span,.21,y+.2,.82,rail)
+      B(mid,rim,span,.21,y+.2,.169,rail)
+      for(let i=0;i<5;i++)B(mid,rim+s*.07,span,.068,y+.367+i*.164,.048,0xb9c1bd,false)
+      if(!inward)B(mid,rim-.08,span,.085,y+2.51,.052,0x4e5050,false)
+     }else B(u,rim,w,.21,y+.2,s<0?.6:.82,rail)
      B(u,rim,w,.095,y+1.18,.08,0x94acb7,false)
      for(let j=0;j<num;j++){
       const t=u+pitch*((j+.5)-num/2)
       B(t-.37,face+s*.105,pitch*.42,.09,y+.9,1.28,(j+k)%3?0x8095a2:0x526d79,false)
       B(t+.76,face+s*.116,.76,.156,y+.21,2.17,0xadb5ba,false)
       B(t+.75,rim,.077,.11,y+.72,.46,edge,false)
+      if(inward&&t> -33.5&&t< -10.4)continue
       if(s<0){
        if(isM){
         for(let i=0;i<3;i++){
@@ -195,11 +200,12 @@ export function aerialParts(draw){
    for(let j=-w/2+1.3;j<w/2;j+=3.79)B(u+j,v,.086,3.21,H+.26,.13,0xa8b4ba,false)
   }
   if(isM){
-   draw.rooms.mingde(x,z,a,dh)
+   draw.rooms.mingde(x,z,a,dh,n)
    wing(0,-5.5,79,9.6)
    wing(-22,11.15,35,8.54,true)
-   for(let u of [-36.18,-7.82]){
-    const b=dh
+   // The west return is an open gallery over the entrance, built in mingde.
+   {
+    const u=-7.82,b=dh
     B(u,3.1,6.6,7.92,b,H-b,ivory);S(u,3.1,6.6,7.92,b,H+.28)
     B(u,3.1,6.6,8.02,H,.25,slate)
     for(let k=0;k<n;k++)if(k*dh>=b)for(let s of [-1,1]){
@@ -388,6 +394,14 @@ export function aerialParts(draw){
    }
   }
   if(cafe){
+   // The signs face the path beside Mingde, just around the curve from the door.
+   const fascia=frame(pts[21],pts[23])
+   fascia.B(0,.47,fascia.w+.37,.5,3.88,1.62,0xf4efe8)
+   fascia.B(0,.745,fascia.w+.28,.1,4.02,.732,0xf4c538)
+   sign(xyz(fascia.P(0,.736),5.118),4.1,.801,fascia.a,'餐 饮 中 心',null,'#bc8330')
+   for(const side of [-1,1]){
+    sign(xyz(fascia.P(side*1.47,.804),4.38),2.91,.69,fascia.a,side<0?'第一食堂':'第二食堂','#ffdb48','#b63221')
+   }
    const p=[235.9,266.03],q=[255.21,259.35]
    line(p,q,.37,H+.215,.069,0x303945)
    line([239.74,255.98],[251.17,279.88],.082,H+.221,.041,0x86888c,false)
@@ -432,9 +446,14 @@ export function aerialParts(draw){
      if(k===0&&i===20)continue
      const solid=i>=9&&i<=14&&k===0, dark=k===n-1
      f.B(0,0,f.w+.034,.236,y+(dark?.73:1.14),dark?2.93:2.41,solid?0xd7dedb:dark?0x253745:0x546d7b)
-     if(!solid)for(let j=0;j<nn;j++)f.B((j/nn-.5)*f.w,0,.115,.32,y+(dark?.71:1.08),dark?2.96:2.56,edge,false)
+     const streetSide=i>=18&&i<=25
+     if(!solid)for(let j=0;j<nn;j++)f.B((j/nn-.5)*f.w,0,.115,.32,y+(dark?.71:1.08),dark?2.96:2.56,streetSide?0x263338:edge,false)
+     if(streetSide){
+      for(const height of [1.16,2.94,3.49])f.B(0,.123,f.w+.064,.066,y+height,.069,0x28363c,false)
+      if(k===1||dark)f.B(0,.25,f.w+.19,.71,y+.43,.24,ivory)
+     }
      f.B(0,0,f.w+.145,dark?1.24:.68,y+3.62,dark?.27:.42,ivory)
-     if(dark)f.B(0,.38,f.w+.18,.66,y+.44,.24,0x667481)
+     if(dark&&!streetSide)f.B(0,.38,f.w+.18,.66,y+.44,.24,0x667481)
     }
     f.B(0,0,f.w+.21,.84,H-.17,.28,slate)
     f.B(0,.41,f.w+.26,.27,H-3.91,.24,0x24313e)
