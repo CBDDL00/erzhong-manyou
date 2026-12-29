@@ -6,6 +6,12 @@
 
 ![ZH2 Odyssey（二中奥德赛）校园全景，左侧为教学和生活区，右侧为田径场](docs/overview.png)
 
+## V3.9.7 学生食堂
+
+从[一楼面点和红绿套餐窗口](https://cbddl00.github.io/erzhong-manyou/#visit-dining-meals)沿长窗走到[内梯](https://cbddl00.github.io/erzhong-manyou/#visit-dining-inner)，上[二楼](https://cbddl00.github.io/erzhong-manyou/#visit-dining-2)看烤鸡、炸鸡和薯条，再去[三楼](https://cbddl00.github.io/erzhong-manyou/#visit-dining-3)的汤面档旁[取筷加饭](https://cbddl00.github.io/erzhong-manyou/#visit-dining-rice)。绕到窗口背面能看到公示栏和餐具回收台。还可以从侧门沿弧梯回到[梯下奶茶店](https://cbddl00.github.io/erzhong-manyou/#visit-milk-tea)。
+
+分层和菜品参考[2019 年探校记录](https://www.sohu.com/a/333975498_771787)。窗口数量、具体顺序、设备和菜品陈列为漫游场景示意，刷卡机仅作展示。
+
 ## V3.9.7 立身路与实验楼车库
 
 从[礼堂后路](https://cbddl00.github.io/erzhong-manyou/#visit-hall-lane)沿停车棚走到立身路，经过红顶连廊北端，沿[实验楼北侧的箭头](https://cbddl00.github.io/erzhong-manyou/#visit-lab-entry)可直接走进[地下车库](https://cbddl00.github.io/erzhong-manyou/#visit-lab-garage)。也可以从[北旋梯下口](https://cbddl00.github.io/erzhong-manyou/#visit-red-foot)沿红柱旁的石砖地走到梯脚，再沿黄色扶栏上楼。[俯瞰车库和一楼实验教室](https://cbddl00.github.io/erzhong-manyou/#aerial-lower_1)能看见两层的高差。路面比教学区低约 3 米，具体数值、坡道和车位布局均为估算。

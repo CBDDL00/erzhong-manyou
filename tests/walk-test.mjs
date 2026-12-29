@@ -69,6 +69,8 @@ for(const p of stops.values()){
  if(p.id==='dining-front')assert.match(name,/餐饮中心/)
  if(p.id==='dining-inner')assert.match(name,/室内楼梯/)
  if(p.id==='dining-outer')assert.match(name,/贴墙弧梯/)
+ if(p.id==='dining-meals')assert.match(name,/学生食堂 · 一层/)
+ if(p.id==='dining-rice')assert.match(name,/学生食堂 · 三层/)
  if(p.id==='milk-tea')assert.match(name,/梯下奶茶店/)
  if(p.id==='window'||p.id==='dorm-balcony')assert.match(name,/518 阳台/)
  if(p.id==='lab-ground')assert.match(name,/实验楼 · 一楼大走廊/)
@@ -248,7 +250,25 @@ function connect(label,p,[x,z]){
   for(const place of ['一层','二层','三层','梯下奶茶店'])assert(visited.has('学生食堂 · '+place),place)
   assert(Math.abs(p.y-door.y)<.01)
  }
- console.log('Three dining floors, both stairways, tea shop and reverse circuit passed')
+ // Walk the serving aisle on each floor, then round the right end to the
+ // return bins. The reference stop is 2.36 m inside the front entrance.
+ const at=(u,v)=>hall(u,-v-2.36)
+ const rice=stops.get('dining-rice')
+ for(const [id,x] of [['dining-meals',-9.21],['dining-2',-.35],['dining-3',-4.78]]){
+  const start=stops.get(id)
+  const route=[[start.x,start.z],at(x,-11.76),at(-12,-11.76),at(6.19,-11.76),
+   [rice.x,rice.z],at(8.12,-13.8),at(4.94,-17.05),at(4.21,-17.54),at(1.87,-18),at(-2.2,-17.43)]
+  let p=start
+  for(const target of [...route.slice(1),...route.slice(0,-1).reverse()]){
+   p=connect(id+' counter circuit',p,target)
+   assert(Math.abs(p.y-start.y)<.01)
+  }
+  for(const [u,v] of [[-8.29,-12.5],[6.19,-12.54],[1.87,-17.33]]){
+   const [x,z]=at(u,v),[a,b]=resolve(x,z,start.y)
+   assert(Math.hypot(a-x,b-z)>.26,id+' counter edge')
+  }
+ }
+ console.log('Three dining floors, service aisles, returns, both stairways and tea shop passed')
 }
 {
  const H=(u,v)=>[197+Math.cos(.423)*u+Math.sin(.423)*v,79+Math.cos(.423)*v-Math.sin(.423)*u]

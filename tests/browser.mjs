@@ -66,6 +66,7 @@ try {
         assert.deepEqual(models,['naiwa.glb'])
       }
       await press('#updates')
+      assert.match(await p.innerText('#news section:first-of-type'),/下课，去食堂！[\s\S]*取筷加饭处/)
       assert((await p.innerText('#news')).includes('有神秘彩蛋等待发现'))
       await shot('news')
       await press('#news button')
@@ -132,6 +133,14 @@ try {
       await press('[data-style="inspector"]')
       await press('#finished')
       assert.equal(models.length,3)
+      for(const [id,title,level] of [['dining-meals','红绿套餐','一层'],['dining-rice','取筷加饭处','三层']]){
+        await press('#visit')
+        const stop=p.locator('#choices .destination button').filter({hasText:title})
+        if(mobile)await stop.tap();else await stop.click()
+        await p.waitForFunction(([id,level])=>location.hash==='#visit-'+id && campusTest.player.eye &&
+          document.getElementById('place').textContent==='学生食堂 · '+level,[id,level])
+        await shot(id)
+      }
       await press('#visit')
       const slope=p.locator('#choices .destination button').filter({hasText:'两栋宿舍之间的坡道'}).first()
       if(mobile)await slope.tap();else await slope.click()

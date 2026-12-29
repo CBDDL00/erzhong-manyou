@@ -2,18 +2,14 @@ import * as T from 'three'
 import {diningStairs,innerX,innerZ,well} from './dining-stairs'
 import {curvedStairs,stairCut,street,approach} from './dining-arc'
 import {teaShop} from './tea-shop'
+import {diningCounters} from './dining-counters'
 
 const pi=Math.PI,base=.105,ivory=0xeeeae1,steel=0x728487
 const floors=['一层','二层','三层']
-const menus=[
- ['面　点','汤　粉','套餐一','套餐二','汤　饭'],
- ['蒸　点','小　炒','烧　味','炖　汤','粥　粉'],
- ['鲜　面','盖浇饭','砂　锅','轻　食','甜　品']
-]
 const colors=[
- [0x396d60,0x7b9c85,0xb86749,'#216356','#a74131'],
- [0x356582,0x5686a5,0xb49a68,'#325e78','#92552b'],
- [0x994d37,0xb76350,0xe6b151,'#8d4133','#436356']
+ [0x396d60,0x7b9c85,0xb86749,'#216356'],
+ [0x356582,0x5686a5,0xb49a68,'#325e78'],
+ [0x994d37,0xb76350,0xe6b151,'#8d4133']
 ]
 
 export function studentDining(draw,pts,H,n){
@@ -58,8 +54,10 @@ export function studentDining(draw,pts,H,n){
  tag(0,-.204,3.3,3,.48,pi,'出 口    ·    弧梯及奶茶店','#305b54','#fff8d8')
  stop('dining-door','食堂门外','正门进一层，弧形窗右侧是奶茶店和弧梯',0,3.27,street,pi,{minor:true})
  stop('dining','学生食堂 · 一层','直行取餐，内梯在面点档口左边的长窗尽头',0,-2.36,base,pi,{eye:true})
- stop('dining-2','学生食堂 · 二层','面向取餐窗口，左边是内梯，右边是弧梯',.09,-2.67,h+base,pi+.21,{eye:true})
- stop('dining-3','学生食堂 · 三层','沿餐桌前的横向通道可回内梯或弧梯',-4.16,-2.88,2*h+base,pi-.46,{eye:true})
+ stop('dining-meals','一层 · 红绿套餐','面点和汤粉在左边，右边有木桶饭和蛋包饭',-9.21,-6.35,base,pi-.394,{eye:true,tilt:-.06})
+ stop('dining-2','学生食堂 · 二层','找找烤鸡、炸鸡和薯条，最右边是粉面档',-.35,-6.6,h+base,pi+.338,{eye:true,tilt:-.06})
+ stop('dining-3','学生食堂 · 三层','从左往右依次是炸物、烤鸡、米饭和汤面',-4.78,-3.26,2*h+base,pi-.02,{eye:true,tilt:-.025})
+ stop('dining-rice','三层 · 取筷加饭处','从汤面档往右走，饭桶就在筷子旁边',8.87,-11.38,2*h+base,pi+.96,{eye:true,tilt:.01})
  for(const f of [inner,room])f.finish()
 }
 
@@ -146,23 +144,10 @@ function envelope(draw,pts,h,n,outer){
 }
 
 function diningRoom(f,k,y,h){
- const [accent,seat,alt,sign1,sign2]=colors[k]
- const {M,S,solid,tag,lamp}=f
- for(let i=0;i<5;i++){
-  const u=-12+i*3.71
-  solid(u,-14.9,3.68,3.3,y+.102,h-.28,0xdddad1)
-  M(u,-13.19,3.44,.18,y+1,1.54,0x394543)
-  M(u,-13,3.66,.48,y+.95,.1,0xb9c5bc)
-  M(u,-13.08,3.35,.088,y+1.92,.063,steel)
-  M(u,-13.11,3.52,.11,y+.15,.68,accent)
-  M(u,-13.007,3.32,.09,y+2.4,.052,0xfff3cd,0,true)
-  tag(u,-13.09,y+2.94,3.37,.69,0,menus[k][i],i<2?sign1:sign2,'#fff5dc')
-  for(let j=-2;j<=2;j++){
-   M(u+j*.58,-12.85,.51,.31,y+1.055,.069,steel)
-   M(u+j*.58,-12.85,.458,.289,y+1.123,.049,[0xbf7538,0x678143,0xe5c16b][(j+2+i+k)%3])
-  }
- }
- function table(u,z,col){
+ const [accent,seat,alt,sign1]=colors[k]
+ const {M,S,tag,lamp}=f
+ const lunches=[]
+ function table(u,z,col,served=0){
   S(u,z,2.3,1.98,y+.102,y+.9)
   M(u,z,2.37,.795,y+.83,.066,0xe6d7b5)
   M(u,z,2.35,.77,y+.776,.054,0x806047)
@@ -176,12 +161,14 @@ function diningRoom(f,k,y,h){
   }
   M(u,z,.224,.131,y+.895,.144,accent)
   M(u,z,.122,.024,y+1.039,.041,0xfaf6e6)
+  if(served)lunches.push([u+served*.746,z])
  }
  // Keep a clear cross aisle between the left stairs and the right side door.
- for(const u of [-11.41,-3.05,3.7,7.06])table(u,-9.98,alt)
- for(const u of [-3.05,3.7])table(u,-7.11,seat)
- for(let i=0;i<4;i++)table(-14.34+3.79*i,-19.04,i%2?seat:alt)
- for(const z of [-7.46,-10.14])table(-6.88,z,seat)
+ for(const u of [-11.41,-3.05,3.7,7.06])table(u,-9.98,alt,u===3.7?-1:0)
+ for(const u of [-3.05,3.7])table(u,-7.11,seat,u<0?-1:0)
+ for(let i=0;i<4;i++)table(-14.34+3.79*i,-19.04,i%2?seat:alt,i===2?1:0)
+ for(const z of [-7.46,-10.14])table(-6.88,z,seat,z< -9?-1:0)
+ diningCounters(f,k,y,h,accent,lunches)
  lamp(-15.85,-10.16,y+h-.18,1.72)
  for(const u of [-10.6,-3.14,0,3.14,6.28])for(let j=0;j<3;j++)lamp(u,-5.4-3.21*j,y+h-.18,1.64)
  for(let i=-1;i<=1;i++){
