@@ -1,6 +1,7 @@
 import {clockTower} from './clock-tower'
 import {switchbacks} from './stairwells'
 import {hockeyNet,trackCorner} from './field-side'
+import {skateStore} from './skate-store'
 const white=0xecece6,navy=0x2a5268,blue=0x3d7d9a,steel=0x81969f,paint=0xf8f8e7,red=0xb84c41
 const pi=Math.PI
 export const ice=[133.34,200.78,25.72,6.04]
@@ -159,6 +160,7 @@ export function gymWing(draw,pts){
  stop('gym-second','体育馆 · 二层','向前穿过乒乓球区，转身可走回楼梯',135.05,183.95,levels[1],pi,{eye:true})
  stop('gym-top','体育馆 · 三层','挑高的室内球场，球网之间留有通道',135.05,180.38,levels[2],pi-.205,{eye:true})
  rink(draw,f)
+ skateStore(draw)
  trackCorner(draw,f)
  f.finish()
 }
@@ -205,7 +207,7 @@ function rink(draw,f){
  }
  B(cx,196.61,4.52,.139,2.48,.759,0x205c5f)
  tag(cx,196.707,2.86,4.37,.656,0,'小 冰 球 场',null,'#faf8ea')
- stop('hockey','体育馆旁 · 小冰球场','场边开口通向围墙小路，往排球馆方向走能绕到后方',cx-6.18,cz+.34,.095,pi/2+.062,{eye:true,tilt:.144})
+ stop('hockey','体育馆旁 · 小冰球场','从围网开口出去，沿后路往排球馆方向走，左转到轮滑社仓库',cx-6.18,cz+.34,.095,pi/2+.062,{eye:true,tilt:.144})
  stop('hockey-door','从后路进球场','直走进围板内',cx,205.14,.095,pi,{eye:true,minor:true})
  stop('gym-path','体育馆沿墙后路','前方经过小冰球场，沿排球馆外墙转弯可到广场石阶',122.92,205.03,.095,pi/2+.087,{eye:true})
 }

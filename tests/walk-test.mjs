@@ -72,6 +72,8 @@ for(const p of stops.values()){
  if(p.id==='dining-meals')assert.match(name,/学生食堂 · 一层/)
  if(p.id==='dining-rice')assert.match(name,/学生食堂 · 三层/)
  if(p.id==='milk-tea')assert.match(name,/梯下奶茶店/)
+ if(p.id==='skate-store')assert.equal(name,'轮滑社仓库门口')
+ if(p.id==='skate-rack')assert.equal(name,'轮滑社 · 器材仓库')
  if(p.id==='window'||p.id==='dorm-balcony')assert.match(name,/518 阳台/)
  if(p.id==='lab-ground')assert.match(name,/实验楼 · 一楼大走廊/)
  if(p.id==='lab-link')assert.match(name,/实验楼 · 二楼大走廊/)
@@ -800,6 +802,22 @@ let gymLobby=connect('gym door to stair',{x:119,z:186.54,y:.095},[130.78,186.54]
 connect('gym lobby to bottom',gymLobby,[136.07,184.86])
 walk('gym door to volleyball', {x:139,z:186.5,y:.095,turn:pi/2},12.43)
 walk('east side link to rink',{x:151.52,z:186.5,y:.095,turn:0},18.64)
+{
+ // Follow the player's screenshot between the two halls, enter from the
+ // east, visit both ends of the racks, then walk to the original rink gate.
+ const door=stops.get('skate-store'),rack=stops.get('skate-rack')
+ let p={x:151.52,z:186.5,y:.095}
+ for(const [x,z] of [[151.52,196.66],[door.x,door.z],[151.52,200.11],[rack.x,rack.z],
+   [148.1,200.11],[148.1,201.49],[148.1,198.89],[148.1,200.11],[151.52,200.11],
+   [151.52,205.14],[133.34,205.14],[133.34,201.14]]){
+  p=connect('skate store and rink',p,[x,z])
+  assert(Math.abs(p.y-.095)<.03)
+ }
+ for(const [x,z] of [[149.68,198.11],[148.6,203.13],[147.31,200.11],[148,197.96]]){
+  const [a,b]=resolve(x,z,.095)
+  assert(Math.hypot(a-x,b-z)>.24,'skate store wall, shelving or bench')
+ }
+}
 const underground=walk('parking from low road',stops.get('garage'),11.1)
 check('under classroom',underground.y<.143,underground)
 walk('return from garage',underground,-11.1)

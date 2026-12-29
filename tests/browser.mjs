@@ -66,7 +66,7 @@ try {
         assert.deepEqual(models,['naiwa.glb'])
       }
       await press('#updates')
-      assert.match(await p.innerText('#news section:first-of-type'),/下课，去食堂！[\s\S]*取筷加饭处/)
+      assert.match(await p.innerText('#news section:first-of-type'),/下课，去食堂！[\s\S]*取筷加饭处[\s\S]*轮滑社仓库/)
       assert((await p.innerText('#news')).includes('有神秘彩蛋等待发现'))
       await shot('news')
       await press('#news button')
@@ -133,12 +133,15 @@ try {
       await press('[data-style="inspector"]')
       await press('#finished')
       assert.equal(models.length,3)
-      for(const [id,title,level] of [['dining-meals','红绿套餐','一层'],['dining-rice','取筷加饭处','三层']]){
+      for(const [id,title,place] of [
+        ['dining-meals','红绿套餐','学生食堂 · 一层'],['dining-rice','取筷加饭处','学生食堂 · 三层'],
+        ['skate-store','轮滑球场旁','轮滑社仓库门口'],['skate-rack','轮滑社 · 器材架','轮滑社 · 器材仓库']
+      ]){
         await press('#visit')
         const stop=p.locator('#choices .destination button').filter({hasText:title})
         if(mobile)await stop.tap();else await stop.click()
-        await p.waitForFunction(([id,level])=>location.hash==='#visit-'+id && campusTest.player.eye &&
-          document.getElementById('place').textContent==='学生食堂 · '+level,[id,level])
+        await p.waitForFunction(([id,place])=>location.hash==='#visit-'+id && campusTest.player.eye &&
+          document.getElementById('place').textContent===place,[id,place])
         await shot(id)
       }
       await press('#visit')

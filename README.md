@@ -12,6 +12,12 @@
 
 分层和菜品参考[2019 年探校记录](https://www.sohu.com/a/333975498_771787)。窗口数量、具体顺序、设备和菜品陈列为漫游场景示意，刷卡机仅作展示。
 
+### 轮滑球场旁的器材仓库
+
+从体育馆和排球馆之间的小路往南走，右手边靠球场围网的是[轮滑社仓库](https://cbddl00.github.io/erzhong-manyou/#visit-skate-store)。穿过卷帘门可以走到[器材架](https://cbddl00.github.io/erzhong-manyou/#visit-skate-rack)前。从门口沿围墙往西走，能从围网缺口进入[球场](https://cbddl00.github.io/erzhong-manyou/#visit-hockey)。
+
+[南方+ 2020 年的报道](https://static.nfnews.com/content/202007/22/c3798415.html?enterColumnId=37408)提到二中的轮滑社和轮滑球运动。仓库位置参考校友回忆，大小、门窗和器材为示意，尚未核实仓库现状。
+
 ## V3.9.7 立身路与实验楼车库
 
 从[礼堂后路](https://cbddl00.github.io/erzhong-manyou/#visit-hall-lane)沿停车棚走到立身路，经过红顶连廊北端，沿[实验楼北侧的箭头](https://cbddl00.github.io/erzhong-manyou/#visit-lab-entry)可直接走进[地下车库](https://cbddl00.github.io/erzhong-manyou/#visit-lab-garage)。也可以从[北旋梯下口](https://cbddl00.github.io/erzhong-manyou/#visit-red-foot)沿红柱旁的石砖地走到梯脚，再沿黄色扶栏上楼。[俯瞰车库和一楼实验教室](https://cbddl00.github.io/erzhong-manyou/#aerial-lower_1)能看见两层的高差。路面比教学区低约 3 米，具体数值、坡道和车位布局均为估算。

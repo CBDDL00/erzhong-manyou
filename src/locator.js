@@ -6,6 +6,7 @@ import {stoneWay} from './stone-lane'
 import {diningArc,diningOutline} from './dining-arc'
 import {backLane,apron,courtyardLine,northLink} from './east-road'
 import {gymPath,ice,volleySteps} from './gym'
+import {storeOutline} from './skate-store'
 import {bay,towerHalf} from './long-plan'
 import {spiral} from './art-stair'
 import {bankOutline,outdoorSteps} from './field-side'
@@ -84,6 +85,7 @@ export function locator(player){
  path(backLane,null,'#899aa7',4)
  path(stoneWay,null,'#f1e2bb',3.24)
  for(let b of blocks)if(b.id!=='X2')path(b.id==='S1'?apron:b.id==='S6'?diningOutline(b.footprint):b.footprint,'#6c8995','#f9faf9',1.2)
+ path(storeOutline,'#266776','#fff',.6)
  const teach=(x,z)=>(u,v)=>[x+u*Math.cos(.137)-v*Math.sin(.137),z+u*Math.sin(.137)+v*Math.cos(.137)]
  const school=teach(296.82,194.015),spine=teach(299.29,146.46)
  path([school(bay-towerHalf,5.84),school(bay+towerHalf,5.84),school(bay+towerHalf,14.22),school(bay-towerHalf,14.22)],'#587580','#fff',.68)
@@ -138,6 +140,8 @@ export function locator(player){
   if(d(spiral.x,spiral.z)<3.62)return '艺术楼 · 旋转楼梯'
   if(d(356.6,219.4)<5.46)return '厚德楼 · 宿舍入口'
   if(d(115.7,208.25)<3.3)return '冰球场旁 · 石阶'
+  if(inside(x,z,storeOutline))return '轮滑社 · 器材仓库'
+  if(x>=149.6&&x<=153.8&&Math.abs(z-200.11)<3)return '轮滑社仓库门口'
   if(z>=hz-dIce/2&&z<=hz+dIce/2&&x>hx-w/2&&x<hx+w/2)return '体育馆 · 小冰球场'
   if(x>=118&&x<=207&&z>203.84&&z<207.31)return '体育馆后路'
   if(x>43&&x<110&&z<99)return '田径场 · 北弯道'

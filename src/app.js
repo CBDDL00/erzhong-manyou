@@ -517,7 +517,7 @@ const groups=[
  ['临街教学楼的两面',['ramp','stone','food-lane','high-side','garage','garage-in','garage-slope']],
  ['学生公寓与宿舍高台',['houde-lane','houde','houde-deck-stairs','dorm-brick','dorm-bend','dorm-rise','houde-in','edg','terrace','under-dorm','market','dorm-court']],
  ['艺术楼与旋梯',['arts-name','boya-door','art','history','art-gate','art-gallery','art-return']],
- ['运动场与体育馆',['track-corner','bank-steps','mural','north-arc','north-seats','west-stand','gym-open','gym-end','tower-door','tower-up','tower-desk','gym','gym-second','gym-top','hockey','gym-path']],
+ ['运动场与体育馆',['track-corner','bank-steps','mural','north-arc','north-seats','west-stand','gym-open','gym-end','tower-door','tower-up','tower-desk','gym','gym-second','gym-top','hockey','skate-store','skate-rack','gym-path']],
  ['实验楼与立身路',['lab-ground','lab-first','lab-link','lab','lab-down','lab-store','lab-window','lab-entry','lab-garage','red-foot','hall-lane']],
  ['博闻楼后方道路',['rear-bend','rear-road','rear-annex']],
  ['博学楼 1 至 3 号',['j2-hall','j2','j3-hall','j3','j4-hall','j4']],
